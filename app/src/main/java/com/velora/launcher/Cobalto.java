@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -12,7 +12,7 @@ import android.graphics.Shader;
 import android.view.View;
 
 /**
- * Tema premium «Cobalto» (2.24, Bloque 14). Diseño propio de StradaOS en azul noche: tres columnas en horizontal
+ * Tema premium «Cobalto» (2.24, Bloque 14). Diseño propio de Velora en azul noche: tres columnas en horizontal
  * (mapa que se difumina hasta la tarjeta del reproductor, reproductor con la carátula redonda y tarjeta del vehículo
  * con el velocímetro arriba, el auto en el medio y el mantenimiento abajo) y la barra de apps abajo. En vertical: el
  * mapa arriba (se difumina hacia las tarjetas), reproductor y vehículo lado a lado y la barra.
@@ -24,17 +24,17 @@ final class Cobalto {
     private Cobalto() { }
 
     static final String ID = "cobalto";
-    static final int BLUE = 0xFF3D7BFF, ICE = 0xFF8FD3FF;
+    static final int BLUE = 0xFF5B6CFF, ICE = 0xFF8FE3F0;
 
-    static int base(boolean light) { return light ? 0xFFE6ECF6 : 0xFF060B18; }
+    static int base(boolean light) { return light ? 0xFFEAEAFB : 0xFF0A0D24; }
     // tarjetas: vidrio azul con el borde de arriba un poco más claro (degradado vertical)
-    static int glassTop(boolean light) { return light ? 0xD9FFFFFF : 0x6E2D4C88; }
-    static int glassBottom(boolean light) { return light ? 0x99E4ECFA : 0x4A0F1E44; }
-    static int glassEdge(boolean light) { return light ? 0xE6FFFFFF : 0x4D6E9BFF; }
-    static int pill(boolean light) { return light ? 0x4D8FA3C7 : 0xE60A1328; }
-    static int pillEdge(boolean light) { return light ? 0xB3FFFFFF : 0x4D6E9BFF; }
-    static int pillIcon(boolean light) { return light ? 0xFF1C2740 : 0xFFE4ECFF; }
-    static int soft(boolean light) { return light ? 0x14000000 : 0x1F8FB4FF; }
+    static int glassTop(boolean light) { return light ? 0xC7FFFFFF : 0x6E3A3F8C; }
+    static int glassBottom(boolean light) { return light ? 0x8CEDEBFC : 0x4A1A1F52; }
+    static int glassEdge(boolean light) { return light ? 0xE6FFFFFF : 0x4D9C8CFF; }
+    static int pill(boolean light) { return light ? 0x8CFFFFFF : 0x9E10143A; }
+    static int pillEdge(boolean light) { return light ? 0xD9FFFFFF : 0x4D9C8CFF; }
+    static int pillIcon(boolean light) { return light ? 0xFF221E48 : 0xFFEEEBFF; }
+    static int soft(boolean light) { return light ? 0x14000000 : 0x1F9C8CFF; }
     // el mapa casi transparente: domina el color del tema y se leen las calles (como la referencia)
     static float mapAlpha(boolean light) { return light ? 0.50f : 0.45f; }
 
@@ -44,7 +44,7 @@ final class Cobalto {
         boolean tall = h > w * 1.05f;
         float big = Math.max(w, h);
         p.setShader(new LinearGradient(0, 0, 0, h,
-            light ? new int[]{0xFFF1F5FC, 0xFFE2E9F5, 0xFFD5DFEF} : new int[]{0xFF0C1834, 0xFF070D1F, 0xFF04070F},
+            light ? new int[]{0xFFF1EEFC, 0xFFE3E6F8, 0xFFD8EEF0} : new int[]{0xFF1C1748, 0xFF0B1030, 0xFF05141C},
             new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         glow(c, p, w * (tall ? 0.5f : 0.68f), h * (tall ? 0.62f : 0.28f), big * 0.55f, BLUE, light ? 0.20f : 0.34f);

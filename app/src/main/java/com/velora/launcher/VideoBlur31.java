@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.graphics.RenderEffect;
 import android.graphics.Shader;

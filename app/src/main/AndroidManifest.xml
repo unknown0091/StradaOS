@@ -28,7 +28,7 @@
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
         android:hardwareAccelerated="true" android:largeHeap="true"
         android:usesCleartextTraffic="true">
-        <activity android:name="com.stradaos.launcher.Main" android:label="${appLabel}"
+        <activity android:name="com.velora.launcher.Main" android:label="${appLabel}"
             android:launchMode="singleTask" android:stateNotNeeded="true" android:clearTaskOnLaunch="true"
             android:excludeFromRecents="true" android:screenOrientation="unspecified"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
@@ -40,7 +40,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <activity android:name="com.stradaos.launcher.FakeHome" android:enabled="false" android:exported="true"
+        <activity android:name="com.velora.launcher.FakeHome" android:enabled="false" android:exported="true"
             android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -48,31 +48,31 @@
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </activity>
-        <activity android:name="com.stradaos.launcher.ObdActivity" android:label="@string/obd_label"
+        <activity android:name="com.velora.launcher.ObdActivity" android:label="@string/obd_label"
             android:excludeFromRecents="true" android:screenOrientation="unspecified"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"/>
-        <service android:name="com.stradaos.launcher.ObdService" android:exported="false"/>
-        <receiver android:name="com.stradaos.launcher.BootReceiver" android:exported="true">
+        <service android:name="com.velora.launcher.ObdService" android:exported="false"/>
+        <receiver android:name="com.velora.launcher.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
-        <service android:name="com.stradaos.launcher.NotifArt" android:label="@string/acc_label"
+        <service android:name="com.velora.launcher.NotifArt" android:label="@string/acc_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService"/>
             </intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service"/>
         </service>
-        <service android:name="com.stradaos.launcher.MediaListener" android:label="StradaOS · música"
+        <service android:name="com.velora.launcher.MediaListener" android:label="Velora · music"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService"/>
             </intent-filter>
         </service>
-        <provider android:name="com.stradaos.launcher.ApkProvider" android:authorities="${applicationId}.apk"
+        <provider android:name="com.velora.launcher.ApkProvider" android:authorities="${applicationId}.apk"
             android:exported="false" android:grantUriPermissions="true"/>
     </application>
 </manifest>

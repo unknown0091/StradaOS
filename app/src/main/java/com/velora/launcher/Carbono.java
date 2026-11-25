@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -35,15 +35,15 @@ final class Carbono {
     static final String ID = "carbono";
 
     // ── colores (oscuro / claro) ──
-    static int base(boolean l) { return l ? 0xFFE6E7EA : 0xFF121316; }
-    static int glass(boolean l) { return l ? 0xF7FFFFFF : 0xEB1C1D21; }
-    static int glassEdge(boolean l) { return l ? 0xFFFFFFFF : 0x21FFFFFF; }
-    static int pill(boolean l) { return l ? 0xF2FFFFFF : 0xEB1A1B1F; }
-    static int pillEdge(boolean l) { return l ? 0xFFFFFFFF : 0x1FFFFFFF; }
-    static int pillIcon(boolean l) { return l ? 0xFF1C1E23 : 0xFFECEDEF; }
+    static int base(boolean l) { return l ? 0xFFE9E6F4 : 0xFF0E0B1C; }
+    static int glass(boolean l) { return l ? 0xD9FFFFFF : 0xB322203F; }
+    static int glassEdge(boolean l) { return l ? 0xFFFFFFFF : 0x33FFFFFF; }
+    static int pill(boolean l) { return l ? 0xD9FFFFFF : 0xB31C1A36; }
+    static int pillEdge(boolean l) { return l ? 0xFFFFFFFF : 0x33FFFFFF; }
+    static int pillIcon(boolean l) { return l ? 0xFF221E3A : 0xFFF2F0FF; }
     static int soft(boolean l) { return l ? 0x0F000000 : 0x14FFFFFF; }
-    static int tile(boolean l) { return l ? 0xFFF1F2F4 : 0xFF26282D; }
-    static int track(boolean l) { return l ? 0xFFDCDFE3 : 0xFF2E3137; }
+    static int tile(boolean l) { return l ? 0xFFF3F1FA : 0xFF2A2647; }
+    static int track(boolean l) { return l ? 0xFFDEDBEB : 0xFF332E55; }
     /** Recuadro interior (mantenimientos, botón de reproducir en claro). */
     static int inset(boolean l) { return l ? 0xFFF4F5F7 : 0x0FFFFFFF; }
     static int insetEdge(boolean l) { return l ? 0x12000000 : 0x1AFFFFFF; }
@@ -64,32 +64,32 @@ final class Carbono {
     // Fondos hechos a mano con manchas difusas (sin imágenes, a la resolución exacta de la pantalla):
     // {x, y (fracción del ancho/alto), radio x, radio y (fracción del lado mayor), ángulo, color RGB, alfa}
     private static final float[][] DARK_BLOBS = {
-        {0.55f, 0.06f, 0.70f, 0.16f, -8, 0x1E4D6B, 0.85f},
+        {0.55f, 0.06f, 0.70f, 0.16f, -8, 0x3A2A7A, 0.85f},
         {0.15f, 0.04f, 0.38f, 0.09f, -4, 0x3C8C9C, 0.55f},
-        {0.98f, 0.56f, 0.55f, 0.13f, -12, 0x2B6A85, 0.75f},
-        {0.62f, 0.34f, 0.55f, 0.11f, -10, 0x02050B, 0.85f},
-        {0.72f, 0.92f, 0.60f, 0.22f, 0, 0x14344D, 0.65f},
+        {0.98f, 0.56f, 0.55f, 0.13f, -12, 0x4A3A9A, 0.75f},
+        {0.62f, 0.34f, 0.55f, 0.11f, -10, 0x06041A, 0.85f},
+        {0.72f, 0.92f, 0.60f, 0.22f, 0, 0x1E1E5A, 0.65f},
         {0.06f, 0.56f, 0.46f, 0.40f, 0, 0x2F7F8F, 0.75f},
         {0.01f, 0.56f, 0.27f, 0.26f, 0, 0x9FD3D8, 0.95f},
         {-0.02f, 0.55f, 0.14f, 0.15f, 0, 0xDDE8E6, 0.85f},
-        {0.30f, 0.80f, 0.40f, 0.10f, 8, 0x03070E, 0.6f},
+        {0.30f, 0.80f, 0.40f, 0.10f, 8, 0x06041A, 0.6f},
     };
     /** Bandas curvas: {x0, y0, x1, y1 (control), x2, y2, ancho, color, alfa}. */
     private static final float[][] DARK_BANDS = {
-        {0.25f, 0.0f, 0.6f, 0.22f, 1.02f, 0.12f, 0.07f, 0x2A6F86, 0.3f},
+        {0.25f, 0.0f, 0.6f, 0.22f, 1.02f, 0.12f, 0.07f, 0x5A4AB0, 0.3f},
     };
     private static final float[][] LIGHT_BLOBS = {
-        {0.22f, 0.12f, 0.5f, 0.3f, 0, 0x3E6E9C, 0.55f},
+        {0.22f, 0.12f, 0.5f, 0.3f, 0, 0x6A5ACD, 0.55f},
         {0.92f, 0.20f, 0.30f, 0.22f, 0, 0xA9CFE3, 0.6f},
     };
     private static final float[][] LIGHT_BANDS = {
         {0.36f, 1.02f, 0.72f, 0.52f, 1.02f, 0.78f, 0.12f, 0xBFE0EE, 0.35f},
         {0.64f, -0.02f, 0.42f, 0.58f, -0.02f, 0.45f, 0.16f, 0xF2F8FC, 0.42f},
         {-0.02f, 0.12f, 0.28f, 0.30f, 0.12f, 0.80f, 0.12f, 0xFFFFFF, 0.36f},
-        {0.97f, 0.04f, 0.58f, 0.30f, 0.46f, 0.72f, 0.045f, 0x2E5C8A, 0.3f},
+        {0.97f, 0.04f, 0.58f, 0.30f, 0.46f, 0.72f, 0.045f, 0x5B4BA8, 0.3f},
     };
     private static final float[][] LIGHT_BLOBS_TOP = {
-        {0.80f, 0.72f, 0.05f, 0.16f, 15, 0x2E5A85, 0.6f},
+        {0.80f, 0.72f, 0.05f, 0.16f, 15, 0x5B4BA8, 0.6f},
         {0.04f, 0.96f, 0.30f, 0.14f, 0, 0xD9ECF6, 0.7f},
     };
 
@@ -135,7 +135,7 @@ final class Carbono {
      */
     static void paint(Canvas c, float w, float h, boolean light, int accent) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-        c.drawColor(light ? 0xFF5F8DB8 : 0xFF050A14);
+        c.drawColor(light ? 0xFF8C7FD0 : 0xFF07061A);
         if (light) {
             blobs(c, p, LIGHT_BLOBS, w, h);
             bands(c, p, LIGHT_BANDS, w, h);

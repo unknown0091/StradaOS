@@ -31,9 +31,9 @@ jobs:
           mkdir -p apks
           for v in ${{ inputs.versiones }}; do
             if [ "$v" = prueba ]; then
-              curl -fsSL -o apks/StradaOS-prueba.apk "https://github.com/${GITHUB_REPOSITORY}/releases/download/prueba/StradaOS-prueba.apk"
+              curl -fsSL -o apks/Velora-prueba.apk "https://github.com/${GITHUB_REPOSITORY}/releases/download/prueba/Velora-prueba.apk"
             else
-              curl -fsSL -o "apks/StradaOS-$v.apk" "https://github.com/${GITHUB_REPOSITORY}/releases/download/v$v/StradaOS-$v.apk"
+              curl -fsSL -o "apks/Velora-$v.apk" "https://github.com/${GITHUB_REPOSITORY}/releases/download/v$v/Velora-$v.apk"
             fi
           done
           ls -l apks

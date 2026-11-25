@@ -1,8 +1,8 @@
 #!/bin/bash
-# Capturas para imágenes de redes y de la página: StradaOS Prueba a doble resolución (2048x1200 = 1024x600 x2),
+# Capturas para imágenes de redes y de la página: Velora Prueba a doble resolución (2048x1200 = 1024x600 x2),
 # en español e inglés, tema claro y oscuro, con una ciudad de ejemplo (Medellín) y canción de ejemplo.
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 OUT=capturas; mkdir -p $OUT
 adb wait-for-device
 for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
@@ -53,7 +53,7 @@ PYX
   go pref:nav_app=internal 4; go demo-aceite 4; go demo-mant 4
   setprefs
   song() { go pista-demo:Night_Drive 3; }
-  hueco() { adb logcat -d -s StradaPromo:W | grep hueco | tail -1 | sed "s/.*hueco /$1 /" >> $OUT/huecos.txt; }
+  hueco() { adb logcat -d -s VeloraPromo:W | grep hueco | tail -1 | sed "s/.*hueco /$1 /" >> $OUT/huecos.txt; }
   if [ "$MODO" = promo-224-v ]; then
     adb shell wm size 1080x1920; adb shell wm density 160; sleep 10
     SW="540 1700 540 400"
@@ -102,7 +102,7 @@ PYX
     go ajustes:7 6; shot $L-ajustes-mapa; adb shell input swipe $SW 400; sleep 3; shot $L-ajustes-navegacion; adb shell input keyevent 4; sleep 2
   done
   kill $GEO 2>/dev/null
-  adb logcat -d | grep -i "StradaNav\|FATAL\|AndroidRuntime" | tail -80 > $OUT/registro.txt
+  adb logcat -d | grep -i "VeloraNav\|FATAL\|AndroidRuntime" | tail -80 > $OUT/registro.txt
   ls -l $OUT
   exit 0
 fi

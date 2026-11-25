@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.app.Activity;
 import android.content.SharedPreferences;

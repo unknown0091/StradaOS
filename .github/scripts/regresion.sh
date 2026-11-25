@@ -5,8 +5,8 @@
 # que corren en paralelo. Uso: regresion.sh API APK CARPETA [PARTE: 1, 2, 3 o all]
 API=$1; APK=$2; OUT=$3; PART=${4:-all}; mkdir -p $OUT
 part() { [ "$PART" = all ] || [ "$PART" = "$1" ]; }
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 adb wait-for-device
 for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
 sleep 15
@@ -20,11 +20,11 @@ for t in 1 2 3; do
   echo "instalación $t: $r"; echo "$r" | grep -q Success && break
   adb kill-server; sleep 5; adb wait-for-device; sleep 20
 done
-adb logcat -v brief '*:E' 'dalvikvm:I' 'DEBUG:I' 'AndroidRuntime:I' 'StradaI18n:W' > $OUT/cierres-raw.txt 2>&1 &
+adb logcat -v brief '*:E' 'dalvikvm:I' 'DEBUG:I' 'AndroidRuntime:I' 'VeloraI18n:W' > $OUT/cierres-raw.txt 2>&1 &
 CR=$!
 ( while true; do adb emu geo fix -74.0836 4.6533 >/dev/null 2>&1; sleep 2; done ) &
 GEO=$!
-# número del proceso de StradaOS Prueba: «ps» lista todo en Android 4–7; desde Android 8 hace falta «ps -A»
+# número del proceso de Velora Prueba: «ps» lista todo en Android 4–7; desde Android 8 hace falta «ps -A»
 pid() {
   local p=$(adb shell ps 2>/dev/null | tr -d '\r' | awk -v p=$PKG '$NF==p {print $2}' | head -1)
   [ -z "$p" ] && p=$(adb shell ps -A 2>/dev/null | tr -d '\r' | awk -v p=$PKG '$NF==p {print $2}' | head -1)
@@ -81,13 +81,13 @@ if part 1; then
   step nav-salir nav-salir 4
   # ── 2.35: tarjeta del centro con mapa y video (carrusel), mapa explorable y video detenido / en movimiento ──
   adb shell mkdir -p /sdcard/Movies >/dev/null 2>&1
-  adb push "$(dirname "$0")/prueba-video.mp4" /sdcard/Movies/prueba-stradaos.mp4 >/dev/null 2>&1
+  adb push "$(dirname "$0")/prueba-video.mp4" /sdcard/Movies/prueba-velora.mp4 >/dev/null 2>&1
   # una subcarpeta con otro video, para el selector tipo gestor de archivos
   adb shell mkdir -p /sdcard/Movies/Viajes >/dev/null 2>&1
-  adb push "$(dirname "$0")/prueba-video.mp4" /sdcard/Movies/Viajes/otro-stradaos.mp4 >/dev/null 2>&1
+  adb push "$(dirname "$0")/prueba-video.mp4" /sdcard/Movies/Viajes/otro-velora.mp4 >/dev/null 2>&1
   # 2.35 r5: un «video» dañado en Viajes (no abre): reintentos con superficie nueva, aviso en el centro y salto al siguiente
-  head -c 300000 /dev/urandom > /tmp/roto-stradaos.mp4
-  adb push /tmp/roto-stradaos.mp4 /sdcard/Movies/Viajes/roto-stradaos.mp4 >/dev/null 2>&1
+  head -c 300000 /dev/urandom > /tmp/roto-velora.mp4
+  adb push /tmp/roto-velora.mp4 /sdcard/Movies/Viajes/roto-velora.mp4 >/dev/null 2>&1
   [ "$API" -ge 23 ] && adb shell pm grant $PKG android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1
   step centro-mapa centro:mapa 6
   step explorar explorar:1 4
@@ -171,13 +171,13 @@ if part 2; then
   # ── música: fuentes simuladas y diagnóstico con cada una ──
   MUS="aa-simular:1 aa-notif:Cancion_de_prueba,30,200 aa-rcc:Cancion_de_prueba,200 hcn-sim:/sdcard/Music/prueba.mp3,start,10,200"
   # el aviso del Bluetooth del sistema solo se puede simular hasta Android 7 (después Android lo protege)
-  [ "$API" -ge 21 ] && [ "$API" -lt 26 ] && MUS="$MUS avrcp-sim:Cancion_de_prueba,StradaOS,3,10,200"
+  [ "$API" -ge 21 ] && [ "$API" -lt 26 ] && MUS="$MUS avrcp-sim:Cancion_de_prueba,Velora,3,10,200"
   for m in $MUS; do step "musica-${m%%:*}" "$m" 4; step "diag-${m%%:*}" diag-reproductor 5 1; done
   step musica-hcn-off "hcn-sim:,stop,0,0" 3
   step musica-aa-off aa-simular:0 3
   step diag-final diag-reproductor 5 1
   # ── idiomas: inicio y ajustes en cada uno ──
-  # los diagnósticos también, para que StradaOS Prueba anote las frases sin traducir (sin-traducir.txt)
+  # los diagnósticos también, para que Velora Prueba anote las frases sin traducir (sin-traducir.txt)
   for l in en pt it de ms ar tr fr zh hu pl es; do
     step "idioma-$l" "idioma:$l" 6; step "ajustes-$l" "ajustes:9" 4
     [ "$l" != es ] && { step "diagr-$l" diag-reproductor 4 1; step "diagm-$l" diag-mapa 4 1; }
@@ -214,13 +214,13 @@ fi
 if part 2; then step asistente asistente 5; fi
 sleep 3; kill $GEO $CR 2>/dev/null
 # frases que se quedaron en español (solo informa, no hace fallar la prueba)
-grep "StradaI18n" $OUT/cierres-raw.txt | sed -E 's/^[^:]*StradaI18n[^:]*: //' | sort -u > $OUT/sin-traducir.txt
+grep "VeloraI18n" $OUT/cierres-raw.txt | sed -E 's/^[^:]*VeloraI18n[^:]*: //' | sort -u > $OUT/sin-traducir.txt
 grep -E -A30 "FATAL EXCEPTION|VM aborting|Fatal signal|overflow of stack" $OUT/cierres-raw.txt | head -300 > $OUT/logcat.txt
 grep -qE "VM aborting|overflow of stack" $OUT/cierres-raw.txt && echo "CIERRE de la máquina virtual (ver logcat.txt)" >> $OUT/CIERRES.txt
-if grep -q "com.stradaos" $OUT/logcat.txt; then echo "CIERRE en el registro de Android (ver logcat.txt)" >> $OUT/CIERRES.txt; fi
+if grep -q "com.velora" $OUT/logcat.txt; then echo "CIERRE en el registro de Android (ver logcat.txt)" >> $OUT/CIERRES.txt; fi
 # el registro de fallos de la propia app (Guard) también cuenta
 adb shell run-as $PKG cat files/fallos.txt > $OUT/fallos.txt 2>/dev/null
-if grep -q "CIERRE INESPERADO" $OUT/fallos.txt 2>/dev/null; then echo "CIERRE en el registro de fallos de StradaOS (ver fallos.txt)" >> $OUT/CIERRES.txt; fi
+if grep -q "CIERRE INESPERADO" $OUT/fallos.txt 2>/dev/null; then echo "CIERRE en el registro de fallos de Velora (ver fallos.txt)" >> $OUT/CIERRES.txt; fi
 # los ganchos de prueba atrapan el error para seguir (en la pantalla real la app se cerraría): también es un fallo
 grep "Prueba «.*» falló" $OUT/fallos.txt 2>/dev/null | sed 's/^/FALLO (en la pantalla real se cerraría): /' >> $OUT/CIERRES.txt
 [ -s $OUT/CIERRES.txt ] || rm -f $OUT/CIERRES.txt

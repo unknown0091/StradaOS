@@ -1,6 +1,6 @@
 name: Bloque 13 (navegación)
 
-# Compila la rama y toma capturas de la 2.23: navegación en el mapa de StradaOS en los 4 diseños, 3 idiomas y Android 4.1 a 14.
+# Compila la rama y toma capturas de la 2.23: navegación en el mapa de Velora en los 4 diseños, 3 idiomas y Android 4.1 a 14.
 # Quedan en la rama «bloque13-capturas».
 on:
   workflow_dispatch:

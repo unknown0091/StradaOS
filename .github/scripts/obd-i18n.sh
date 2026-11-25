@@ -1,10 +1,10 @@
 #!/bin/bash
 # 2.26: recorre el panel del vehículo y los ajustes del escáner en los 10 idiomas y junta los textos que quedaron
-# sin traducir (StradaOS Prueba los anota en el logcat con la etiqueta StradaI18n).
+# sin traducir (Velora Prueba los anota en el logcat con la etiqueta VeloraI18n).
 # Uso: obd-i18n.sh API APK CARPETA
 API=$1; APK=$2; OUT=$3; mkdir -p $OUT
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 adb wait-for-device
 for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
 sleep 15
@@ -22,7 +22,7 @@ adb shell am start -n $ACT --es prueba saltar >/dev/null; sleep 25
 go idioma:es 6; go tema:claro 6; go inicio 4
 go obd-demo 20; sleep 70        # que aparezcan alertas y el código de ejemplo
 adb logcat -c
-adb logcat -v raw -s StradaI18n:W > $OUT/faltan-raw.txt &
+adb logcat -v raw -s VeloraI18n:W > $OUT/faltan-raw.txt &
 LC=$!
 for L in en pt it de ms ar tr fr zh hu; do
   go idioma:$L 6; go inicio 3
@@ -36,5 +36,5 @@ go idioma:es 6
 sleep 3; kill $LC 2>/dev/null
 sort -u $OUT/faltan-raw.txt | grep -v "^-----" > $OUT/faltan.txt
 wc -l $OUT/faltan.txt
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.stradaos)" | tail -60 > $OUT/logcat.txt
-if grep -q "com.stradaos" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
+adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.velora)" | tail -60 > $OUT/logcat.txt
+if grep -q "com.velora" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi

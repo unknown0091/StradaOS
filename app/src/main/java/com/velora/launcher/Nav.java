@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -56,7 +56,7 @@ import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509TrustManager;
 
 /**
- * Navegación paso a paso en vivo sobre el mapa de StradaOS (sin Play Services ni SDKs pesados).
+ * Navegación paso a paso en vivo sobre el mapa de Velora (sin Play Services ni SDKs pesados).
  * Búsqueda con Photon/Nominatim + mapa .map local, rutas con OSRM + A* sin conexión + caché de rutas,
  * y guía por voz con TextToSpeech del sistema.
  */
@@ -865,7 +865,7 @@ public class Nav {
                 List<Route> rs = parseOsrmList(raw, stops);
                 if (rs != null && !rs.isEmpty()) return rs;
             } catch (Throwable e) {
-                android.util.Log.w("StradaNav", "ruta " + host + " → " + e + (e.getCause() != null ? " ← " + e.getCause() : ""));
+                android.util.Log.w("VeloraNav", "ruta " + host + " → " + e + (e.getCause() != null ? " ← " + e.getCause() : ""));
                 if (sslOut != null && isSsl(e)) sslOut[0] = true;
                 String em = String.valueOf(e.getMessage());
                 if (http400Out != null && (em.indexOf("400") >= 0 || em.indexOf("InvalidValue") >= 0)) http400Out[0] = true;
@@ -968,7 +968,7 @@ public class Nav {
         if (conn instanceof HttpsURLConnection && f != null) ((HttpsURLConnection) conn).setSSLSocketFactory(f);
         conn.setConnectTimeout(timeoutMs);
         conn.setReadTimeout(timeoutMs);
-        conn.setRequestProperty("User-Agent", "StradaOS/2.1 (Android head unit launcher)");
+        conn.setRequestProperty("User-Agent", "Velora/2.1 (Android head unit launcher)");
         try {
             int code = conn.getResponseCode();
             if (code != 200) throw new Exception("HTTP " + code);
@@ -2400,7 +2400,7 @@ public class Nav {
         try {
             int timeoutMs = Math.max(3000, Math.min(14000, text.length() * 95 + 1800));
             requestNavFocus(c, timeoutMs);
-            String uttId = "stradaos_nav_" + (++speakSeq);
+            String uttId = "velora_nav_" + (++speakSeq);
             curUttId = uttId;
             if (Build.VERSION.SDK_INT >= 21) {
                 tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, uttId);

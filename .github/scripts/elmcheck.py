@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Revisa lo que StradaOS le pidió al ELM327 simulado en cada fase (bloque21.sh). Sale con 1 si algo falla.
+"""Revisa lo que Velora le pidió al ELM327 simulado en cada fase (bloque21.sh). Sale con 1 si algo falla.
 
 Uso: elmcheck.py LOG [archivo de resumen]
 El guion marca el inicio de cada fase con una línea {"c": "#FASE <nombre>"}.

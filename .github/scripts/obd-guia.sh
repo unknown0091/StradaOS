@@ -2,8 +2,8 @@
 # 2.26: «Guía del escáner» (Ajustes → Tu vehículo → Escáner OBD-II) en español y en varios idiomas, con el monitor apagado.
 # Uso: obd-guia.sh API APK CARPETA
 API=$1; APK=$2; OUT=$3; mkdir -p $OUT
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 adb wait-for-device
 for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
 sleep 15
@@ -45,5 +45,5 @@ for L in en ar zh de hu; do
   go obd-ajustes:obd_guide:ia 4; shot $L-7-ia; sc; shot $L-7-ia-b; sc; sc; shot $L-7-ia-fin
 done
 go idioma:es 6; go inicio 3
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.stradaos)" | tail -60 > $OUT/logcat.txt
-if grep -q "com.stradaos" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
+adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.velora)" | tail -60 > $OUT/logcat.txt
+if grep -q "com.velora" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi

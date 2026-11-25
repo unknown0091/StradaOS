@@ -2,8 +2,8 @@
 # Bloque 11 (2.22): pantalla en reposo, orden de apps, diseño forzado, tema por amanecer y chino.
 # Uso: bloque11.sh API APK CARPETA
 API=$1; APK=$2; OUT=$3; mkdir -p $OUT
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 adb wait-for-device
 for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
 sleep 15
@@ -75,6 +75,6 @@ adb shell input tap 500 500; sleep 2; shot w02-inicio-1080
 if [ "$API" -ge 18 ]; then size 1024x600; else go sim:0 6; fi
 go pref:idle_on=false 4; go inicio 6; go pista-demo 3; shot h30-inicio-de-vuelta
 adb shell "run-as $PKG cat files/fallos.txt" > "$OUT/fallos.txt" 2>/dev/null || true
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.stradaos)" | tail -60 > $OUT/logcat.txt
-if grep -q "com.stradaos" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
+adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.velora)" | tail -60 > $OUT/logcat.txt
+if grep -q "com.velora" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
 ls -l $OUT

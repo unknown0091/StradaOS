@@ -2,8 +2,8 @@
 # Issue #5 (2.24.2): pantallas HCN / Hengchen. Simula el servicio «sourceinfo» del equipo (archivo local, estado y
 # tiempo) y los avisos del Bluetooth del sistema (AVRCP, Android 5+). Uso: hcn.sh API APK CARPETA
 API=$1; APK=$2; OUT=$3; mkdir -p $OUT
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 adb wait-for-device
 for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
 sleep 15
@@ -43,7 +43,7 @@ go 'hcn-sim:/sdcard/Music/prueba_hcn.mp3,start,150,244' 4; shot h04-adelanto-a-2
 go 'avrcp-sim:Otra_Cancion_Del_Celular,Celular,2,10,200' 4; shot h05-bluetooth-en-pausa-no-reemplaza
 # archivo sin etiquetas: el nombre del archivo
 go 'hcn-sim:/sdcard/Music/Mi_Cancion-Sin_Etiquetas.mp3,start,5,180' 5; shot h06-sin-etiquetas
-# el equipo cambia de fuente (Bluetooth, ZLink…): borra el archivo y StradaOS quita la canción
+# el equipo cambia de fuente (Bluetooth, ZLink…): borra el archivo y Velora quita la canción
 go 'hcn-sim:,,0,0' 4; shot h07-cambio-de-fuente
 
 # ── Bluetooth del sistema (AVRCP, solo Android 5+) ──
@@ -58,6 +58,6 @@ go tema-premium:aurora 6; go 'hcn-sim:/sdcard/Music/prueba_hcn.mp3,start,30,244'
 go tema-premium:cobalto 6; go inicio 4; shot h13-cobalto
 go tema-premium: 6
 
-adb logcat -d -v brief | grep -E "AndroidRuntime|FATAL|StradaHcn" > $OUT/errores.txt || true
-adb logcat -d -v brief | grep -iE "stradaos" | tail -200 > $OUT/logcat.txt || true
+adb logcat -d -v brief | grep -E "AndroidRuntime|FATAL|VeloraHcn" > $OUT/errores.txt || true
+adb logcat -d -v brief | grep -iE "velora" | tail -200 > $OUT/logcat.txt || true
 echo "errores: $(grep -c . $OUT/errores.txt)"

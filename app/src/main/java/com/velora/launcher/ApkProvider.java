@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -12,7 +12,7 @@ import java.util.HashMap;
 
 /** Entrega al instalador de Android 7+ solo los APK que el usuario eligió (content:// en vez de file://). */
 public class ApkProvider extends ContentProvider {
-    static String AUTH = "com.stradaos.launcher.apk";
+    static String AUTH = "com.velora.launcher.apk";
     private static final HashMap<String, File> files = new HashMap<String, File>();
 
     static Uri share(File f) { return share(f, ".apk"); }

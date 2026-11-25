@@ -3,8 +3,8 @@
 # y las traducciones de navegación (PR #38 + 7 idiomas). Además, el inicio de siempre y los temas, para ver que nada cambió.
 # Uso: bloque15.sh API APK CARPETA
 API=$1; APK=$2; OUT=$3; mkdir -p $OUT
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 adb wait-for-device
 for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
 sleep 15
@@ -43,7 +43,7 @@ go tema-premium:cobalto 6; go pista-demo 3; sleep 6; shot b03-cobalto
 go tema-premium: 6
 
 # ── Línea de tiempo con Android Auto (caso de Andrés, 18 nov.): canción por «rcc» sin tiempo y la
-# notificación de Open Headunit con el tiempo. Al adelantar en el celular, StradaOS debe seguir a la notificación.
+# notificación de Open Headunit con el tiempo. Al adelantar en el celular, Velora debe seguir a la notificación.
 go aa-simular:1 2
 go 'aa-rcc:Todo_Va_a_Estar_Bien,191' 3
 go 'aa-notif:Todo_Va_a_Estar_Bien,2,191' 3; shot a01-tiempo-al-empezar
@@ -91,12 +91,12 @@ go idioma:es 6
 go pref:auto_bright=false 4; go tema:oscuro 6; back
 setsys screen_brightness 200
 
-# ── #34: nombres de la lista de mapas (registro StradaMapas) ──
+# ── #34: nombres de la lista de mapas (registro VeloraMapas) ──
 adb logcat -c
 for L in es en ar; do
   go idioma:$L 6
   for c in africa asia australia-oceania central-america europe north-america south-america russia; do go mapa-nombres:$c/ 7; done
-  adb logcat -d -s StradaMapas:W | sed 's/^.*StradaMapas[^:]*: //' > "$OUT/mapas-$L.txt"; adb logcat -c
+  adb logcat -d -s VeloraMapas:W | sed 's/^.*VeloraMapas[^:]*: //' > "$OUT/mapas-$L.txt"; adb logcat -c
 done
 go idioma:es 6
 go mapa-lista:asia/ 12; shot e01-lista-asia

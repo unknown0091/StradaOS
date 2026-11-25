@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
@@ -269,7 +269,7 @@ public class NowPlaying {
         if (android.os.Build.VERSION.SDK_INT < 14 || android.os.Build.VERSION.SDK_INT > 18) return;
         try {
             Class<?> rcd = Class.forName("android.media.IRemoteControlDisplay");
-            display = Class.forName("com.stradaos.launcher.RcDisplay").getConstructor(RcCallback.class).newInstance(new Display());
+            display = Class.forName("com.velora.launcher.RcDisplay").getConstructor(RcCallback.class).newInstance(new Display());
             AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
             try {
                 AudioManager.class.getMethod("registerRemoteControlDisplay", rcd).invoke(am, display);

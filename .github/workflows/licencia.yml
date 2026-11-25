@@ -1,7 +1,7 @@
 # Licencia de un tema de pago (Fase 3, 2.27).
 #
 # Andrés la corre a mano (Actions → «Licencia» → Run workflow) con el ID que la persona escribió en su donación
-# de Ko-fi. Crea un código STRD-XXXX-XXXX y una licencia firmada con la llave de publicación de StradaOS
+# de Ko-fi. Crea un código VLRA-XXXX-XXXX y una licencia firmada con la llave de publicación de Velora
 # (la misma del APK, en los secretos) y la sube a la rama «licencias», de donde la baja la app con ese código.
 # El resumen de la ejecución muestra el código para enviárselo a la persona y el archivo para pasarlo por USB.
 #
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       id:
-        description: 'ID de la pantalla (XXXX-XXXX), tal como sale en StradaOS'
+        description: 'ID de la pantalla (XXXX-XXXX), tal como sale en Velora'
         required: true
       temas:
         description: 'Temas separados por comas (por ejemplo faro o faro,otro), o «todos»'
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: src
-          sparse-checkout: app/src/main/java/com/stradaos/launcher
+          sparse-checkout: app/src/main/java/com/velora/launcher
       - name: Revisar los datos
         id: datos
         env:
@@ -46,7 +46,7 @@ jobs:
           if ! printf '%s' "$ID" | grep -Eq '^[0-9ABCDEFGHJKMNPQRSTVWXYZ]{8}$'; then
             echo "::error::El ID debe tener 8 letras o números (por ejemplo 7KQ2-M9XA)."; exit 1
           fi
-          J=src/app/src/main/java/com/stradaos/launcher
+          J=src/app/src/main/java/com/velora/launcher
           IDS=$(grep 'static final String\[\] IDS' $J/Prem.java)
           FREE=$(grep 'static boolean free(String id)' $J/Prem.java)
           PAGO=""
@@ -90,7 +90,7 @@ jobs:
           CODE=""
           for b in $(openssl rand 8 | od -An -tu1); do CODE="$CODE${A:$((b % 32)):1}"; done
           FECHA=$(date -u +%F)
-          MSG="STRADAOS-LIC-1|$ID|$TEMAS|$FECHA"
+          MSG="VELORA-LIC-1|$ID|$TEMAS|$FECHA"
           FIRMA=$(printf '%s' "$MSG" | openssl dgst -sha256 -sign "$D/key.pem" | base64 -w0)
           # comprobación con la llave pública del certificado (la misma que trae la app)
           keytool -exportcert -rfc -keystore "$D/ks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null \
@@ -98,7 +98,7 @@ jobs:
           printf '%s' "$FIRMA" | base64 -d > "$D/sig"
           printf '%s' "$MSG" | openssl dgst -sha256 -verify "$D/pub.pem" -signature "$D/sig" >/dev/null
           NOMBRE=$(printf '%s' "strd-lic|$ID|$CODE" | sha256sum | cut -c1-32).txt
-          printf 'STRADAOS-LIC-1\nid=%s\ntemas=%s\nfecha=%s\nfirma=%s\n' "$ID" "$TEMAS" "$FECHA" "$FIRMA" > "$RUNNER_TEMP/$NOMBRE"
+          printf 'VELORA-LIC-1\nid=%s\ntemas=%s\nfecha=%s\nfirma=%s\n' "$ID" "$TEMAS" "$FECHA" "$FIRMA" > "$RUNNER_TEMP/$NOMBRE"
           rm -rf "$D"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "nombre=$NOMBRE" >> "$GITHUB_OUTPUT"
@@ -117,7 +117,7 @@ jobs:
             git checkout -q -b licencias FETCH_HEAD
           else
             git checkout -q --orphan licencias
-            printf '# Licencias de StradaOS\n\nLicencias firmadas de los temas de pago. Cada una sirve solo en la pantalla de su ID.\n' > README.md
+            printf '# Licencias de Velora\n\nLicencias firmadas de los temas de pago. Cada una sirve solo en la pantalla de su ID.\n' > README.md
             git add README.md
           fi
           mkdir -p l
@@ -134,12 +134,12 @@ jobs:
           NOMBRE: ${{ steps.firma.outputs.nombre }}
           GH_REPO: ${{ github.repository }}
         run: |
-          C="STRD-${CODE:0:4}-${CODE:4:4}"
+          C="VLRA-${CODE:0:4}-${CODE:4:4}"
           echo "Código $C para la pantalla ${ID:0:4}-${ID:4:4} ($TEMAS)"
           {
             echo "## Código: \`$C\`"
             echo ""
             echo "- Pantalla: **${ID:0:4}-${ID:4:4}** · Temas: **$TEMAS**"
             echo "- Envíale el código; lo escribe en Ajustes → Personalización → Desbloquear → «Tengo un código» (necesita internet una vez)."
-            echo "- Sin internet: descarga [este archivo](https://github.com/$GH_REPO/raw/licencias/l/$NOMBRE), renómbralo \`stradaos-licencia.txt\` y envíaselo para que lo pase por USB («Archivo por USB»)."
+            echo "- Sin internet: descarga [este archivo](https://github.com/$GH_REPO/raw/licencias/l/$NOMBRE), renómbralo \`velora-licencia.txt\` y envíaselo para que lo pase por USB («Archivo por USB»)."
           } >> "$GITHUB_STEP_SUMMARY"

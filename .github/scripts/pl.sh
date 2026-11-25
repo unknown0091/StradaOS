@@ -1,10 +1,10 @@
 #!/bin/bash
 # Polaco (2.28): recorre todas las pantallas en polaco, toma capturas para ver que los textos quepan
-# y junta los textos que quedaron sin traducir (StradaOS Prueba los anota en el logcat con la etiqueta StradaI18n).
+# y junta los textos que quedaron sin traducir (Velora Prueba los anota en el logcat con la etiqueta VeloraI18n).
 # Uso: pl.sh API APK CARPETA
 API=$1; APK=$2; OUT=$3; mkdir -p $OUT
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 adb wait-for-device
 for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
 sleep 15
@@ -39,7 +39,7 @@ GEO=$!
 adb shell am start -n $ACT --es prueba saltar >/dev/null; sleep 25
 go idioma:es 6; go tema:oscuro 6; go inicio 4
 adb logcat -c
-adb logcat -v raw -s StradaI18n:W > $OUT/faltan-raw.txt &
+adb logcat -v raw -s VeloraI18n:W > $OUT/faltan-raw.txt &
 LC=$!
 go idioma:pl 6; go inicio 4; sleep 12
 go pista-demo:Night_Drive 3; shot p01-inicio
@@ -73,6 +73,6 @@ sleep 3; kill $LC $GEO 2>/dev/null
 sort -u $OUT/faltan-raw.txt | grep -v "^-----" > $OUT/faltan.txt
 wc -l $OUT/faltan.txt
 go idioma:es 6
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.stradaos)" | tail -60 > $OUT/logcat.txt
-if grep -q "com.stradaos" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
+adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.velora)" | tail -60 > $OUT/logcat.txt
+if grep -q "com.velora" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
 ls -l $OUT | wc -l

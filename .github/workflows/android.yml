@@ -1,6 +1,6 @@
 name: Compilar (debug)
 
-# Compila la versión de prueba («StradaOS Prueba», paquete com.stradaos.launcher.debug) en cada push.
+# Compila la versión de prueba («Velora Prueba», paquete com.velora.launcher.debug) en cada push.
 # En main (o al lanzarlo a mano desde una rama) la publica en el Release «prueba» (prerelease, no cuenta como versión nueva) para instalarla en un
 # celular o en la pantalla junto a la normal. Se firma con la llave de siempre, así cada prueba se instala encima.
 on:
@@ -30,17 +30,17 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "STRADAOS_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "VELORA_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
           fi
       - name: Compilar APK de prueba
         env:
-          STRADAOS_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          STRADAOS_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          STRADAOS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VELORA_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          VELORA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          VELORA_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: StradaOS-debug
+          name: Velora-debug
           path: app/build/outputs/apk/debug/*.apk
       - name: Publicar en el Release «prueba»
         # en main al hacer push, o a mano desde cualquier rama (para probar una versión antes de publicarla)
@@ -48,15 +48,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/*.apk StradaOS-prueba.apk
+          cp app/build/outputs/apk/debug/*.apk Velora-prueba.apk
           SHORT=$(git rev-parse --short HEAD)
           MSG=$(git log -1 --pretty=%s)
-          NOTES=$(printf 'Versión de prueba de StradaOS (se instala junto a la normal como «StradaOS Prueba»).\n\nCompilada del commit %s: %s\n\nNo avisa actualizaciones: vuelve a esta página o usa el enlace fijo:\nhttps://github.com/%s/releases/download/prueba/StradaOS-prueba.apk' "$SHORT" "$MSG" "$GITHUB_REPOSITORY")
+          NOTES=$(printf 'Versión de prueba de Velora (se instala junto a la normal como «Velora Prueba»).\n\nCompilada del commit %s: %s\n\nNo avisa actualizaciones: vuelve a esta página o usa el enlace fijo:\nhttps://github.com/%s/releases/download/prueba/Velora-prueba.apk' "$SHORT" "$MSG" "$GITHUB_REPOSITORY")
           git tag -f prueba
           git push -f origin refs/tags/prueba
           if gh release view prueba >/dev/null 2>&1; then
-            gh release upload prueba StradaOS-prueba.apk --clobber
+            gh release upload prueba Velora-prueba.apk --clobber
             gh release edit prueba --title "Prueba · $SHORT" --notes "$NOTES" --prerelease --latest=false
           else
-            gh release create prueba StradaOS-prueba.apk --title "Prueba · $SHORT" --notes "$NOTES" --prerelease --latest=false
+            gh release create prueba Velora-prueba.apk --title "Prueba · $SHORT" --notes "$NOTES" --prerelease --latest=false
           fi

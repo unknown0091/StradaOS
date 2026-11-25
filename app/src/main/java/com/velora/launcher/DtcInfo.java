@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -22,7 +22,7 @@ import java.util.HashSet;
  * Qué significa un código de falla (P0711, P0300…), en tres capas:
  * 1. Sin internet: la tabla en español de los códigos más comunes (assets/obd/dtc_es.tsv, con gravedad y qué hacer)
  *    y la lista genérica SAE en inglés (assets/obd/dtc_en.tsv, ~2100 códigos P0/P2/P3).
- * 2. Con internet y una API key (Ajustes del vehículo): una IA lo explica para ese auto en el idioma de StradaOS.
+ * 2. Con internet y una API key (Ajustes del vehículo): una IA lo explica para ese auto en el idioma de Velora.
  * 3. La respuesta de la IA se guarda en el equipo: la próxima vez sale aunque no haya señal (en la montaña).
  *
  * La IA solo recibe el código, su descripción genérica, el auto que el usuario escribió y los datos del motor en
@@ -202,7 +202,7 @@ public class DtcInfo {
             }
             final String ft = text, fe = err;
             ui.post(new Runnable() { public void run() { cb.on(ft, fe); } });
-        }}, "StradaIA").start();
+        }}, "VeloraIA").start();
     }
 
     private static String prompt(Context c, String code) {
@@ -319,7 +319,7 @@ public class DtcInfo {
             catch (Throwable t) { err = t.getMessage() != null ? t.getMessage() : t.toString(); }
             final String ft = text, fe = err;
             ui.post(new Runnable() { public void run() { cb.on(ft, fe); } });
-        }}, "StradaIA").start();
+        }}, "VeloraIA").start();
     }
 
     private static void auth(Context c, HttpURLConnection h) {

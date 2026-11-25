@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -13,7 +13,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Idiomas de StradaOS (español, inglés, portugués, italiano, alemán, malayo, árabe, turco, francés, chino, húngaro, polaco). El código se escribe en español y cada texto se traduce al
+ * Idiomas de Velora (español, inglés, portugués, italiano, alemán, malayo, árabe, turco, francés, chino, húngaro, polaco). El código se escribe en español y cada texto se traduce al
  * mostrarse (tv(), toast(), ventanas TB, etc.) buscándolo en assets/i18n/LANG.txt.
  *
  * Formato del archivo: una línea por texto, «español<TAB>traducción». «\n» representa un salto de línea.
@@ -31,7 +31,7 @@ public class I18n {
     private static final HashMap<String, String> map = new HashMap<String, String>();
     private static final List<Pat> pats = new ArrayList<Pat>();
     private static final HashMap<String, String> cache = new HashMap<String, String>();
-    /** Solo en StradaOS Prueba: anota en el logcat (StradaI18n) cada texto que quedó sin traducir. */
+    /** Solo en Velora Prueba: anota en el logcat (VeloraI18n) cada texto que quedó sin traducir. */
     private static boolean audit;
     private static final java.util.HashSet<String> missed = new java.util.HashSet<String>();
     private static final java.util.regex.Pattern WORD = java.util.regex.Pattern.compile("[a-záéíóúñ]{3,}");
@@ -46,7 +46,7 @@ public class I18n {
     static String pref(SharedPreferences p) {
         String v = p.getString("lang", null);
         if (v == null) {
-            v = p.getBoolean("setup_done", false) ? "es" : "auto";
+            v = "en";   // Velora: inglés por defecto (se puede cambiar en Ajustes)
             p.edit().putString("lang", v).apply();
         }
         return v;
@@ -65,7 +65,7 @@ public class I18n {
     }
 
     static synchronized void set(Context c, String code) {
-        if (code == null) code = "es";
+        if (code == null) code = "en";
         lang = code;
         audit = c != null && c.getPackageName().endsWith(".debug");
         missed.clear();
@@ -195,7 +195,7 @@ public class I18n {
             }
         }
         if (audit && out.equals(s) && missed.size() < 3000 && WORD.matcher(s).find() && missed.add(s))
-            android.util.Log.w("StradaI18n", lang + "\t" + s.replace("\n", "\\n"));
+            android.util.Log.w("VeloraI18n", lang + "\t" + s.replace("\n", "\\n"));
         if (cache.size() > 3000) cache.clear();
         cache.put(s, out);
         return out;

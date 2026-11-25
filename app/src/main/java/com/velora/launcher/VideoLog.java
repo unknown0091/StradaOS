@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.media.MediaCodecInfo;
 import android.media.MediaCodecList;
@@ -17,7 +17,7 @@ import java.util.Locale;
  * 2.35 r5: diagnóstico del video de la tarjeta del centro. Por cada video: el formato (códec, tamaño, perfil y nivel de
  * H.264), si la pantalla dice que lo puede decodificar, y qué pasó al abrirlo (errores, reintentos, primer cuadro). Lo
  * último queda en memoria para «Diagnóstico del video» (Ajustes → Mapa y clima) y todo se guarda en
- * StradaDiag/video.txt, para pedírselo a quien tenga un problema con un video.
+ * VeloraDiag/video.txt, para pedírselo a quien tenga un problema con un video.
  *
  * Todo con APIs de Android 4.1 (MediaExtractor, MediaCodecList); el tamaño máximo de cada decodificador solo se sabe
  * en Android 5+ ({@link Modern#videoMax}).
@@ -66,7 +66,7 @@ final class VideoLog {
         String line = new java.text.SimpleDateFormat("HH:mm:ss", Locale.US).format(new java.util.Date()) + "  " + s;
         LINES.add(line);
         while (LINES.size() > KEEP) LINES.removeFirst();
-        android.util.Log.i("StradaVideo", s);
+        android.util.Log.i("VeloraVideo", s);
         final String l = line;
         try { IO.execute(new Runnable() { public void run() { save(l); } }); } catch (Throwable ignored) { }
     }
@@ -81,12 +81,12 @@ final class VideoLog {
         return b.toString();
     }
 
-    /** Agrega al archivo de StradaDiag (si pasa de 256 KB, empieza de nuevo y guarda el anterior como video-1.txt). */
+    /** Agrega al archivo de VeloraDiag (si pasa de 256 KB, empieza de nuevo y guarda el anterior como video-1.txt). */
     private static boolean wroteDecoders;
 
     private static void save(String line) {
         try {
-            File dir = new File(Environment.getExternalStorageDirectory(), "StradaDiag");
+            File dir = new File(Environment.getExternalStorageDirectory(), "VeloraDiag");
             if (!dir.isDirectory() && !dir.mkdirs()) return;
             File f = new File(dir, "video.txt");
             boolean head = !f.exists();

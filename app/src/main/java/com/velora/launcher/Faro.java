@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -25,7 +25,7 @@ import java.io.InputStream;
 import java.util.HashMap;
 
 /**
- * Tema premium «Faro» (Bloque 16, 2.25). Diseño propio de StradaOS: fondo carbón (o perla en claro) con un haz de luz
+ * Tema premium «Faro» (Bloque 16, 2.25). Diseño propio de Velora: fondo carbón (o perla en claro) con un haz de luz
  * diagonal que cruza de abajo a la izquierda hasta arriba a la derecha; columna izquierda con el velocímetro arriba y
  * un carro en vista cenital abajo (con los faros encendidos en el modo oscuro); el mapa en trazo fino en el centro;
  * clima y mantenimientos a la derecha; reproductor horizontal debajo y una barra de apps compacta.
@@ -40,22 +40,22 @@ final class Faro {
     static final String ID = "faro";
 
     // ── colores (oscuro / claro) ──
-    static int base(boolean l) { return Prem.carb() ? Carbono.base(l) : l ? 0xFFECEEF1 : 0xFF0B0C0F; }
-    private static int base0(boolean l) { return l ? 0xFFECEEF1 : 0xFF0B0C0F; }
-    static int glass(boolean l) { return Prem.carb() ? Carbono.glass(l) : l ? 0xCCFFFFFF : 0x9E1A1C21; }
-    private static int glass0(boolean l) { return l ? 0xCCFFFFFF : 0x9E1A1C21; }
-    static int glassEdge(boolean l) { return Prem.carb() ? Carbono.glassEdge(l) : l ? 0xE6FFFFFF : 0x17FFFFFF; }
-    private static int glassEdge0(boolean l) { return l ? 0xE6FFFFFF : 0x17FFFFFF; }
-    static int pill(boolean l) { return Prem.carb() ? Carbono.pill(l) : l ? 0xD9FFFFFF : 0xE6141519; }
-    private static int pill0(boolean l) { return l ? 0xD9FFFFFF : 0xE6141519; }
-    static int pillEdge(boolean l) { return Prem.carb() ? Carbono.pillEdge(l) : l ? 0xF2FFFFFF : 0x1AFFFFFF; }
-    static int pillIcon(boolean l) { return Prem.carb() ? Carbono.pillIcon(l) : l ? 0xFF1C1E23 : 0xFFEDEEF1; }
+    static int base(boolean l) { return Prem.carb() ? Carbono.base(l) : base0(l); }
+    private static int base0(boolean l) { return l ? 0xFFEEEDF6 : 0xFF0D0B1A; }
+    static int glass(boolean l) { return Prem.carb() ? Carbono.glass(l) : glass0(l); }
+    private static int glass0(boolean l) { return l ? 0xB8FFFFFF : 0x8C221E3E; }
+    static int glassEdge(boolean l) { return Prem.carb() ? Carbono.glassEdge(l) : glassEdge0(l); }
+    private static int glassEdge0(boolean l) { return l ? 0xE6FFFFFF : 0x2EFFFFFF; }
+    static int pill(boolean l) { return Prem.carb() ? Carbono.pill(l) : pill0(l); }
+    private static int pill0(boolean l) { return l ? 0xC7FFFFFF : 0xA61A1733; }
+    static int pillEdge(boolean l) { return Prem.carb() ? Carbono.pillEdge(l) : l ? 0xF2FFFFFF : 0x2EFFFFFF; }
+    static int pillIcon(boolean l) { return Prem.carb() ? Carbono.pillIcon(l) : l ? 0xFF221E3A : 0xFFF2F0FF; }
     static int soft(boolean l) { return Prem.carb() ? Carbono.soft(l) : l ? 0x0F000000 : 0x14FFFFFF; }
     /** Recuadro de los botones de la barra y de los controles del mapa. */
-    static int tile(boolean l) { return Prem.carb() ? Carbono.tile(l) : l ? 0xFFFFFFFF : 0xFF202328; }
-    private static int tile0(boolean l) { return l ? 0xFFFFFFFF : 0xFF202328; }
-    static int track(boolean l) { return Prem.carb() ? Carbono.track(l) : l ? 0xFFD8DBE0 : 0xFF2A2D33; }
-    private static int track0(boolean l) { return l ? 0xFFD8DBE0 : 0xFF2A2D33; }
+    static int tile(boolean l) { return Prem.carb() ? Carbono.tile(l) : tile0(l); }
+    private static int tile0(boolean l) { return l ? 0xFFFFFFFF : 0xFF252142; }
+    static int track(boolean l) { return Prem.carb() ? Carbono.track(l) : track0(l); }
+    private static int track0(boolean l) { return l ? 0xFFDCD9EA : 0xFF2F2A50; }
     /**
      * Mapa como en Cobalto: las teselas de siempre, translúcidas sobre el fondo y en el tono del tema. Nivel ya resuelto
      * (0 baja, 1 media, 2 alta; «Auto» se resuelve en Main según la pantalla). Baja es el aspecto suave que se ve bien
@@ -115,7 +115,7 @@ final class Faro {
         boolean tall = h > w * 1.05f;
         int base = base0(light);
         p.setShader(new LinearGradient(0, 0, w, h,
-            light ? new int[]{0xFFF4F5F7, 0xFFECEEF1, 0xFFE1E4E8} : new int[]{0xFF121317, 0xFF0B0C0F, 0xFF060709},
+            light ? new int[]{0xFFF5F2FC, 0xFFECEAF6, 0xFFDFEEF0} : new int[]{0xFF1E1440, 0xFF0D0B1A, 0xFF061A22},
             new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         // brillo detrás del velocímetro (arriba a la izquierda; en vertical, a la izquierda del medio)
@@ -126,7 +126,7 @@ final class Faro {
         // haz diagonal: banda suave perpendicular a la diagonal (0,h)→(w,0)
         float diag = (float) Math.hypot(w, h), nx = h / diag, ny = w / diag;
         float cx = w * 0.56f, cy = h * 0.54f, bw = diag * (light ? 0.24f : 0.20f);
-        int core = light ? 0xFFFFFFFF : 0xFFC9D3E6;
+        int core = light ? 0xFFFFFFFF : 0xFFCFC4FF;
         float a = light ? 0.80f : 0.17f;
         p.setShader(new LinearGradient(cx - nx * bw, cy - ny * bw, cx + nx * bw, cy + ny * bw,
             new int[]{0, Aurora.a(core, a * 0.30f), Aurora.a(core, a), Aurora.a(core, a * 0.30f), 0},

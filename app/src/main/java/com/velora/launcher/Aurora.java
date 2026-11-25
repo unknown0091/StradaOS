@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -11,7 +11,7 @@ import android.graphics.Shader;
 import android.view.View;
 
 /**
- * Tema premium «Aurora» (2.24, Bloque 14, fase 2). Diseño propio de StradaOS: fondo oscuro o claro con un arco de
+ * Tema premium «Aurora» (2.24, Bloque 14, fase 2). Diseño propio de Velora: fondo oscuro o claro con un arco de
  * color difuminado (el acento y un violeta) y grano fino, tarjetas translúcidas y barra tipo píldora.
  *
  * Todo se dibuja en código y una sola vez: el fondo se pinta a media resolución en un Bitmap (con el grano ya puesto)
@@ -22,16 +22,16 @@ final class Aurora {
     private Aurora() { }
 
     static final String ID = "aurora";
-    static final int VIOLET = 0xFF7C5CFF;
+    static final int VIOLET = 0xFF7C5CFF, TEAL = 0xFF14B8B0;
 
-    // Colores propios del tema (el resto de StradaOS sigue con su paleta normal: Ajustes, ventanas, etc.)
-    static int base(boolean light) { return light ? 0xFFE6DFEE : 0xFF110E17; }
-    static int glass(boolean light) { return light ? 0x8CFFFFFF : 0x1FFFFFFF; }
-    static int glassEdge(boolean light) { return light ? 0xCCFFFFFF : 0x26FFFFFF; }
+    // Colores propios del tema (el resto de Velora sigue con su paleta normal: Ajustes, ventanas, etc.)
+    static int base(boolean light) { return light ? 0xFFEEEAFB : 0xFF120F24; }
+    static int glass(boolean light) { return light ? 0x99FFFFFF : 0x2BFFFFFF; }
+    static int glassEdge(boolean light) { return light ? 0xD9FFFFFF : 0x38FFFFFF; }
     // claro: píldora gris translúcida (deja ver el fondo) con íconos oscuros; oscuro: casi negra con íconos claros
-    static int pill(boolean light) { return light ? 0x529C93AD : 0xE01B1724; }
-    static int pillEdge(boolean light) { return light ? 0xA6FFFFFF : 0x24FFFFFF; }
-    static int pillIcon(boolean light) { return light ? 0xFF2A2533 : 0xFFEDEAF2; }
+    static int pill(boolean light) { return light ? 0x8CFFFFFF : 0x8C1E1A3A; }
+    static int pillEdge(boolean light) { return light ? 0xD9FFFFFF : 0x33FFFFFF; }
+    static int pillIcon(boolean light) { return light ? 0xFF2C2748 : 0xFFF4F2FF; }
     /** Opacidad de las teselas del mapa: se alcanza a ver el fondo sin perder la lectura del mapa. */
     static float mapAlpha(boolean light) { return light ? 0.70f : 0.72f; }
     /** Botones dentro de las tarjetas translúcidas (anterior/siguiente, fondo de la barrita del mantenimiento). */
@@ -81,6 +81,8 @@ final class Aurora {
             new float[]{0f, 0.58f, 0.74f, 0.86f, 1f}, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         glow(c, p, w * 0.04f, h * 0.98f, big * 0.42f, VIOLET, light ? 0.32f : 0.30f);
+        // Velora: un resplandor verde azulado abajo a la derecha (el degradado violeta -> azul -> turquesa de la marca)
+        glow(c, p, w * 0.96f, h * 0.96f, big * 0.46f, TEAL, light ? 0.24f : 0.22f);
         p.setShader(null);
     }
 

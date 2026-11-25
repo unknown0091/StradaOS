@@ -1,9 +1,9 @@
 #!/bin/bash
-# Bloque 16 (2.25): tema premium «Faro» (en StradaOS Prueba se aplica sin código).
+# Bloque 16 (2.25): tema premium «Faro» (en Velora Prueba se aplica sin código).
 # Uso: bloque16.sh API APK CARPETA
 API=$1; APK=$2; OUT=$3; mkdir -p $OUT
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 adb wait-for-device
 for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
 sleep 15
@@ -109,7 +109,7 @@ fi
 # diagnóstico del reproductor: permiso de notificaciones y sesiones multimedia
 go inicio 3; go diag-reproductor 5; shot f80-diagnostico-sin-permiso; adb shell input keyevent 4; sleep 2
 if [ "$API" -ge 27 ]; then
-  adb shell cmd notification allow_listener $PKG/com.stradaos.launcher.MediaListener; sleep 4
+  adb shell cmd notification allow_listener $PKG/com.velora.launcher.MediaListener; sleep 4
   go inicio 3; go diag-reproductor 5; shot f81-diagnostico-con-permiso; adb shell input keyevent 4; sleep 2
 fi
 # un tema gratis quita el premium y todo vuelve a lo de siempre
@@ -118,6 +118,6 @@ go tema-premium:aurora 6; demo; shot f91-aurora-sigue-igual
 go tema-premium:cobalto 6; demo; shot f92-cobalto-sigue-igual
 go inicio 5
 kill $GEO 2>/dev/null
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.stradaos)" | tail -60 > $OUT/logcat.txt
-if grep -q "com.stradaos" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
+adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.velora)" | tail -60 > $OUT/logcat.txt
+if grep -q "com.velora" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
 ls -l $OUT

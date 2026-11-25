@@ -53,7 +53,7 @@ jobs:
           mkdir -p musica
           ffmpeg -loglevel error -f lavfi -i "sine=frequency=330:duration=244" -f lavfi -i "testsrc=size=320x320:rate=1" -frames:v 1 \
             -map 0:a -map 1:v -c:a libmp3lame -b:a 32k -ac 1 -c:v mjpeg -disposition:v attached_pic -id3v2_version 3 \
-            -metadata title="Canción de Prueba HCN" -metadata artist="StradaOS Band" -metadata album="Pruebas" musica/prueba_hcn.mp3
+            -metadata title="Canción de Prueba HCN" -metadata artist="Velora Band" -metadata album="Pruebas" musica/prueba_hcn.mp3
           ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=180" -c:a libmp3lame -b:a 32k -ac 1 \
             -map_metadata -1 -write_id3v1 0 -id3v2_version 0 -write_xing 0 musica/Mi_Cancion-Sin_Etiquetas.mp3
           ls -la musica

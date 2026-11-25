@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;

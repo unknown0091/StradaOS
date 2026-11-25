@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -200,7 +200,7 @@ class VideoPicker extends LinearLayout {
                 synchronized (VideoPicker.class) { cache = t; cacheAt = android.os.SystemClock.uptimeMillis(); }
             } catch (Throwable ignored) {
             } finally { building = false; }
-        }}, "StradaVideoIndex").start();
+        }}, "VeloraVideoIndex").start();
     }
 
     /**
@@ -220,7 +220,7 @@ class VideoPicker extends LinearLayout {
             final Node full = index(app, true);
             synchronized (VideoPicker.class) { cache = full; cacheAt = android.os.SystemClock.uptimeMillis(); }
             h.post(new Runnable() { public void run() { apply(full); } });
-        }}, "StradaVideoPicker").start();
+        }}, "VeloraVideoPicker").start();
     }
 
     /** Pone un árbol nuevo: la primera vez abre donde toca; después conserva la carpeta y el lugar de la lista. */
@@ -684,7 +684,7 @@ class VideoPicker extends LinearLayout {
                     new File(dir, k + ".n").delete();
                     VideoLog.log(I18n.t("Miniatura tomada del video") + " · " + f.getName());
                 } catch (Throwable ignored) { }
-            }}, "StradaThumbSave").start();
+            }}, "VeloraThumbSave").start();
         }
 
         void request(File f, Thumb v) {
@@ -709,7 +709,7 @@ class VideoPicker extends LinearLayout {
             int max = Build.VERSION.SDK_INT >= 21 && Runtime.getRuntime().availableProcessors() >= 4 ? 2 : 1;
             while (workers < max) {
                 workers++;
-                Thread t = new Thread(new Runnable() { public void run() { loop(); } }, "StradaThumbs");
+                Thread t = new Thread(new Runnable() { public void run() { loop(); } }, "VeloraThumbs");
                 t.setPriority(Thread.MIN_PRIORITY);
                 t.start();
             }

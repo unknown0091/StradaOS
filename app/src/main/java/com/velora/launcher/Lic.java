@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -23,23 +23,23 @@ import java.util.Locale;
  * Desbloqueo de los temas de pago (Fase 3, 2.27).
  *
  * Cada pantalla tiene un ID corto (XXXX-XXXX) que la persona escribe en el mensaje de su donación en Ko-fi.
- * Andrés corre la Action «Licencia» con ese ID: crea un código STRD-XXXX-XXXX y una licencia firmada con la
- * llave de publicación de StradaOS (la misma del APK, guardada en los secretos de GitHub) en la rama «licencias».
+ * Andrés corre la Action «Licencia» con ese ID: crea un código VLRA-XXXX-XXXX y una licencia firmada con la
+ * llave de publicación de Velora (la misma del APK, guardada en los secretos de GitHub) en la rama «licencias».
  * La app solo trae la llave pública: con el código baja su licencia una vez (o la lee de una USB) y la guarda.
  *
- * Licencia:   STRADAOS-LIC-1 / id=XXXXXXXX / temas=faro / fecha=AAAA-MM-DD / firma=base64
- * Se firma:   "STRADAOS-LIC-1|" + id + "|" + temas + "|" + fecha  (SHA256withRSA)
+ * Licencia:   VELORA-LIC-1 / id=XXXXXXXX / temas=faro / fecha=AAAA-MM-DD / firma=base64
+ * Se firma:   "VELORA-LIC-1|" + id + "|" + temas + "|" + fecha  (SHA256withRSA)
  * Archivo:    l/<los 32 primeros hex de sha256("strd-lic|" + id + "|" + código)>.txt
  */
 final class Lic {
     private Lic() { }
 
-    static final String HEAD = "STRADAOS-LIC-1";
+    static final String HEAD = "VELORA-LIC-1";
     private static final String PUB = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqwazG5DcLSkf7nnyL6Jst4NvL5SBN8DWKCmvmX46NOO8Tmge50pUrbxqjxfdTPhMmIemZBCXCBGGmYSekGFYYQwifAYT6mXbbrD2yO99JzqkAK/T7KlIbx0w6Hg/7QOlA8QNGOs3EkSPkmGBNumr+m6V1Ya+OezwyX2RJDGIaj0LNTCKFYkFuC1iFXBa2AfNVCjoKRm0WAZ5nrizZi48MDNzw50lghh35b4vhfuo3VmkOeOLTgBrMm6BwQLAWoS3KyuDFnsgEGPOwyqkYzRZ4R2bzZP+Vdtze1AmhegI6x1mfehFgCQedBdC4ztS7yKWq2zmdJa5J9Ol/GwXT2AShwIDAQAB";
     private static final String ALPHA = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";   // base32 de Crockford (sin I, L, O, U)
     private static final String[] URLS = {
-        "https://raw.githubusercontent.com/lordnordic-debug/StradaOS/licencias/l/",
-        "https://cdn.jsdelivr.net/gh/lordnordic-debug/StradaOS@licencias/l/"};
+        "https://raw.githubusercontent.com/unknown0091/Velora/licencias/l/",
+        "https://cdn.jsdelivr.net/gh/unknown0091/Velora@licencias/l/"};
 
     private static String cachedId;
     private static String cachedRecords;
@@ -62,7 +62,7 @@ final class Lic {
                 p.edit().putString("lic_seed", seed).commit();
             }
         }
-        cachedId = b32(sha("stradaos-id|" + seed), 8);
+        cachedId = b32(sha("velora-id|" + seed), 8);
         return cachedId;
     }
 
@@ -174,7 +174,7 @@ final class Lic {
         ArrayList<File> dirs = new ArrayList<File>();
         for (File r : roots) {
             dirs.add(r);
-            dirs.add(new File(r, "StradaOS"));
+            dirs.add(new File(r, "Velora"));
             dirs.add(new File(r, "Download"));
         }
         ArrayList<String> got = new ArrayList<String>();
@@ -184,7 +184,7 @@ final class Lic {
             if (fs == null) continue;
             for (File f : fs) {
                 String n = f.getName().toLowerCase(Locale.US);
-                boolean lic = n.startsWith("stradaos-licencia") || n.startsWith("stradaos-license") || n.matches("[0-9a-f]{32}\\.txt");
+                boolean lic = n.startsWith("velora-licencia") || n.startsWith("velora-license") || n.matches("[0-9a-f]{32}\\.txt");
                 if (!f.isFile() || !lic || f.length() > 8192) continue;
                 try {
                     List<String> th = add(c, new String(Backup.readAll(new FileInputStream(f)), "UTF-8"));

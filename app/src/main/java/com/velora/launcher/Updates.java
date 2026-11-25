@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -11,12 +11,12 @@ import org.json.JSONObject;
  * Orden: API de GitHub → update.json del repositorio (raw) → update.json por jsDelivr (también http,
  * para pantallas con Android 4.x que no logran el cifrado de GitHub; solo si ninguna fuente cifrada respondió).
  * Seguridad: de las fuentes solo se toma el número de versión. El APK se descarga siempre de los Releases del
- * repositorio y, antes de instalarlo, se comprueba que sea StradaOS firmado con la misma llave (Main.verifyApk).
+ * repositorio y, antes de instalarlo, se comprueba que sea Velora firmado con la misma llave (Main.verifyApk).
  */
 public class Updates {
 
-    public static final String OWNER = "lordnordic-debug";
-    public static final String REPO = "StradaOS";
+    public static final String OWNER = "unknown0091";
+    public static final String REPO = "Velora";
     public static final String REPO_URL = "https://github.com/" + OWNER + "/" + REPO;
     public static final String RELEASES_URL = REPO_URL + "/releases/latest";
     public static final String ISSUES_URL = REPO_URL + "/issues";
@@ -149,10 +149,10 @@ public class Updates {
         return v;
     }
 
-    /** Página y APK de la versión, siempre en github.com/lordnordic-debug/StradaOS. */
+    /** Página y APK de la versión, siempre en github.com/unknown0091/Velora. */
     static void links(Release r) {
         r.pageUrl = REPO_URL + "/releases/tag/v" + r.version;
-        r.apkUrl = APK_PREFIX + r.version + "/StradaOS-" + r.version + ".apk";
+        r.apkUrl = APK_PREFIX + r.version + "/Velora-" + r.version + ".apk";
     }
 
     static boolean trustedDonate(String u) {

@@ -2,8 +2,8 @@
 # 2.26: escáner OBD-II (panel del vehículo sobre los temas y ajustes) con el auto simulado.
 # Uso: obd.sh API APK CARPETA
 API=$1; APK=$2; OUT=$3; mkdir -p $OUT
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 adb wait-for-device
 for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
 sleep 15
@@ -64,7 +64,7 @@ go idioma:hu 6; go inicio 3; go obd-panel 4; shot v44-hu-panel; back
 go idioma:es 6
 go obd-off 4; go inicio 3; shot v30-apagado-de-nuevo
 kill $GEO 2>/dev/null
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.stradaos)" | tail -60 > $OUT/logcat.txt
-adb logcat -d | grep -iE "StradaOBD|Obd" | tail -40 > $OUT/logcat-obd.txt
-if grep -q "com.stradaos" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
+adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.velora)" | tail -60 > $OUT/logcat.txt
+adb logcat -d | grep -iE "VeloraOBD|Obd" | tail -40 > $OUT/logcat-obd.txt
+if grep -q "com.velora" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
 ls -l $OUT

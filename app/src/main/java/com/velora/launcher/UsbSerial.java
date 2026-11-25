@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.app.PendingIntent;
 import android.content.Context;
@@ -29,7 +29,7 @@ import java.util.Locale;
  */
 final class UsbSerial {
     static final int CH34X = 1, FTDI = 2, PL2303 = 3, CP210X = 4, CDC = 5;
-    static final String ACTION_PERMISSION = "com.stradaos.launcher.USB_PERMISSION";
+    static final String ACTION_PERMISSION = "com.velora.launcher.USB_PERMISSION";
     private static final int TIMEOUT = 2000;
     /** Cuándo se pidió el permiso por última vez (para no abrir dos ventanas de permiso seguidas). */
     private static long askedAt;

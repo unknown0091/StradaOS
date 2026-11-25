@@ -1,9 +1,9 @@
 #!/bin/bash
-# Bloque 13 (2.23): navegación en el mapa de StradaOS (ruta real en Valledupar), en los 4 diseños.
+# Bloque 13 (2.23): navegación en el mapa de Velora (ruta real en Valledupar), en los 4 diseños.
 # Uso: nav35.sh API APK CARPETA
 API=$1; APK=$2; OUT=$3; mkdir -p $OUT
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 adb wait-for-device
 for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
 sleep 15
@@ -80,7 +80,7 @@ go inicio 6; fix 10.4700 -73.2456 4; shot n20-vertical-bajo
 if [ "$API" -ge 18 ]; then size 1024x600; else go sim:0 6; fi
 go inicio 5
 go pref:nav_app= 4; go inicio 4; shot n21-navegacion-apagada-de-nuevo
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.stradaos)" | tail -60 > $OUT/logcat.txt
-adb logcat -d -s StradaNav:W | tail -40 > $OUT/nav-log.txt
-if grep -q "com.stradaos" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
+adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.velora)" | tail -60 > $OUT/logcat.txt
+adb logcat -d -s VeloraNav:W | tail -40 > $OUT/nav-log.txt
+if grep -q "com.velora" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; fi
 ls -l $OUT

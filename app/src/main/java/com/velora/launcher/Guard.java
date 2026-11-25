@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.os.Build;
@@ -19,7 +19,7 @@ import java.util.Locale;
 /**
  * Registro de fallos: guarda los cierres inesperados y los bloqueos de la pantalla (hilo principal sin responder)
  * para poder diagnosticar pantallas que no tenemos. Se ve en Ajustes → Acerca de → Registro de fallos y también
- * se copia a StradaDiag/fallos.txt cuando el equipo lo permite.
+ * se copia a VeloraDiag/fallos.txt cuando el equipo lo permite.
  */
 public class Guard {
     static final String FILE = "fallos.txt";
@@ -62,18 +62,18 @@ public class Guard {
                     long late = SystemClock.uptimeMillis() - pong;
                     if (late > 8000 && !reported) {
                         reported = true;
-                        StringBuilder sb = new StringBuilder("BLOQUEO: la pantalla de StradaOS no responde hace ")
+                        StringBuilder sb = new StringBuilder("BLOQUEO: la pantalla de Velora no responde hace ")
                                 .append(late / 1000).append(" s. Estaba en:\n");
                         for (StackTraceElement el : Looper.getMainLooper().getThread().getStackTrace())
                             sb.append("    at ").append(el).append('\n');
                         log(cut(sb.toString(), 6000));
                     } else if (late < 4000 && reported) {
                         reported = false;
-                        log("La pantalla de StradaOS volvió a responder.");
+                        log("La pantalla de Velora volvió a responder.");
                     }
                 }
             }
-        }, "StradaOS-vigia");
+        }, "Velora-vigia");
         watchdog.setDaemon(true);
         watchdog.setPriority(Thread.MIN_PRIORITY);
         watchdog.start();
@@ -85,7 +85,7 @@ public class Guard {
         watchdog = null;
     }
 
-    /** Agrega una línea al registro (archivo interno y, si se puede, StradaDiag/fallos.txt). */
+    /** Agrega una línea al registro (archivo interno y, si se puede, VeloraDiag/fallos.txt). */
     static synchronized void log(String msg) {
         if (app == null) return;
         String head = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date())
@@ -94,7 +94,7 @@ public class Guard {
         String entry = head + msg + "\n\n";
         append(new File(app.getFilesDir(), FILE), entry);
         try {
-            File d = new File(Environment.getExternalStorageDirectory(), "StradaDiag");
+            File d = new File(Environment.getExternalStorageDirectory(), "VeloraDiag");
             if (d.isDirectory() || d.mkdirs()) append(new File(d, FILE), entry);
         } catch (Throwable ignored) { }
     }

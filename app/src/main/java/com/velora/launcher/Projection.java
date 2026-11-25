@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import java.util.Collections;
 import java.util.HashSet;

@@ -4,8 +4,8 @@
 # revoluciones junto al velocímetro en los temas.
 # Uso: bloque21.sh API APK CARPETA
 API=$1; APK=$2; OUT=$3; mkdir -p $OUT
-PKG=com.stradaos.launcher.debug
-ACT=$PKG/com.stradaos.launcher.Main
+PKG=com.velora.launcher.debug
+ACT=$PKG/com.velora.launcher.Main
 adb wait-for-device
 for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 3; done
 sleep 15
@@ -133,8 +133,8 @@ go obd-off 4
 kill $SIM 2>/dev/null
 python3 .github/scripts/elmcheck.py $ELM_LOG $OUT/elm-resumen.txt || FALLAS=$((FALLAS + 1))
 cat $OUT/elm-resumen.txt >> $OUT/RESULTADO.txt
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.stradaos)" | tail -60 > $OUT/logcat.txt
-if grep -q "com.stradaos" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; falla "la app se cerró (logcat.txt)"; fi
+adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|Caused|\tat com.velora)" | tail -60 > $OUT/logcat.txt
+if grep -q "com.velora" $OUT/logcat.txt; then echo "CIERRE" > $OUT/CIERRES.txt; falla "la app se cerró (logcat.txt)"; fi
 ls -l $OUT
 echo "fallas: $FALLAS"
 exit $FALLAS

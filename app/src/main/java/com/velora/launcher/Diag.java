@@ -1,4 +1,4 @@
-package com.stradaos.launcher;
+package com.velora.launcher;
 
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
@@ -27,7 +27,7 @@ public class Diag {
 
     /** Devuelve la carpeta donde quedó todo (o un mensaje de error). */
     public static String export(Context c) {
-        File out = new File(Environment.getExternalStorageDirectory(), "StradaDiag");
+        File out = new File(Environment.getExternalStorageDirectory(), "VeloraDiag");
         out.mkdirs();
         PackageManager pm = c.getPackageManager();
         int copied = 0;
@@ -83,7 +83,7 @@ public class Diag {
                 bw.println("  " + r.service.flattenToShortString() + (r.foreground ? " [primer plano]" : "") + (r.started ? " [iniciado]" : "") + " clientes=" + r.clientCount);
             }
             bw.println();
-            bw.println("Eventos Bluetooth de StradaOS:");
+            bw.println("Eventos Bluetooth de Velora:");
             bw.println(BtBridge.logText());
             bw.println();
             bw.println(Hcn.report());
