@@ -1971,3 +1971,9 @@ Cerrar sesión de YouTube	Sign out of YouTube
 Borra la cuenta y lo guardado por YouTube en la pantalla	Removes the account and everything YouTube saved on the screen
 Sesión de YouTube cerrada	Signed out of YouTube
 necesita Android 5 o más nuevo con el «WebView del sistema» actualizado.	needs Android 5 or newer with an up-to-date "Android System WebView".
+YouTube y Netflix	YouTube and Netflix
+Necesitan Android 5 o más nuevo con el «WebView del sistema» actualizado.	They need Android 5 or newer with an up-to-date "Android System WebView".
+Ponlos en un botón de la barra de apps (presión larga → Funciones de StradaOS): se ven aquí mismo, a pantalla completa. Los anuncios de YouTube no salen con una cuenta YouTube Premium.	Put them on an app bar button (long press → StradaOS functions): they play right here, full screen. YouTube ads don't show with a YouTube Premium account.
+Cerrar sesión de YouTube y Netflix	Sign out of YouTube and Netflix
+Borra las cuentas y lo guardado por los sitios en la pantalla	Removes the accounts and everything the sites saved on the screen
+Sesión cerrada	Signed out
