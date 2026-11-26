@@ -1960,3 +1960,14 @@ Glaciar	Glacier
 Hielo facetado en azules árticos. Arriba, tu vehículo con el velocímetro y el clima por horas; abajo, el mapa con la barra de apps y un reproductor grande a la derecha. Tarjetas con una esquina tallada.	Faceted ice in arctic blues. On top, your vehicle with the speedometer and the hourly weather; below, the map with the app bar and a large player on the right. Cards with one carved corner.
 Color del tema	Theme color
 El carro visto desde arriba en los temas que lo muestran. «Color del tema» usa el del tema. También se cambia con una presión larga sobre el carro.	The car seen from above in the themes that show it. "Theme color" uses the theme's own. You can also change it by long-pressing the car.
+Video tapado en movimiento	Video covered while moving
+El audio sigue sonando. Mantén la vista en el camino.	The audio keeps playing. Keep your eyes on the road.
+YouTube en la pantalla necesita Android 5 o más nuevo con el «WebView del sistema» actualizado.	YouTube on the screen needs Android 5 or newer with an up-to-date "Android System WebView".
+Mapa y YouTube	Map and YouTube
+Los tres	All three
+Desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB, o a YouTube	Swipe the card to go from the map to the videos on the storage and USB drives, or to YouTube
+YouTube se ve aquí mismo, sin abrir la app. Los anuncios son los de YouTube: con una cuenta YouTube Premium no salen. Inicia sesión desde el menú de YouTube (si Google lo permite en esta pantalla).	YouTube plays right here, without opening the app. Ads are YouTube's own: with a YouTube Premium account there are none. Sign in from the YouTube menu (if Google allows it on this screen).
+Cerrar sesión de YouTube	Sign out of YouTube
+Borra la cuenta y lo guardado por YouTube en la pantalla	Removes the account and everything YouTube saved on the screen
+Sesión de YouTube cerrada	Signed out of YouTube
+necesita Android 5 o más nuevo con el «WebView del sistema» actualizado.	needs Android 5 or newer with an up-to-date "Android System WebView".

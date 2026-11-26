@@ -491,6 +491,8 @@ public class Main extends Activity {
     protected void onResume() {
         super.onResume();
         if (videoCard != null) videoCard.onResume();
+        if (ytCard != null) ytCard.onResume();
+        if (webPlayer != null) webPlayer.onResume();
         Obd.addListener(obdWatch);
         try { odoFromObd(); } catch (Throwable ignored) { }   // lo recorrido con el escáner mientras StradaOS estaba detrás
         if (homeFixing && SDK < 29) h.postDelayed(new Runnable() { public void run() { homeResult(); } }, 700);
@@ -665,6 +667,8 @@ public class Main extends Activity {
     protected void onPause() {
         super.onPause();
         if (videoCard != null) videoCard.onPause();
+        if (ytCard != null) ytCard.onPause();
+        if (webPlayer != null) webPlayer.onPause();
         Obd.removeListener(obdWatch);
         if (obdDlg != null) obdDlg.stopDiscovery();
         h.removeCallbacks(idleRun);
@@ -721,6 +725,14 @@ public class Main extends Activity {
                 if (settingsView != null) closeSettings();
                 closeDrawer();
                 if (v.startsWith("ajustes:")) showSettings(Integer.parseInt(v.substring(8)));
+                // pro: «boton-fn:3:youtube» deja el botón 4 de la barra con esa función (o «boton-fn:3:» lo restablece)
+                else if (v.startsWith("boton-fn:")) {
+                    String[] pa = v.substring(9).split(":", 2);
+                    int bi = Integer.parseInt(pa[0]);
+                    if (pa.length < 2 || pa[1].length() == 0) prefs.edit().remove("dock_" + bi).apply();
+                    else prefs.edit().putString("dock_" + bi, "fn:" + pa[1]).apply();
+                    rebuild();
+                }
                 else if (v.startsWith("boton:")) dockMenu(Integer.parseInt(v.substring(6)), null);
                 else if (v.startsWith("elegir:")) pickDock(Integer.parseInt(v.substring(7)), null);
                 else if ("cajon".equals(v)) openDrawer();
@@ -740,7 +752,9 @@ public class Main extends Activity {
                 // 2.35: tarjeta del centro. centro:solo (solo mapa) | centro:mapa / centro:video (carrusel en esa página)
                 else if (v.startsWith("centro:")) {
                     String c = v.substring(7);
-                    prefs.edit().putString("center_card", "solo".equals(c) ? "map" : "both").putInt("center_page", "video".equals(c) ? 1 : 0).apply();
+                    // 2.38 pro: centro:yt (mapa y YouTube) | centro:todo (los tres; video-pagina = 2, YouTube = 1)
+                    String cc = "solo".equals(c) ? "map" : "yt".equals(c) ? "yt" : "todo".equals(c) ? "all" : "both";
+                    prefs.edit().putString("center_card", cc).putInt("center_page", "video".equals(c) || "yt".equals(c) || "todo".equals(c) ? 1 : 0).apply();
                     rebuild();
                 }
                 else if (v.startsWith("pagina:")) { if (centerPager != null) centerPager.flip(Integer.parseInt(v.substring(7))); }
@@ -750,6 +764,12 @@ public class Main extends Activity {
                     testKmhOn = !"x".equals(k);
                     testKmh = "nan".equals(k) || !testKmhOn ? Float.NaN : Float.parseFloat(k);
                 }
+                else if ("web:youtube".equals(v)) openWebPlayer(YtCard.YOUTUBE);
+                else if ("web:netflix".equals(v)) openWebPlayer(YtCard.NETFLIX);
+                else if ("web:cerrar".equals(v)) closeWebPlayer();
+                else if (v.startsWith("yt-modo:")) { if (ytCard != null) videoMode(ytCard, Integer.parseInt(v.substring(8))); }
+                else if ("yt-cuidado".equals(v)) { if (ytCard != null) ytCard.host().confirmMoving(ytCard); }
+                else if (v.startsWith("yt-ir:")) { if (ytCard != null) ytCard.open(v.substring(6)); }
                 else if (v.startsWith("video-modo:")) { if (videoCard != null) videoMode(videoCard, Integer.parseInt(v.substring(11))); }
                 else if (v.startsWith("video-aviso:")) { prefs.edit().putString("video_moving", v.endsWith("cover") ? "cover" : "ask").apply(); }
                 else if ("video-elegir".equals(v)) { if (videoCard != null) pickVideo(videoCard); }
@@ -1135,7 +1155,18 @@ public class Main extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (webPlayer != null) {   // YouTube / Netflix a pantalla completa: su pantalla completa, una página atrás, o se cierra
+            if (!webPlayer.leaveFull() && !webPlayer.goBack()) closeWebPlayer();
+            return;
+        }
+        if (videoBig != null && ytCard != null && ytCard.getParent() == videoBig) {
+            // YouTube: primero sale de su pantalla completa, si no vuelve a su tarjeta
+            if (!ytCard.leaveFull()) videoMode(ytCard, 0);
+            return;
+        }
         if (videoBig != null && videoCard != null) { videoMode(videoCard, 0); return; }
+        // YouTube en su tarjeta: atrás vuelve una página de YouTube
+        if (ytCard != null && centerPager != null && centerPager.page() == ytPage && settingsView == null && ytCard.goBack()) return;
         if (liveMap != null && liveMap.isExploring()) { liveMap.follow(); return; }
         if (vpanel != null && vpanel.isOpen()) { vpanel.close(); return; }
         if (settingsView != null) {
@@ -1296,6 +1327,12 @@ public class Main extends Activity {
     private void build(int W, int H) {
         build0(W, H);
         attachVehicle();
+        if (webPlayer != null) {   // al rearmar la pantalla, YouTube / Netflix sigue encima (sin cortar el video)
+            if (webPlayer.getParent() != null) ((ViewGroup) webPlayer.getParent()).removeView(webPlayer);
+            root.addView(webPlayer, new FrameLayout.LayoutParams(-1, -1));
+            if (ytCard != null) ytCard.setActive(false);
+            if (videoCard != null) videoCard.setActive(false);
+        }
     }
 
     private void build0(int W, int H) {
@@ -2872,11 +2909,16 @@ public class Main extends Activity {
      * una capa y vuelve a su lugar; el video sigue desde el mismo segundo.
      */
     private FrameLayout videoBig;
+    /** YouTube en la tarjeta del centro («Mapa y YouTube» / «Los tres»), o null. */
+    private YtCard ytCard;
+    /** Página del carrusel de YouTube y del video de la memoria (-1 si no están). */
+    private int ytPage = -1, videoPage = -1;
     private ViewGroup videoHome;
     private int videoHomeAt, videoBigMode;
     private ViewGroup.LayoutParams videoHomeLp;
 
-    private void videoMode(VideoCard v, int mode) {
+    /** El video de la memoria ({@link VideoCard}) o YouTube ({@link YtCard}): en su tarjeta, «Solo video» o pantalla completa. */
+    private void videoMode(View v, int mode) {
         if (videoBig != null) {                     // primero de vuelta a su tarjeta
             videoBig.removeView(v);
             ((ViewGroup) videoBig.getParent()).removeView(videoBig);
@@ -2908,7 +2950,8 @@ public class Main extends Activity {
             }
         }
         videoBigMode = videoBig != null ? mode : 0;
-        v.setMode(videoBigMode);
+        if (v instanceof VideoCard) ((VideoCard) v).setMode(videoBigMode);
+        else if (v instanceof YtCard) ((YtCard) v).setMode(videoBigMode);
     }
 
     /** «Mapa y video» (2.35): el carrusel de la tarjeta del centro, o null con «Mapa». */
@@ -2919,6 +2962,8 @@ public class Main extends Activity {
     private void buildAaCard() {
         if (videoBig != null) { ((ViewGroup) videoBig.getParent()).removeView(videoBig); videoBig = null; videoHome = null; }
         if (videoCard != null) { videoCard.release(); videoCard = null; }
+        if (ytCard != null) { ytCard.release(); ytCard = null; }
+        ytPage = -1; videoPage = -1;
         centerPager = null;
         carbOvLive = null;
         LiveMapView.speedSrc = new LiveMapView.Speed() { public float kmh() { return currentKmh(); } };
@@ -2943,13 +2988,32 @@ public class Main extends Activity {
         mapCardView = card;
         // 2.35 «Mapa y video»: la tarjeta es un carrusel. La página del mapa lleva todo lo de siempre (botones, clima,
         // navegación); la del video, solo el video (sin el mapa de adorno: alrededor se ve el fondo del tema).
-        final boolean carousel = "both".equals(prefs.getString("center_card", "map"));
+        // «yt» = Mapa y YouTube, «all» = mapa, video y YouTube (el mapa siempre es la página 0)
+        final String cc = prefs.getString("center_card", "map");
+        final boolean withVideo = "both".equals(cc) || "all".equals(cc), withYt = "yt".equals(cc) || "all".equals(cc);
+        final boolean carousel = withVideo || withYt;
         if (carousel) {
             final FrameLayout outer = card;
             centerPager = new CenterPager(this, s);
             outer.addView(centerPager, new FrameLayout.LayoutParams(-1, -1));
             card = new FrameLayout(this);
             centerPager.addPage(card);
+        }
+        if (withYt) {
+            FrameLayout yp = new FrameLayout(this);
+            ytCard = new YtCard(this, s, prefs, new VideoCard.Speed() { public float kmh() { return currentKmh(); } },
+                new YtCard.Host() {
+                    public void ytMode(YtCard v, int mode) { Main.this.videoMode(v, mode); }
+                    public void confirmMoving(final YtCard v) {
+                        confirmVideoMoving(new Runnable() { public void run() { v.acceptMoving(); } });
+                    }
+                });
+            yp.addView(ytCard, new FrameLayout.LayoutParams(-1, -1));
+            ytPage = 1;
+            centerPager.addPage(yp);
+        }
+        if (withVideo) {
+            videoPage = withYt ? 2 : 1;
             FrameLayout vp = new FrameLayout(this);
             videoCard = new VideoCard(this, s, prefs, new VideoCard.Speed() { public float kmh() { return currentKmh(); } },
                 new VideoCard.Host() {
@@ -2995,8 +3059,9 @@ public class Main extends Activity {
         if (centerPager == null) return;
         centerPager.setListener(new CenterPager.Listener() { public void onPage(int p) {
             prefs.edit().putInt("center_page", p).apply();
-            if (videoCard != null && videoBig == null) videoCard.setActive(p == 1);
-            if (p == 1 && liveMap != null) liveMap.follow();
+            if (videoCard != null && videoBig == null) videoCard.setActive(p == videoPage);
+            if (ytCard != null && videoBig == null) ytCard.setActive(p == ytPage);
+            if (p >= 1 && liveMap != null) liveMap.follow();
             applyCenterOverlays();
         }});
         centerPager.setPage(prefs.getInt("center_page", 0));
@@ -3006,7 +3071,7 @@ public class Main extends Activity {
     private void applyCenterOverlays() {
         final FrameLayout ov = carbOvLive;
         if (ov == null) return;
-        boolean hide = (centerPager != null && centerPager.page() == 1) || (liveMap != null && liveMap.isExploring());
+        boolean hide = (centerPager != null && centerPager.page() >= 1) || (liveMap != null && liveMap.isExploring());
         ov.animate().cancel();
         if (hide) {
             if (ov.getVisibility() != View.VISIBLE) return;
@@ -3984,6 +4049,7 @@ public class Main extends Activity {
         {"carplay", "CarPlay", "phone_iphone"}, {"web", "Navegador web", "public"}, {"files", "Archivos", "folder"},
         {"nav_home", "Ir a Casa", "location_on"}, {"nav_work", "Ir a Trabajo", "directions_car"},
         {"obd", "Vehículo (OBD-II)", "car_repair"},
+        {"youtube", "YouTube", "smart_display"}, {"netflix", "Netflix", "movie"},
         {"settings", "Ajustes", "settings"}, {"apps", "Apps", "apps"},
     };
 
@@ -5474,7 +5540,7 @@ public class Main extends Activity {
         if (cbOvH > 0) buildCarbOvHandle();
         carbOvLive = carbOv;
         carbOv = null;
-        if (carbOvLive != null && ((centerPager != null && centerPager.page() == 1) || (liveMap != null && liveMap.isExploring()))) {
+        if (carbOvLive != null && ((centerPager != null && centerPager.page() >= 1) || (liveMap != null && liveMap.isExploring()))) {
             carbOvLive.setAlpha(0f);
             carbOvLive.setVisibility(View.INVISIBLE);
         }
@@ -6072,7 +6138,7 @@ public class Main extends Activity {
             if (liveMap != null && cover > 0) liveMap.setBottomCover((cover + 12) * s);
             carbOvLive = carbOv;
             carbOv = null;
-            if ((centerPager != null && centerPager.page() == 1) || (liveMap != null && liveMap.isExploring())) {
+            if ((centerPager != null && centerPager.page() >= 1) || (liveMap != null && liveMap.isExploring())) {
                 carbOvLive.setAlpha(0f);
                 carbOvLive.setVisibility(View.INVISIBLE);
             }
@@ -7080,7 +7146,42 @@ public class Main extends Activity {
         else if ("nav_home".equals(id)) navigateSavedSlot("nav_home", "Casa");
         else if ("nav_work".equals(id)) navigateSavedSlot("nav_work", "Trabajo");
         else if ("obd".equals(id)) openVehiclePanel();
+        else if ("youtube".equals(id)) openWebPlayer(YtCard.YOUTUBE);
+        else if ("netflix".equals(id)) openWebPlayer(YtCard.NETFLIX);
         else openDrawer();
+    }
+
+    /** YouTube o Netflix a pantalla completa dentro de StradaOS (botones «YouTube» / «Netflix» de la barra de apps). */
+    private YtCard webPlayer;
+
+    private void openWebPlayer(YtCard.Site site) {
+        if (settingsView != null) closeSettings();
+        closeDrawer();
+        if (webPlayer != null) closeWebPlayer();
+        // el de la tarjeta del centro se pausa mientras tanto
+        if (ytCard != null) ytCard.setActive(false);
+        if (videoCard != null) videoCard.setActive(false);
+        webPlayer = new YtCard(this, s, prefs, new VideoCard.Speed() { public float kmh() { return currentKmh(); } },
+            new YtCard.Host() {
+                public void ytMode(YtCard v, int mode) { if (mode < 0) closeWebPlayer(); }
+                public void confirmMoving(final YtCard v) { confirmVideoMoving(new Runnable() { public void run() { v.acceptMoving(); } }); }
+            }, site, true);
+        webPlayer.setClickable(true);
+        root.addView(webPlayer, new FrameLayout.LayoutParams(-1, -1));
+        if (SDK >= 21) webPlayer.setElevation(60 * s);
+        webPlayer.setActive(true);
+    }
+
+    private void closeWebPlayer() {
+        if (webPlayer == null) return;
+        webPlayer.release();
+        if (webPlayer.getParent() != null) ((ViewGroup) webPlayer.getParent()).removeView(webPlayer);
+        webPlayer = null;
+        if (centerPager != null) {
+            int p = centerPager.page();
+            if (ytCard != null && p == ytPage) ytCard.setActive(true);
+            if (videoCard != null && p == videoPage) videoCard.setActive(true);
+        }
     }
 
     private void navigateSavedSlot(String key, String label) {
@@ -10784,21 +10885,33 @@ public class Main extends Activity {
             edit("city_manual", "Ciudad (vacío = automática por GPS)", ""));
         LinearLayout mo = section(body, "Mapa");
         LinearLayout ml = mo, nv = mo;
-        final boolean vid = "both".equals(prefs.getString("center_card", "map"));
-        segmented(mo, "En la tarjeta del centro", "Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB", new String[]{"Mapa", "Mapa y video"}, vid ? 1 : 0,
+        final String ccv = prefs.getString("center_card", "map");
+        final boolean vid = "both".equals(ccv) || "all".equals(ccv), ytOn = "yt".equals(ccv) || "all".equals(ccv);
+        final String[] ccKeys = {"map", "both", "yt", "all"};
+        choice(mo, "En la tarjeta del centro", "Desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB, o a YouTube",
+            new String[]{"Mapa", "Mapa y video", "Mapa y YouTube", "Los tres"}, "all".equals(ccv) ? 3 : ytOn ? 2 : vid ? 1 : 0,
             new IntCb() { public void on(int i) {
-                prefs.edit().putString("center_card", i == 1 ? "both" : "map").apply();
-                if (i == 1 && SDK >= 23 && checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)
+                prefs.edit().putString("center_card", ccKeys[i]).apply();
+                if ((i == 1 || i == 3) && SDK >= 23 && checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)
                     requestPermissions(new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE}, REQ_VIDEO);
                 rebuild(); showSettings(settingsCat);
             }});
+        if (ytOn) {
+            row(mo, "YouTube", SDK < 21 ? "YouTube en la pantalla necesita Android 5 o más nuevo con el «WebView del sistema» actualizado."
+                : "YouTube se ve aquí mismo, sin abrir la app. Los anuncios son los de YouTube: con una cuenta YouTube Premium no salen. Inicia sesión desde el menú de YouTube (si Google lo permite en esta pantalla).", null, null);
+            row(mo, "Cerrar sesión de YouTube", "Borra la cuenta y lo guardado por YouTube en la pantalla", null, new Runnable() { public void run() {
+                YtCard.signOut(); prefs.edit().remove("yt_last").apply(); rebuild(); toast("Sesión de YouTube cerrada");
+            } });
+        }
+        if (vid || ytOn) {
+            segmented(mo, "Video en movimiento", "Sobre 5 km/h. La ley prohíbe ver video mientras se conduce",
+                new String[]{"Preguntar", "Tapar siempre"}, "cover".equals(prefs.getString("video_moving", "ask")) ? 1 : 0, new IntCb() { public void on(int i) {
+                    prefs.edit().putString("video_moving", i == 1 ? "cover" : "ask").apply(); showSettings(settingsCat); }});
+        }
         if (vid) {
             String vd = prefs.getString("video_dir", "");
             row(mo, "Carpeta de videos", "Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB", vd.length() > 0 ? new File(vd).getName() : I18n.t("Todas"),
                 new Runnable() { public void run() { pickVideoDir(); } });
-            segmented(mo, "Video en movimiento", "Sobre 5 km/h. La ley prohíbe ver video mientras se conduce",
-                new String[]{"Preguntar", "Tapar siempre"}, "cover".equals(prefs.getString("video_moving", "ask")) ? 1 : 0, new IntCb() { public void on(int i) {
-                    prefs.edit().putString("video_moving", i == 1 ? "cover" : "ask").apply(); showSettings(settingsCat); }});
             row(mo, "Diagnóstico del video", "Formato de cada video y lo que decodifica la pantalla", null, new Runnable() { public void run() { showVideoDiag(); } });
         }
         segmented(mo, "El mapa apunta", "Según tu dirección: gira con el carro mientras te mueves", new String[]{"Norte arriba", "Según tu dirección"},
@@ -11109,9 +11222,13 @@ public class Main extends Activity {
      * carro se detenga); la decisión queda en manos del conductor, avisado.
      */
     private void confirmVideoMoving(final VideoCard v) {
+        confirmVideoMoving(new Runnable() { public void run() { v.acceptMoving(); } });
+    }
+
+    private void confirmVideoMoving(final Runnable accept) {
         new TB(this, dlg()).setTitle("Cuidado al manejar")
             .setMessage("Mantén la vista en el camino. Ver video mientras manejas es peligroso y en muchos países está prohibido. Si sigues, lo haces bajo tu responsabilidad.")
-            .setPositiveButton("Seguir viendo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { v.acceptMoving(); } })
+            .setPositiveButton("Seguir viendo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { accept.run(); } })
             .setNegativeButton("Cancelar", null).show();
     }
 
