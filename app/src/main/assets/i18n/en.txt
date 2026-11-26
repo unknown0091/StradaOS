@@ -1977,3 +1977,7 @@ Ponlos en un botón de la barra de apps (presión larga → Funciones de StradaO
 Cerrar sesión de YouTube y Netflix	Sign out of YouTube and Netflix
 Borra las cuentas y lo guardado por los sitios en la pantalla	Removes the accounts and everything the sites saved on the screen
 Sesión cerrada	Signed out
+Tapar el video sobre	Cover the video above
+Videos, YouTube y Netflix: sobre esta velocidad (o sin datos de velocidad) se tapa la imagen y el audio sigue. «Nunca»: no se tapa	Videos, YouTube and Netflix: above this speed (or with no speed data) the picture is covered and the audio keeps playing. "Never": it is never covered
+Sobre el límite de arriba. La ley prohíbe ver video mientras se conduce	Above the limit set above. The law forbids watching video while driving
+Nunca	Never

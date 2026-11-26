@@ -43,7 +43,7 @@ import java.util.Locale;
  * Se dibuja en un TextureView (no en un VideoView, que va en una capa aparte y no admite transparencia): el video se ajusta
  * a la tarjeta sin deformarse y sus bordes se desvanecen hacia el fondo del tema ({@link Feather}), sin cortes rectos.
  *
- * En movimiento (más de 50 km/h por el GPS o el escáner) la imagen se tapa y el audio sigue. La tapa es oscura y deja
+ * En movimiento (sobre el límite elegido, de fábrica 50 km/h, por el GPS o el escáner) la imagen se tapa y el audio sigue. La tapa es oscura y deja
  * ver el video muy difuminado detrás (Android 12+: difuminado en vivo; Android 4–11: copias chiquitas unas 8 veces por
  * segundo con fundido). Según «video_moving»:
  *   «ask» (de fábrica): pregunta «¿Quieres seguir viendo el video?» con Sí / No. «Sí» abre un aviso de cuidado al
@@ -72,8 +72,21 @@ public class VideoCard extends FrameLayout {
     }
 
     static final String[] EXT = {".mp4", ".m4v", ".mkv", ".webm", ".3gp", ".mov", ".avi", ".ts"};
-    /** Pro: 50 km/h (era 5). Sobre esto, o sin datos de velocidad, la imagen se tapa. */
-    static final float MOVING_KMH = 50;
+    /** Pro: límite elegible en Ajustes → Mapa y clima → «Tapar el video sobre» (pref «video_kmh»; de fábrica 50). */
+    /** 0 = «Nunca»: no se tapa a ninguna velocidad (ni sin datos de velocidad). */
+    static final int[] KMH_CHOICES = {5, 10, 20, 30, 50, 80, 100, 0};
+    static final int KMH_DEFAULT = 50;
+
+    /** Sobre esta velocidad (o sin datos de velocidad) la imagen se tapa. */
+    static float movingKmh(SharedPreferences p) {
+        int k = p.getInt("video_kmh", KMH_DEFAULT);
+        if (k == 0) return Float.POSITIVE_INFINITY;
+        for (int c : KMH_CHOICES) if (c == k) return k;
+        return KMH_DEFAULT;
+    }
+
+    /** «Nunca»: el video no se tapa en movimiento. */
+    static boolean neverCover(SharedPreferences p) { return p.getInt("video_kmh", KMH_DEFAULT) == 0; }
     /** Detenido este tiempo, el próximo arranque vuelve a mostrar el aviso. */
     private static final long STOP_RESET_MS = 5000;
 
@@ -1222,10 +1235,10 @@ public class VideoCard extends FrameLayout {
 
     // ───────────────────────── en movimiento ─────────────────────────
 
-    /** ¿Se sabe que el carro está detenido? (velocidad conocida y de 50 km/h o menos) */
+    /** ¿Se sabe que el carro está detenido? (velocidad conocida y en el límite elegido o menos) */
     private boolean stopped() {
         float v = speed != null ? speed.kmh() : Float.NaN;
-        return !Float.isNaN(v) && v <= MOVING_KMH;
+        return neverCover(prefs) || (!Float.isNaN(v) && v <= movingKmh(prefs));
     }
 
     /**
@@ -1324,7 +1337,8 @@ public class VideoCard extends FrameLayout {
     private final Runnable tick = new Runnable() { public void run() {
         if (!active) return;
         float v = speed != null ? speed.kmh() : Float.NaN;
-        boolean unknown = Float.isNaN(v), moving = unknown || v > MOVING_KMH;
+        boolean never = neverCover(prefs);
+        boolean unknown = !never && Float.isNaN(v), moving = !never && (unknown || v > movingKmh(prefs));
         long now = android.os.SystemClock.elapsedRealtime();
         if (!moving) { if (stoppedSince == 0) stoppedSince = now; } else stoppedSince = 0;
         // detenido unos segundos: el próximo arranque vuelve a avisar (no solo la primera vez)

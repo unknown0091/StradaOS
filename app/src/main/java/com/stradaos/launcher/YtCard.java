@@ -27,7 +27,7 @@ import android.widget.TextView;
  * YouTube. Se puede buscar, navegar e iniciar sesión; la sesión se guarda (cookies). Los anuncios son los de YouTube:
  * con una cuenta YouTube Premium no salen (si Google deja iniciar sesión en el WebView de la pantalla).
  *
- * En movimiento se porta igual que {@link VideoCard} y usa el mismo ajuste «video_moving»: sobre 50 km/h (o sin datos de
+ * En movimiento se porta igual que {@link VideoCard} y usa el mismo ajuste «video_moving» y el límite «video_kmh»: sobre él (o sin datos de
  * velocidad) la imagen se tapa y el audio sigue; con «Preguntar» se ofrece seguir viendo y, solo si el conductor
  * confirma el aviso de cuidado ({@link Host#confirmMoving}), se ve hasta la próxima detención (5 s detenido).
  *
@@ -55,7 +55,6 @@ public class YtCard extends FrameLayout {
     private final Site site;
     /** Abierto desde la barra de apps: ocupa toda la pantalla y el botón de la derecha lo cierra ({@code ytMode(v, -1)}). */
     final boolean overlay;
-    private static final float MOVING_KMH = VideoCard.MOVING_KMH;
     /** Alto de la barra de arriba (atrás, inicio, «Solo video»). */
     private static final int BAR = 48;
     private static final long STOP_RESET_MS = 5000;
@@ -346,7 +345,7 @@ public class YtCard extends FrameLayout {
 
     private final Runnable tick = new Runnable() { public void run() {
         float v = speed.kmh();
-        boolean moving = Float.isNaN(v) || v > MOVING_KMH;
+        boolean moving = !VideoCard.neverCover(prefs) && (Float.isNaN(v) || v > VideoCard.movingKmh(prefs));
         long now = android.os.SystemClock.elapsedRealtime();
         if (moving) stoppedSince = 0;
         else {

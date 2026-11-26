@@ -10886,7 +10886,18 @@ public class Main extends Activity {
         row(mo, "Cerrar sesión de YouTube y Netflix", "Borra las cuentas y lo guardado por los sitios en la pantalla", null, new Runnable() { public void run() {
             closeWebPlayer(); YtCard.signOut(); prefs.edit().remove("yt_last").remove("nf_last").apply(); toast("Sesión cerrada");
         } });
-        segmented(mo, "Video en movimiento", "Sobre 50 km/h. La ley prohíbe ver video mientras se conduce",
+        // Pro: el límite de velocidad para tapar el video se elige (5 a 50 km/h; en mph si la unidad es mph)
+        final int[] kc = VideoCard.KMH_CHOICES;
+        String[] kl = new String[kc.length];
+        int ksel = 0, kNow = (int) VideoCard.movingKmh(prefs);
+        for (int i = 0; i < kc.length; i++) {
+            kl[i] = kc[i] == 0 ? "Nunca" : useMph() ? Math.round(kc[i] / 1.609f) + " mph" : kc[i] + " km/h";
+            if (kc[i] == kNow || (kc[i] == 0 && VideoCard.neverCover(prefs))) ksel = i;
+        }
+        choice(mo, "Tapar el video sobre", "Videos, YouTube y Netflix: sobre esta velocidad (o sin datos de velocidad) se tapa la imagen y el audio sigue. «Nunca»: no se tapa",
+            kl, ksel, new IntCb() { public void on(int i) {
+                prefs.edit().putInt("video_kmh", kc[i]).apply(); showSettings(settingsCat); }});
+        if (!VideoCard.neverCover(prefs)) segmented(mo, "Video en movimiento", "Sobre el límite de arriba. La ley prohíbe ver video mientras se conduce",
             new String[]{"Preguntar", "Tapar siempre"}, "cover".equals(prefs.getString("video_moving", "ask")) ? 1 : 0, new IntCb() { public void on(int i) {
                 prefs.edit().putString("video_moving", i == 1 ? "cover" : "ask").apply(); showSettings(settingsCat); }});
         if (vid) {
