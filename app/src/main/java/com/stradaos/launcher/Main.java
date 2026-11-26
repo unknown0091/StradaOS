@@ -12310,7 +12310,7 @@ public class Main extends Activity {
             Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
             for (ResolveInfo r : getPackageManager().queryIntentActivities(i, 0)) {
                 String p = r.activityInfo.packageName, n = r.activityInfo.name;
-                if (getPackageName().equals(p) || p.startsWith("com.stradaos.") || n.endsWith("FallbackHome")
+                if (getPackageName().equals(p) || p.startsWith("com.stradaos.") || p.startsWith("com.stradaospro.") || n.endsWith("FallbackHome")
                         || "com.android.provision".equals(p) || r.priority < 0) continue;
                 out.add(r);
             }
