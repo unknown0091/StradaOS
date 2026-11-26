@@ -1852,7 +1852,7 @@ Carpeta de videos	Videómappa
 Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Koppints a választáshoz. Ha nem választasz, a teljes memóriában és a pendrive-okon keres
 Todas	Összes
 Video en movimiento	Videó menet közben
-Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	5 km/h felett. A törvény tiltja a videónézést vezetés közben
+Sobre 50 km/h. La ley prohíbe ver video mientras se conduce	50 km/h felett. A törvény tiltja a videónézést vezetés közben
 Tapar siempre	Mindig takarja
 Sin permiso de almacenamiento no se pueden buscar videos	Tárhely-engedély nélkül nem lehet videókat keresni
 Buscando videos…	Videók keresése…

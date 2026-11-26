@@ -1869,7 +1869,7 @@ Carpeta de videos	Video klasörü
 Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Seçmek için dokun. Seçmezsen tüm bellekte ve USB belleklerde arar
 Todas	Tümü
 Video en movimiento	Hareket halinde video
-Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	5 km/s üzerinde. Sürüş sırasında video izlemek yasaktır
+Sobre 50 km/h. La ley prohíbe ver video mientras se conduce	50 km/s üzerinde. Sürüş sırasında video izlemek yasaktır
 Tapar siempre	Her zaman kapat
 Sin permiso de almacenamiento no se pueden buscar videos	Depolama izni olmadan videolar aranamaz
 Buscando videos…	Videolar aranıyor…

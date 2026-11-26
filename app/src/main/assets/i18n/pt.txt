@@ -1870,7 +1870,7 @@ Carpeta de videos	Pasta de vídeos
 Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Toque para escolher. Se não escolher, procura em toda a memória e nos pendrives
 Todas	Todas
 Video en movimiento	Vídeo em movimento
-Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Acima de 5 km/h. A lei proíbe assistir vídeo dirigindo
+Sobre 50 km/h. La ley prohíbe ver video mientras se conduce	Acima de 50 km/h. A lei proíbe assistir vídeo dirigindo
 Tapar siempre	Cobrir sempre
 Sin permiso de almacenamiento no se pueden buscar videos	Sem permissão de armazenamento não dá para procurar vídeos
 Buscando videos…	Procurando vídeos…

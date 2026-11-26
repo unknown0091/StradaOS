@@ -1846,7 +1846,7 @@ Carpeta de videos	Folder z filmami
 Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Dotknij, aby wybrać. Bez wyboru przeszukuje całą pamięć i pendrive'y
 Todas	Wszystkie
 Video en movimiento	Wideo w czasie jazdy
-Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Powyżej 5 km/h. Prawo zabrania oglądania wideo podczas jazdy
+Sobre 50 km/h. La ley prohíbe ver video mientras se conduce	Powyżej 50 km/h. Prawo zabrania oglądania wideo podczas jazdy
 Tapar siempre	Zawsze zakrywaj
 Sin permiso de almacenamiento no se pueden buscar videos	Bez dostępu do pamięci nie można szukać filmów
 Buscando videos…	Szukam filmów…

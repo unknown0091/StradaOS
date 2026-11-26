@@ -1871,7 +1871,7 @@ Carpeta de videos	Video folder
 Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Tap to choose. If you don't choose one, it searches the whole memory and the USB drives
 Todas	All
 Video en movimiento	Video while moving
-Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Above 5 km/h. The law forbids watching video while driving
+Sobre 50 km/h. La ley prohíbe ver video mientras se conduce	Above 50 km/h. The law forbids watching video while driving
 Tapar siempre	Always cover
 Sin permiso de almacenamiento no se pueden buscar videos	Without storage permission videos can't be searched
 Buscando videos…	Searching for videos…

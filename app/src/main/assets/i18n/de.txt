@@ -1867,7 +1867,7 @@ Carpeta de videos	Videoordner
 Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Tippen zum Auswählen. Ohne Auswahl wird der ganze Speicher und alle USB-Sticks durchsucht
 Todas	Alle
 Video en movimiento	Video während der Fahrt
-Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Über 5 km/h. Video schauen während der Fahrt ist gesetzlich verboten
+Sobre 50 km/h. La ley prohíbe ver video mientras se conduce	Über 50 km/h. Video schauen während der Fahrt ist gesetzlich verboten
 Tapar siempre	Immer verdecken
 Sin permiso de almacenamiento no se pueden buscar videos	Ohne Speicherberechtigung können keine Videos gesucht werden
 Buscando videos…	Videos werden gesucht…

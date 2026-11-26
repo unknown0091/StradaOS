@@ -1867,7 +1867,7 @@ Carpeta de videos	مجلد الفيديوهات
 Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	اضغط للاختيار. إن لم تختر مجلدًا فسيبحث في الذاكرة كلها ووحدات USB
 Todas	الكل
 Video en movimiento	الفيديو أثناء الحركة
-Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	فوق 5 كم/س. القانون يمنع مشاهدة الفيديو أثناء القيادة
+Sobre 50 km/h. La ley prohíbe ver video mientras se conduce	فوق 50 كم/س. القانون يمنع مشاهدة الفيديو أثناء القيادة
 Tapar siempre	التغطية دائمًا
 Sin permiso de almacenamiento no se pueden buscar videos	لا يمكن البحث عن الفيديوهات بدون إذن التخزين
 Buscando videos…	جارٍ البحث عن الفيديوهات…

@@ -1867,7 +1867,7 @@ Carpeta de videos	Cartella dei video
 Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Tocca per scegliere. Se non ne scegli una, cerca in tutta la memoria e nelle chiavette USB
 Todas	Tutte
 Video en movimiento	Video in movimento
-Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Sopra i 5 km/h. La legge vieta di guardare video mentre si guida
+Sobre 50 km/h. La ley prohíbe ver video mientras se conduce	Sopra i 50 km/h. La legge vieta di guardare video mentre si guida
 Tapar siempre	Copri sempre
 Sin permiso de almacenamiento no se pueden buscar videos	Senza il permesso di archiviazione non si possono cercare i video
 Buscando videos…	Ricerca dei video…

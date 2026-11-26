@@ -1867,7 +1867,7 @@ Carpeta de videos	Folder video
 Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Ketik untuk memilih. Jika tidak dipilih, ia mencari dalam seluruh memori dan pemacu USB
 Todas	Semua
 Video en movimiento	Video semasa bergerak
-Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Melebihi 5 km/j. Undang-undang melarang menonton video semasa memandu
+Sobre 50 km/h. La ley prohíbe ver video mientras se conduce	Melebihi 50 km/j. Undang-undang melarang menonton video semasa memandu
 Tapar siempre	Sentiasa tutup
 Sin permiso de almacenamiento no se pueden buscar videos	Tanpa kebenaran storan, video tidak boleh dicari
 Buscando videos…	Mencari video…

@@ -1842,7 +1842,7 @@ Carpeta de videos	Папка с видео
 Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Нажмите, чтобы выбрать. Если не выбрать, поиск идёт по всей памяти и USB
 Todas	Все
 Video en movimiento	Видео в движении
-Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Выше 5 км/ч. Закон запрещает смотреть видео за рулём
+Sobre 50 km/h. La ley prohíbe ver video mientras se conduce	Выше 50 км/ч. Закон запрещает смотреть видео за рулём
 Tapar siempre	Всегда закрывать
 Sin permiso de almacenamiento no se pueden buscar videos	Без разрешения на доступ к памяти искать видео нельзя
 Buscando videos…	Поиск видео…

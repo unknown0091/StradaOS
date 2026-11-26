@@ -1867,7 +1867,7 @@ Carpeta de videos	视频文件夹
 Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	点按选择。不选择时会在整个存储和 U 盘中搜索
 Todas	全部
 Video en movimiento	行驶中的视频
-Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	超过 5 km/h。法律禁止驾驶时观看视频
+Sobre 50 km/h. La ley prohíbe ver video mientras se conduce	超过 50 km/h。法律禁止驾驶时观看视频
 Tapar siempre	始终遮盖
 Sin permiso de almacenamiento no se pueden buscar videos	没有存储权限，无法搜索视频
 Buscando videos…	正在搜索视频…

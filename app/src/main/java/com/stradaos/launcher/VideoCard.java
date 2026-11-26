@@ -43,7 +43,7 @@ import java.util.Locale;
  * Se dibuja en un TextureView (no en un VideoView, que va en una capa aparte y no admite transparencia): el video se ajusta
  * a la tarjeta sin deformarse y sus bordes se desvanecen hacia el fondo del tema ({@link Feather}), sin cortes rectos.
  *
- * En movimiento (más de 5 km/h por el GPS o el escáner) la imagen se tapa y el audio sigue. La tapa es oscura y deja
+ * En movimiento (más de 50 km/h por el GPS o el escáner) la imagen se tapa y el audio sigue. La tapa es oscura y deja
  * ver el video muy difuminado detrás (Android 12+: difuminado en vivo; Android 4–11: copias chiquitas unas 8 veces por
  * segundo con fundido). Según «video_moving»:
  *   «ask» (de fábrica): pregunta «¿Quieres seguir viendo el video?» con Sí / No. «Sí» abre un aviso de cuidado al
@@ -72,7 +72,8 @@ public class VideoCard extends FrameLayout {
     }
 
     static final String[] EXT = {".mp4", ".m4v", ".mkv", ".webm", ".3gp", ".mov", ".avi", ".ts"};
-    private static final float MOVING_KMH = 5;
+    /** Pro: 50 km/h (era 5). Sobre esto, o sin datos de velocidad, la imagen se tapa. */
+    static final float MOVING_KMH = 50;
     /** Detenido este tiempo, el próximo arranque vuelve a mostrar el aviso. */
     private static final long STOP_RESET_MS = 5000;
 
@@ -1221,7 +1222,7 @@ public class VideoCard extends FrameLayout {
 
     // ───────────────────────── en movimiento ─────────────────────────
 
-    /** ¿Se sabe que el carro está detenido? (velocidad conocida y de 5 km/h o menos) */
+    /** ¿Se sabe que el carro está detenido? (velocidad conocida y de 50 km/h o menos) */
     private boolean stopped() {
         float v = speed != null ? speed.kmh() : Float.NaN;
         return !Float.isNaN(v) && v <= MOVING_KMH;

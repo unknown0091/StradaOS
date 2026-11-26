@@ -10886,7 +10886,7 @@ public class Main extends Activity {
         row(mo, "Cerrar sesión de YouTube y Netflix", "Borra las cuentas y lo guardado por los sitios en la pantalla", null, new Runnable() { public void run() {
             closeWebPlayer(); YtCard.signOut(); prefs.edit().remove("yt_last").remove("nf_last").apply(); toast("Sesión cerrada");
         } });
-        segmented(mo, "Video en movimiento", "Sobre 5 km/h. La ley prohíbe ver video mientras se conduce",
+        segmented(mo, "Video en movimiento", "Sobre 50 km/h. La ley prohíbe ver video mientras se conduce",
             new String[]{"Preguntar", "Tapar siempre"}, "cover".equals(prefs.getString("video_moving", "ask")) ? 1 : 0, new IntCb() { public void on(int i) {
                 prefs.edit().putString("video_moving", i == 1 ? "cover" : "ask").apply(); showSettings(settingsCat); }});
         if (vid) {
