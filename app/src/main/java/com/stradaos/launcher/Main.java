@@ -4027,7 +4027,8 @@ public class Main extends Activity {
     // Cada botón guarda en "dock_N" una app ("app:paquete/Actividad") o una función ("fn:id"), y en "dock_N_name"
     // un nombre propio opcional. Sin nada guardado, cada botón hace lo de siempre (DOCK_DEFAULT).
 
-    static final String[] DOCK_DEFAULT = {"radio", "bt", "cam", "web", "files", "settings", "apps"};
+    // Pro: YouTube y Netflix (dentro de StradaOS) de fábrica en lugar del navegador y los archivos (pasan a los botones extra)
+    static final String[] DOCK_DEFAULT = {"radio", "bt", "cam", "youtube", "netflix", "settings", "apps"};
     /** Funciones que puede tener un botón: id, nombre, ícono. */
     static final String[][] DOCK_FNS = {
         {"radio", "Radio", "radio"}, {"bt", "Bluetooth", "bluetooth"}, {"cam", "Cámara", "photo_camera"},
@@ -4043,7 +4044,7 @@ public class Main extends Activity {
     private String dockDefault(int i) {
         if (i == dockCount - 1) return "apps";
         if (i < 6) return DOCK_DEFAULT[i];
-        String[] extra = {"music", "nav", "aa"};
+        String[] extra = {"web", "files", "music", "nav", "aa"};
         return extra[Math.min(extra.length - 1, i - 6)];
     }
 
@@ -11833,16 +11834,6 @@ public class Main extends Activity {
                 : "Última comprobación: " + new SimpleDateFormat("yyyy-MM-dd HH:mm", ES).format(new Date(last)), null,
             new Runnable() { public void run() { checkUpdates(true); } });
 
-        LinearLayout k = section(body, "Comunidad");
-        row(k, "Dar una estrella en GitHub", "Ayuda a que más personas encuentren StradaOS", "★",
-            new Runnable() { public void run() { linkDialog("Dar una estrella ⭐", "Abre el repositorio y toca «Star». ¡Gracias!", Updates.REPO_URL); } });
-        row(k, "Donar", "Si StradaOS revivió tu pantalla, invítame un café", "☕",
-            new Runnable() { public void run() { linkDialog("Apoya el proyecto ☕", "StradaOS es gratis. Las donaciones ayudan a mantenerlo y a probarlo en más pantallas.", Updates.donateUrl(Main.this)); } });
-        row(k, "Reportar un problema o sugerir algo", "Crea un «issue» en GitHub (adjunta el diagnóstico)", null,
-            new Runnable() { public void run() { linkDialog("Reportar un problema", "Cuenta tu modelo de pantalla y su versión de Android. Puedes adjuntar la carpeta StradaDiag (Sistema → Exportar diagnóstico).", Updates.ISSUES_URL); } });
-        row(k, "Código fuente", Updates.REPO_URL.replace("https://", ""), null,
-            new Runnable() { public void run() { linkDialog("Código fuente", "Licencia GPL-3.0", Updates.REPO_URL); } });
-
         LinearLayout l = section(body, "Créditos y licencias");
         row(l, "Licencia", "GNU General Public License v3.0", null, null);
         row(l, "Mapas", "© colaboradores de OpenStreetMap, OpenTopoMap, Esri", null, null);
@@ -11855,9 +11846,9 @@ public class Main extends Activity {
 
     // ───────────────────────── actualizaciones, estrella y donaciones ─────────────────────────
 
-    private boolean updBusy, promptShown;
+    private boolean updBusy;
 
-    /** Al volver al inicio: busca versión nueva (1 vez al día) o, si toca, el recuadro «¿Te gusta StradaOS?». */
+    /** Al volver al inicio: busca versión nueva (1 vez al día). */
     private void autoChecks() {
         if (!hasWindowFocus() || settingsView != null || drawer != null) return;
         if (!homeAsked && prefs.getBoolean("setup_done", false) && !prefs.getBoolean("home_never", false) && askDefaultHome(null)) return;
@@ -11867,17 +11858,6 @@ public class Main extends Activity {
         boolean auto = prefs.getBoolean("auto_update", !Updates.fromFdroid(this));
         if (getPackageName().endsWith(".debug")) auto = false;   // la versión de prueba no ofrece actualizar a la normal
         if (auto && now - prefs.getLong("upd_last", 0) > 20L * 3600 * 1000) { checkUpdates(false); return; }
-        // recuadro tipo SimpMusic: tras 5 días de uso y 15 aperturas, y luego cada 45 días si eligió «Más tarde»
-        int opens = prefs.getInt("opens", 0) + 1;
-        long first = prefs.getLong("first_use", 0);
-        SharedPreferences.Editor e = prefs.edit().putInt("opens", opens);
-        if (first == 0) e.putLong("first_use", first = now);
-        e.apply();
-        long next = prefs.getLong("enjoy_next", first + 5L * 24 * 3600 * 1000);
-        if (!promptShown && opens >= 15 && now >= next && !prefs.getBoolean("enjoy_done", false)) {
-            promptShown = true;
-            enjoyDialog();
-        }
     }
 
     private void checkUpdates(final boolean manual) {
@@ -11980,45 +11960,6 @@ public class Main extends Activity {
                 else linkDialog("Descárgala desde tu celular", "Esta pantalla no pudo descargar el archivo. Escanea el código, descarga el APK y pásalo por USB.", r.pageUrl);
             }});
         }}).start();
-    }
-
-    private void enjoyDialog() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = (int) (22 * s);
-        box.setPadding(pad, pad, pad, (int) (6 * s));
-        ImageView logo = new ImageView(this);
-        logo.setImageBitmap(asset("logo.png"));
-        box.addView(logo, new LinearLayout.LayoutParams((int) (64 * s), (int) (64 * s)));
-        TextView t = tv("¿Disfrutando StradaOS?", 20, TEXT, true);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(0, (int) (14 * s), 0, (int) (8 * s));
-        box.addView(t);
-        TextView m = tv("Si te gusta usar StradaOS, dale una estrella en GitHub. Y si revivió tu pantalla, considera invitarme un café ☕", 14, SOFT, false);
-        m.setSingleLine(false);
-        m.setGravity(Gravity.CENTER);
-        box.addView(m);
-        new TB(this, dlg())
-            .setView(box)
-            .setPositiveButton("Dar una estrella", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) {
-                    prefs.edit().putBoolean("enjoy_done", true).apply();
-                    linkDialog("Dar una estrella ⭐", "Abre el repositorio y toca «Star». ¡Gracias!", Updates.REPO_URL);
-                }
-            })
-            .setNeutralButton("Donar", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) {
-                    prefs.edit().putBoolean("enjoy_done", true).apply();
-                    linkDialog("Apoya el proyecto ☕", "StradaOS es gratis. Las donaciones ayudan a mantenerlo.", Updates.donateUrl(Main.this));
-                }
-            })
-            .setNegativeButton("Más tarde", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) {
-                    prefs.edit().putLong("enjoy_next", System.currentTimeMillis() + 45L * 24 * 3600 * 1000).apply();
-                }
-            })
-            .show();
     }
 
     /** Enlace con código QR: en pantallas viejas el navegador no abre GitHub, pero el celular sí. */
