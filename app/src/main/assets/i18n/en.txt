@@ -1938,3 +1938,25 @@ Posición del carro	Car position
 Abajo: al navegar ves más camino por delante (con el mapa según tu dirección)	Bottom: while navigating, see more of the road ahead (with the map in direction of travel)
 Centro	Center
 Abajo	Bottom
+# 10 temas pro (Px)
+Rosa Seda	Silk Rose
+Seda rosa con reflejos de oro rosa (o rubor y crema en claro). Tu vehículo en grande a la izquierda, el mapa a la derecha con el reproductor y el clima debajo, y la barra de apps a lo ancho. Tarjetas muy redondeadas.	Pink silk with rose-gold highlights (or blush and cream in light mode). Your vehicle large on the left, the map on the right with the player and weather below, and a full-width app bar. Very rounded cards.
+Lavanda	Lavender
+Burbujas flotando sobre lila (o un violeta nocturno). Un reloj grande con tu saludo y el clima completo a la izquierda, el mapa con el reproductor debajo y la barra de apps vertical a la derecha. Tarjetas tipo burbuja.	Bubbles floating over lilac (or a night violet). A large clock with your greeting and the full weather on the left, the map with the player below, and a vertical app bar on the right. Bubble-style cards.
+Sakura	Sakura
+Flores de cerezo sobre crema (o ciruela de noche). El mapa a lo ancho arriba; abajo, el velocímetro redondo, un reproductor grande con su carátula y el clima. Barra de apps vertical a la izquierda y tarjetas en forma de pétalo.	Cherry blossoms on cream (or plum at night). The map across the top; below it, the round speedometer, a large player with its cover art and the weather. Vertical app bar on the left and petal-shaped cards.
+Un sol retro con franjas sobre un cielo durazno y coral. El reproductor grande y el clima a la izquierda, el mapa con la barra de apps en el centro, y el velocímetro y los mantenimientos a la derecha. Tarjetas con una franja de color arriba.	A striped retro sun over a peach and coral sky. The large player and the weather on the left, the map with the app bar in the middle, and the speedometer and maintenance on the right. Cards with a color stripe on top.
+Perla	Pearl
+Brillo de perla tornasol en menta, lila y durazno. A la izquierda, el reloj y el velocímetro tornasol, el reproductor y el clima; a la derecha, el mapa con la barra de apps debajo. Bordes iridiscentes.	Iridescent pearl shimmer in mint, lilac and peach. On the left, the clock and the iridescent speedometer, the player and the weather; on the right, the map with the app bar below. Iridescent edges.
+Neón	Neon
+Noche synthwave: cuadrícula magenta hacia el horizonte y luces cian. Velocidad digital gigante, el clima y el reproductor en una columna, el mapa grande a la derecha y la barra de apps vertical. Tarjetas con borde de neón.	Synthwave night: a magenta grid running to the horizon and cyan lights. Giant digital speed, the weather and the player in one column, the large map on the right and a vertical app bar. Neon-edged cards.
+Táctico	Tactical
+Camuflaje oliva con curvas de nivel y acentos ámbar. El clima y un reproductor grande a la izquierda, el mapa con la barra de apps en el centro y tu vehículo verde oliva a la derecha. Tarjetas con esquinas cortadas.	Olive camouflage with contour lines and amber accents. The weather and a large player on the left, the map with the app bar in the middle and your olive-green vehicle on the right. Cut-corner cards.
+Acero	Steel
+Acero cepillado con remaches y un acento lima. El mapa ocupa toda la pantalla con el velocímetro, el reproductor y el clima flotando encima como un tablero, y la barra de apps vertical a la derecha.	Brushed steel with rivets and a lime accent. The map fills the screen with the speedometer, player and weather floating on top like a dashboard, and a vertical app bar on the right.
+Volcán	Volcano
+Obsidiana con grietas de lava encendidas. El mapa a la izquierda, el velocímetro grande y el reproductor en el centro, el clima y los mantenimientos a la derecha y la barra de apps a lo ancho. Tarjetas en cuña con brillo de lava.	Obsidian with glowing lava cracks. The map on the left, the large speedometer and the player in the middle, the weather and maintenance on the right, and a full-width app bar. Wedge cards with a lava glow.
+Glaciar	Glacier
+Hielo facetado en azules árticos. Arriba, tu vehículo con el velocímetro y el clima por horas; abajo, el mapa con la barra de apps y un reproductor grande a la derecha. Tarjetas con una esquina tallada.	Faceted ice in arctic blues. On top, your vehicle with the speedometer and the hourly weather; below, the map with the app bar and a large player on the right. Cards with one carved corner.
+Color del tema	Theme color
+El carro visto desde arriba en los temas que lo muestran. «Color del tema» usa el del tema. También se cambia con una presión larga sobre el carro.	The car seen from above in the themes that show it. "Theme color" uses the theme's own. You can also change it by long-pressing the car.

@@ -1343,6 +1343,7 @@ public class Main extends Activity {
         // 2.24: tema premium «Aurora»: su propia distribución (la barra lateral y la compacta no aplican)
         premium = premiumActive();
         Prem.style = premium ? prefs.getString("premium_theme", Aurora.ID) : Aurora.ID;
+        pxColors();   // temas Px: su acento y el color del texto
         mapOnly = premium && Prem.mapOnlyOk() && prefs.getBoolean("prem_map_only", false);   // Cobalto y Faro son fijos: sin «Solo mapa»
         // Faro (2.25): qué tan visible es el mapa sobre el fondo. Auto (por defecto): suave en pantallas de alta
         // resolución y más fuerte en las pantallas sencillas de los radios (lado corto ≤ 720 px y densidad baja)
@@ -4415,6 +4416,7 @@ public class Main extends Activity {
         premPillH = noDock ? 0 : vertical ? 68 : 64;
         dockTop = noDock ? boardH : boardH - 16 - premPillH;
         premHeadY = 60;
+        if (Prem.px()) { pxMetrics(); return; }
         if (Prem.carb()) { carbMetrics(); return; }
         if (Prem.faro()) { faroMetrics(); return; }
         if (Prem.cob()) { cobaltoMetrics(); return; }
@@ -4439,6 +4441,7 @@ public class Main extends Activity {
     private void buildPremium() {
         carCard = null; mapGauge = null; mapGaugeBox = null; carGauge = null; chipTv = null; carDataTv = null;
         faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null; carbMaintBox = null; carbRpm = null;
+        if (Prem.px()) { buildPx(); setGps(false, 0); return; }
         if (Prem.carb()) { buildCarbono(); setGps(false, 0); return; }
         if (Prem.faro()) { buildFaro(); setGps(false, 0); return; }
         buildPremiumTop();
@@ -5593,11 +5596,17 @@ public class Main extends Activity {
         oilValTv = null; oilBar = null; oilBarBg = null; oilLblTv = null; oilIc = null;
         carGauge = null; mapGauge = null; faroGauge = null;
         String col = Carbono.car(prefs.getString("carb_car", "silver"));
+        int tint = 0;
+        if (Prem.px()) {
+            // temas Px: el carro del tema (con su tinte) o el color elegido en Ajustes
+            String pc = prefs.getString("px_car", "theme");
+            if ("theme".equals(pc)) { col = Px.cur().carColor; tint = Px.cur().carTint; } else col = Carbono.car(pc);
+        }
         // el carro «sale» de la tarjeta: su parte de atrás queda cortada por el borde de arriba
         final float CUT = 0.2f;
         float speedH = carSpeed ? 84 : 0, mh, mx, my, mw, sx, sy, sw, cw, chF, carCx;
         boolean stack;
-        if (vertical) {
+        if (vertical || pxVehWide) {
             // izquierda: velocidad arriba y los dos mantenimientos abajo; derecha: el carro
             chF = (hh - 6) / (1 - CUT);
             cw = chF * Carbono.CAR_ASPECT;
@@ -5618,12 +5627,12 @@ public class Main extends Activity {
             carCx = w / 2;
             stack = false;
         }
-        Carbono.Car car = new Carbono.Car(this, col, LIGHT);
+        Carbono.Car car = new Carbono.Car(this, col, LIGHT, tint);
         float vw = cw * (1 + 2 * Carbono.SH_X * 0.75f), vh = chF * (1 + 2 * Carbono.SH_Y * 0.75f);
         float top = -chF * CUT;
         place(card, car, carCx - vw / 2, top - (vh - chF) / 2, vw, vh);
         car.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
-        car.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { chooseCarbCar(); return true; } });
+        car.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { if (Prem.px()) pxChooseCar(); else chooseCarbCar(); return true; } });
         // velocímetro digital: «Velocidad» (y el GPS/OBD) y el número grande con su unidad
         if (carSpeed) {
             LinearLayout lab = new LinearLayout(this);
@@ -5958,6 +5967,415 @@ public class Main extends Activity {
             place(board, sv, cbDockX + pad, cbDockY, cbDockW - 2 * pad, cbDockH);
             if (content <= cbDockW - 2 * pad) list.setMinimumWidth((int) ((cbDockW - 2 * pad) * s));
         }
+    }
+
+    // ───────────────────────── diez temas pro «Px» ─────────────────────────
+    // Cada tema (Px.java) trae su distribución: Px.layout da los recuadros y aquí se arma cada pieza en el suyo, con las
+    // piezas de siempre (barra de arriba y vehículo de Carbono; clima, mantenimientos y velocímetro de Faro) y unas
+    // nuevas: reloj grande, velocidad digital gigante, velocímetro redondo en su tarjeta, reproductor grande y barra de
+    // apps en cualquier sentido. Las tarjetas que flotan sobre el mapa (Acero) van en la caja flotante de Carbono: se
+    // esconden al explorar el mapa o al pasar al video.
+
+    private java.util.HashMap<String, float[]> pxL;
+    /** La tarjeta del vehículo en un recuadro ancho y bajo: velocidad y mantenimientos a la izquierda, carro a la derecha. */
+    private boolean pxVehWide;
+    private boolean pxTinted;
+
+    /** Temas Px: el acento y el texto del tema; al quitarlo vuelven los de Apariencia. */
+    private void pxColors() {
+        if (premium && Prem.px()) {
+            RED = Px.c(Px.ACC, LIGHT);
+            TEXT = Px.c(Px.TEXT, LIGHT);
+            MUTED = Px.c(Px.MUTED, LIGHT);
+            SOFT = Px.c(Px.SOFT, LIGHT);
+            redDark();
+            pxTinted = true;
+        } else if (pxTinted) {
+            pxTinted = false;
+            TEXT = LIGHT ? 0xFF14161B : 0xFFF2F3F5;
+            MUTED = LIGHT ? 0xFF6B7280 : 0xFF8B9099;
+            SOFT = LIGHT ? 0xFF3A404C : 0xFFC5C8CE;
+            applyAccent();
+        }
+    }
+
+    private void pxMetrics() {
+        float W0 = premW(), H = boardH;
+        premHeadH = 0;
+        premWide = false;
+        cbTopH = Px.TOP_H;
+        final boolean wx = prefs.getBoolean("weather_on", true);
+        pxL = Px.layout(Px.cur(), vertical, W0, H, new Px.On() { public boolean on(String id) {
+            if ("dock".equals(id)) return !noDock;
+            if ("player".equals(id)) return showPlayer;
+            if ("wx".equals(id)) return wx;
+            if ("ring".equals(id) || "speed".equals(id)) return carSpeed;
+            return true;
+        }});
+        float[] m = pxL.get("map");
+        if (m == null) m = new float[]{12, Px.TOP, W0 - 24, H - Px.TOP - 12};
+        mapX = m[0]; mapY = m[1]; mapW = m[2]; mapH = m[3];
+        float[] d = pxL.get("dock");
+        premPillH = d == null ? 0 : Math.min(d[2], d[3]);
+        dockTop = d != null && d[2] >= d[3] ? d[1] : H;
+        cardH = mapH; rowY = mapY; insL = insR = 0;
+        carX = audX = 16; audW = 248;
+        cbVX = mapX; cbVY = mapY; cbVW = mapW; cbVH = mapH;   // el video en grande va sobre el mapa
+        cbOvH = 0;
+    }
+
+    private void buildPx() {
+        premHeadViews.clear();
+        faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null; faroPillIc = null;
+        carbMaintBox = null; carbSetOpen = null; carbRpm = null;
+        trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; panelWx = null;
+        carGauge = null; mapGauge = null; chipTv = null;
+        oilValTv = null; oilBar = null; oilBarBg = null; oilLblTv = null; oilIc = null;
+        // velocidad y vehículo: vistas que no se muestran mientras ninguna tarjeta las ponga
+        speedTv = tv("0", 12, TEXT, true);
+        gpsDot = new View(this);
+        gpsTv = tv("GPS", 11, MUTED, false);
+        carTv = tv(prefs.getString("car_name", "Mi vehículo"), 13, MUTED, true);
+        final java.util.HashMap<String, float[]> L = pxL;
+        // barra de arriba de Carbono: Android Auto y CarPlay a la izquierda del medio
+        cbVX = 12; cbVW = (premW() - 24) * 0.36f;
+        buildCarbTop();
+        if (L.containsKey("clock")) {
+            // la hora va en el reloj grande
+            if (timeTv.getParent() instanceof ViewGroup) ((ViewGroup) timeTv.getParent()).removeView(timeTv);
+            if (dateTv.getParent() instanceof ViewGroup) ((ViewGroup) dateTv.getParent()).removeView(dateTv);
+        }
+        boolean hasOv = false;
+        for (float[] r : L.values()) if (r.length > 4) hasOv = true;
+        if (LIGHT && !hasOv) {
+            View sh = new View(this);
+            sh.setBackground(new Faro.Card(true, 22 * s, 8 * s, s));
+            place(board, sh, mapX - 8, mapY - 8, mapW + 16, mapH + 16);
+        }
+        buildAaCard();
+        String[] order = {"veh", "ring", "speed", "clock", "maint", "wx", "player", "dock"};
+        for (String id : order) {
+            float[] r = L.get(id);
+            if (r != null && r.length <= 4) pxPart(id, r);
+        }
+        if (hasOv) {
+            carbOv = new FrameLayout(this);
+            place(board, carbOv, mapX, mapY, mapW, mapH);
+            carbOvViews.clear();
+            float cover = 0;
+            for (String id : order) {
+                float[] r = L.get(id);
+                if (r == null || r.length <= 4) continue;
+                pxPart(id, r);
+                if (r[1] > mapY + mapH * 0.5f) cover = Math.max(cover, mapY + mapH - r[1]);
+            }
+            if (liveMap != null && cover > 0) liveMap.setBottomCover((cover + 12) * s);
+            carbOvLive = carbOv;
+            carbOv = null;
+            if ((centerPager != null && centerPager.page() == 1) || (liveMap != null && liveMap.isExploring())) {
+                carbOvLive.setAlpha(0f);
+                carbOvLive.setVisibility(View.INVISIBLE);
+            }
+        }
+        cbVX = mapX; cbVY = mapY; cbVW = mapW; cbVH = mapH;
+        updateOilBadge();
+    }
+
+    /** Una pieza del tema Px en su recuadro (r[4] presente: flota sobre el mapa). */
+    private void pxPart(String id, float[] r) {
+        float x = r[0], y = r[1], w = r[2], hh = r[3];
+        boolean ov = r.length > 4;
+        if ("veh".equals(id)) {
+            cbVX = x; cbVY = y; cbVW = w; cbVH = hh;
+            pxVehWide = w > hh * 1.2f;
+            buildCarbVehicle();
+            pxVehWide = false;
+        } else if ("ring".equals(id)) pxRing(x, y, w, hh);
+        else if ("speed".equals(id)) pxSpeed(x, y, w, hh);
+        else if ("clock".equals(id)) pxClock(x, y, w, hh);
+        else if ("maint".equals(id)) { if (carbMaintBox == null) buildFaroMaint(x, y, w, hh); }
+        else if ("wx".equals(id)) {
+            if (!ov && hh >= 196) buildFaroWeather(x, y, w, hh); else buildCarbWeather(x, y, w, hh);
+        } else if ("player".equals(id)) {
+            if (!ov && hh >= 148) pxPlayerBig(x, y, w, hh);
+            else if (!ov && hh <= 96 && w >= 560) buildFaroPlayer(x, y, w, hh);
+            else buildCarbPlayer(x, y, w, hh);
+        } else if ("dock".equals(id)) pxDock(x, y, w, hh);
+    }
+
+    /** Tarjeta del tema: en la caja flotante sobre el mapa mientras se arman las de Acero; si no, en el tablero. */
+    private FrameLayout pxCard(float x, float y, float w, float hh) {
+        return carbOv != null ? carbOvCard(x, y, w, hh) : faroCard(x, y, w, hh);
+    }
+
+    /** Velocímetro redondo de Faro (en los tres tonos del tema) con el nombre del vehículo y el GPS debajo. */
+    private void pxRing(float x, float y, float w, float hh) {
+        FrameLayout card = pxCard(x, y, w, hh);
+        float lab = hh >= 170 ? 22 : 0;
+        float D = Math.max(60, Math.min(w - 16, hh - 10 - lab));
+        faroGauge = new FaroGauge(this, s);
+        faroGauge.setTheme(LIGHT, TEXT, MUTED);
+        faroGauge.setUnit(useMph());
+        faroGauge.setMode(prefs.contains("speedo") ? prefs.getInt("speedo", 2) : 2);
+        place(card, faroGauge, (w - D) / 2, lab > 0 ? 4 : (hh - D) / 2, D, D);
+        if (lab > 0) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER);
+            carTv = tv(prefs.getString("car_name", "Mi vehículo"), 12, MUTED, true);
+            carTv.setMaxWidth((int) (Math.max(40, w - 90) * s));
+            row.addView(carTv);
+            gpsDot = new View(this);
+            gpsDot.setBackground(round(MUTED, 4));
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams((int) (7 * s), (int) (7 * s));
+            dlp.leftMargin = (int) (10 * s);
+            row.addView(gpsDot, dlp);
+            gpsTv = tv("GPS", 11, MUTED, false);
+            gpsTv.setPadding((int) (5 * s), 0, 0, 0);
+            row.addView(gpsTv);
+            place(card, row, 0, hh - lab - 2, w, lab);
+        }
+        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
+    }
+
+    /** Velocidad digital gigante (cursiva condensada; en oscuro, con brillo del acento) y la línea de color del tema. */
+    private void pxSpeed(float x, float y, float w, float hh) {
+        FrameLayout card = pxCard(x, y, w, hh);
+        float p = 18;
+        LinearLayout lab = new LinearLayout(this);
+        lab.setGravity(Gravity.CENTER_VERTICAL);
+        lab.addView(tv("Velocidad", 14, MUTED, false));
+        gpsDot = new View(this);
+        gpsDot.setBackground(round(MUTED, 4));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams((int) (7 * s), (int) (7 * s));
+        dlp.leftMargin = (int) (12 * s);
+        lab.addView(gpsDot, dlp);
+        gpsTv = tv("GPS", 11, MUTED, false);
+        gpsTv.setPadding((int) (5 * s), 0, 0, 0);
+        lab.addView(gpsTv);
+        place(card, lab, p, p, w - 2 * p, 20);
+        float big = Math.max(44, Math.min(hh - 96, Math.min(120, w * 0.42f)));
+        LinearLayout num = new LinearLayout(this);
+        num.setGravity(Gravity.BOTTOM);
+        speedTv = tv("0", big, TEXT, false);
+        speedTv.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD_ITALIC));
+        if (!LIGHT) speedTv.setShadowLayer(14 * s, 0, 0, Aurora.a(RED, 0.85f));
+        num.addView(speedTv);
+        TextView unit = tv(useMph() ? "mph" : "km/h", 18, RED, true);
+        unit.setPadding((int) (10 * s), 0, 0, (int) (big * 0.14f * s * FONT));
+        num.addView(unit);
+        place(card, num, p - 4, p + 26, w - 2 * p, big * 1.12f * FONT);
+        View bar = new View(this);
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{Px.c(Px.G1, LIGHT), Px.c(Px.G2, LIGHT), Px.c(Px.G3, LIGHT)});
+        g.setCornerRadius(2 * s);
+        bar.setBackground(g);
+        place(card, bar, p, hh - p - 4, w - 2 * p, 4);
+        if (w >= 420 && hh >= 150) {
+            carbRpm = new Carbono.Rpm(this, s, TEXT, MUTED, LIGHT);
+            place(card, carbRpm, w - p - 100, p, 100, 82);
+            showRpm();
+        }
+        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
+    }
+
+    /** Reloj grande con el saludo arriba y la fecha abajo (la barra de arriba ya no lleva la hora). */
+    private void pxClock(float x, float y, float w, float hh) {
+        FrameLayout card = pxCard(x, y, w, hh);
+        float p = 18;
+        greetTv = tv("", 15, MUTED, false);
+        place(card, greetTv, p, p - 2, w - 2 * p, 20);
+        float big = Math.max(32, Math.min(Math.min(64, hh - 92), (w - 2 * p) / 4.4f));
+        timeTv = tv("", big, TEXT, false);
+        timeTv.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+        place(card, timeTv, p - 3, p + 22, w - 2 * p, big * 1.2f * FONT);
+        dateTv = tv("", 14, SOFT, false);
+        place(card, dateTv, p, hh - p - 16, w - 2 * p - 24, 18);
+        View dot = new View(this);
+        dot.setBackground(round(RED, 4));
+        place(card, dot, w - p - 8, hh - p - 12, 8, 8);
+        updateClock();
+    }
+
+    /**
+     * Reproductor grande: la carátula grande a la izquierda (o arriba a la izquierda si el recuadro es alto), canción,
+     * artista y fuente; anterior, reproducir (círculo del acento) y siguiente, y la línea de tiempo del acento.
+     */
+    private void pxPlayerBig(float x, float y, float w, float hh) {
+        final FrameLayout card = faroCard(x, y, w, hh);
+        float p = 14;
+        boolean side = w >= hh * 1.25f;
+        float as = side ? Math.min(hh - 2 * p, w * 0.42f) : Math.min(w * 0.42f, hh * 0.45f);
+        playerArt = new PlayerArt(this, s, asset("ic/music_note.png"));
+        playerArt.setTile(LIGHT ? 0x14000000 : 0x1FFFFFFF);
+        place(card, playerArt, p, side ? (hh - as) / 2 : p, as, as);
+        float tx = p + as + 14, tw = Math.max(40, w - tx - p);
+        float ty, cx0, cw, ctlY;
+        if (side) {
+            ty = Math.max(10, (hh - 130) / 2);
+            cx0 = tx; cw = tw;
+            ctlY = ty + 62;
+        } else {
+            ty = p + Math.max(0, (as - 57) / 2);
+            cx0 = p; cw = w - 2 * p;
+            ctlY = p + as + 12;
+        }
+        float tlY = ctlY + 50;
+        trackTv = tv("Nada sonando", 16, TEXT, true);
+        place(card, trackTv, tx, ty, tw, 20);
+        artistTv = tv("Radio, Bluetooth o USB", 13, MUTED, false);
+        place(card, artistTv, tx, ty + 23, tw, 17);
+        sourceTv = tv("", 10, RED, true);
+        place(card, sourceTv, tx, ty + 43, tw, 14);
+        float bx = side ? cx0 - 4 : cx0 + (cw - 136) / 2;
+        FrameLayout prev = faroIconBtn(Faro.I_PREV, 40, 20, 0), next = faroIconBtn(Faro.I_NEXT, 40, 20, 0);
+        FrameLayout play = new FrameLayout(this);
+        GradientDrawable pd = new GradientDrawable();
+        pd.setShape(GradientDrawable.OVAL);
+        pd.setColor(RED);
+        play.setBackground(pd);
+        playIc = new ImageView(this);
+        playIc.setImageBitmap(asset("ic/play_arrow.png"));
+        playIc.setColorFilter(0xFFFFFFFF);
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams((int) (26 * s), (int) (26 * s));
+        plp.gravity = Gravity.CENTER;
+        play.addView(playIc, plp);
+        place(card, prev, bx, ctlY + 4, 40, 40);
+        place(card, play, bx + 44, ctlY, 48, 48);
+        place(card, next, bx + 96, ctlY + 4, 40, 40);
+        timePosTv = tv("", 11, MUTED, false);
+        timePosTv.setGravity(Gravity.RIGHT);
+        float tpx = side ? bx + 146 : cx0;
+        place(card, timePosTv, tpx, side ? ctlY + 17 : tlY - 16, Math.max(10, cx0 + cw - tpx), 14);
+        if (side && cx0 + cw - tpx < 50) timePosTv.setVisibility(View.GONE);
+        faroBar = new Faro.Timeline(this, s, Faro.track(LIGHT), RED);
+        place(card, faroBar, cx0 - 5, tlY, cw + 10, 18);
+        final View.OnClickListener goPrev = mediaClick(KeyEvent.KEYCODE_MEDIA_PREVIOUS), goNext = mediaClick(KeyEvent.KEYCODE_MEDIA_NEXT);
+        prev.setOnClickListener(goPrev);
+        play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+        next.setOnClickListener(goNext);
+        card.setOnTouchListener(new View.OnTouchListener() {
+            float x0t, y0t;
+            public boolean onTouch(View v, MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { x0t = e.getX(); y0t = e.getY(); return false; }
+                if (e.getActionMasked() != MotionEvent.ACTION_UP) return false;
+                float dx = e.getX() - x0t, dy = e.getY() - y0t;
+                if (Math.abs(dx) < 50 * s || Math.abs(dx) < 2 * Math.abs(dy)) return false;
+                MotionEvent c = MotionEvent.obtain(e);
+                c.setAction(MotionEvent.ACTION_CANCEL);
+                v.onTouchEvent(c);
+                c.recycle();
+                (dx < 0 ? goNext : goPrev).onClick(v);
+                return true;
+            }
+        });
+        card.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showPlayerDiag(); return true; } });
+        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
+        renderTrack();
+    }
+
+    /** Barra de apps tipo píldora en el recuadro del tema: vertical si es más alto que ancho; se desliza si no caben. */
+    private void pxDock(float x, float y, float w, float hh) {
+        final int n = dockCount;
+        int isz = prefs.getInt("dock_icon_size", 1);
+        float ik = isz == 0 ? 0.86f : isz >= 2 ? 1.12f : 1f;
+        boolean vert = hh > w;
+        float thick = vert ? w : hh, len = vert ? hh : w;
+        float item = vert ? Math.max(52, Math.min(62, (len - 16) / Math.max(1, n))) : Math.max(56, Math.min(84, (len - 16) / Math.max(1, n)));
+        View bg = new View(this);
+        bg.setBackground(new Faro.Card(LIGHT, thick / 2 * s, 8 * s, s));
+        place(board, bg, x - 8, y - 8, w + 16, hh + 16);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(vert ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        list.setGravity(Gravity.CENTER);
+        float tsz = Math.min(thick - 16, item - 12) * ik;
+        tsz = Math.min(tsz, thick - 8);
+        final boolean appStyle = "apps".equals(prefs.getString("dock_style", "circle"));
+        for (int i = 0; i < n; i++) {
+            final int idx = i;
+            String t = dockTarget(i);
+            Drawable appIc = t.startsWith("app:") ? appIcon(t.substring(4)) : appStyle ? fnAppIcon(t.substring(3)) : null;
+            FrameLayout b = new FrameLayout(this);
+            View inner;
+            if (appIc != null) {
+                ImageView iv = new ImageView(this);
+                iv.setImageDrawable(appIc);
+                iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                inner = iv;
+            } else {
+                String fid = t.startsWith("fn:") ? t.substring(3) : dockDefault(i);
+                FrameLayout tile = new FrameLayout(this);
+                View g;
+                float gs;
+                if ("apps".equals(fid)) { g = new Faro.Icon(this, Faro.I_APPS, Faro.pillIcon(LIGHT)); gs = tsz * 0.52f; }
+                else {
+                    ImageView iv = icon(dockFn(fid)[2], tsz * 0.54f);
+                    iv.setColorFilter(Faro.pillIcon(LIGHT));
+                    g = iv;
+                    gs = tsz * 0.54f;
+                }
+                FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams((int) (gs * s), (int) (gs * s));
+                glp.gravity = Gravity.CENTER;
+                tile.addView(g, glp);
+                inner = tile;
+            }
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) (tsz * s), (int) (tsz * s));
+            lp.gravity = Gravity.CENTER;
+            b.addView(inner, lp);
+            list.addView(b, vert ? new LinearLayout.LayoutParams((int) (thick * s), (int) (item * s))
+                : new LinearLayout.LayoutParams((int) (item * s), (int) (thick * s)));
+            b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { runDock(idx); } });
+            b.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { dockMenu(idx, null); return true; } });
+        }
+        float content = n * item, pad = 8;
+        if (vert) {
+            android.widget.ScrollView sv = new android.widget.ScrollView(this);
+            sv.setVerticalScrollBarEnabled(false);
+            sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            sv.setFillViewport(true);
+            sv.addView(list, new FrameLayout.LayoutParams(-1, -2));
+            place(board, sv, x, y + pad, w, hh - 2 * pad);
+            if (content <= hh - 2 * pad) list.setMinimumHeight((int) ((hh - 2 * pad) * s));
+        } else {
+            android.widget.HorizontalScrollView sv = new android.widget.HorizontalScrollView(this);
+            sv.setHorizontalScrollBarEnabled(false);
+            sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            sv.setFillViewport(true);
+            sv.addView(list, new FrameLayout.LayoutParams(-2, -1));
+            place(board, sv, x + pad, y, w - 2 * pad, hh);
+            if (content <= w - 2 * pad) list.setMinimumWidth((int) ((w - 2 * pad) * s));
+        }
+    }
+
+    /** Colores del carro en los temas Px: el del tema primero, luego los de Carbono. */
+    private String[] pxCarKeys() {
+        String[] k = new String[Carbono.CAR_COLORS.length + 1];
+        k[0] = "theme";
+        System.arraycopy(Carbono.CAR_COLORS, 0, k, 1, Carbono.CAR_COLORS.length);
+        return k;
+    }
+
+    private String[] pxCarNames() {
+        String[] n = new String[Carbono.CAR_NAMES.length + 1];
+        n[0] = "Color del tema";
+        System.arraycopy(Carbono.CAR_NAMES, 0, n, 1, Carbono.CAR_NAMES.length);
+        return n;
+    }
+
+    /** Elegir el color del carro de un tema Px (presión larga sobre el carro o Ajustes → Pantalla de inicio). */
+    private void pxChooseCar() {
+        final String[] keys = pxCarKeys();
+        String[] raw = pxCarNames(), names = new String[raw.length];
+        for (int i = 0; i < raw.length; i++) names[i] = I18n.t(raw[i]);
+        int sel = Math.max(0, java.util.Arrays.asList(keys).indexOf(prefs.getString("px_car", "theme")));
+        new TB(this, dlg()).raw()
+            .setTitle(I18n.t("Color del carro"))
+            .setSingleChoiceItems(names, sel, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int which) {
+                d.dismiss();
+                prefs.edit().putString("px_car", keys[which]).apply();
+                rebuild();
+                if (settingsView != null) showSettings(settingsCat);
+            }})
+            .show();
     }
 
     /** Barra de arriba: saludo (o la hora con «Solo mapa»), íconos, «Solo mapa» y Ajustes. */
@@ -6414,6 +6832,7 @@ public class Main extends Activity {
             if (Cobalto.ID.equals(id)) { Cobalto.Thumb t = new Cobalto.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
             else if (Faro.ID.equals(id)) { Faro.Thumb t = new Faro.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
             else if (Carbono.ID.equals(id)) { Carbono.Thumb t = new Carbono.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
+            else if (Px.is(id)) { Px.Thumb t = new Px.Thumb(this, s, portrait, i == 1, Px.get(id)); t.selected = sel; th = t; }
             else { Aurora.Thumb t = new Aurora.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
             col.addView(th, new LinearLayout.LayoutParams(-1, -2));
             TextView cap = tv(i == 0 ? "Oscuro" : "Claro", 11, MUTED, false);
@@ -8458,6 +8877,11 @@ public class Main extends Activity {
 
     private void applyAccent() {
         RED = prefs.getInt("accent", 0xFFFE3211);
+        redDark();
+    }
+
+    /** El acento oscuro (fondos de lo elegido) a partir de RED y el fondo. */
+    private void redDark() {
         int r = (RED >> 16) & 255, g = (RED >> 8) & 255, b = RED & 255;
         int br = (BG >> 16) & 255, bgc = (BG >> 8) & 255, bb = BG & 255, pct = LIGHT ? 16 : 18;
         RED_DARK = 0xFF000000 | ((r * pct / 100 + br * (100 - pct) / 100) << 16) | ((g * pct / 100 + bgc * (100 - pct) / 100) << 8) | (b * pct / 100 + bb * (100 - pct) / 100);
@@ -10120,7 +10544,14 @@ public class Main extends Activity {
                     prefs.edit().putString("carb_car", ccols[i]).apply(); rebuild(); showSettings(C_HOME);
                 }});
             }
-            if (Faro.ID.equals(pid) || Carbono.ID.equals(pid)) {
+            if (Px.is(pid)) {
+                final String[] pcols = pxCarKeys();
+                int pci = Math.max(0, java.util.Arrays.asList(pcols).indexOf(prefs.getString("px_car", "theme")));
+                choice(pn, "Color del carro", "El carro visto desde arriba en los temas que lo muestran. «Color del tema» usa el del tema. También se cambia con una presión larga sobre el carro.", pxCarNames(), pci, new IntCb() { public void on(int i) {
+                    prefs.edit().putString("px_car", pcols[i]).apply(); rebuild(); showSettings(C_HOME);
+                }});
+            }
+            if (Faro.ID.equals(pid) || Carbono.ID.equals(pid) || Px.is(pid)) {
                 if (Faro.ID.equals(pid)) {
                 final String[] cols = Faro.CAR_COLORS;
                 int ci = Math.max(0, java.util.Arrays.asList(cols).indexOf(Faro.car(prefs.getString("faro_car", "silver"))));

@@ -10,10 +10,15 @@ import android.graphics.Canvas;
 final class Prem {
     private Prem() { }
 
-    static final String[] IDS = {Aurora.ID, Cobalto.ID, Faro.ID, Carbono.ID};
+    static final String[] IDS;
+    static {
+        IDS = new String[4 + Px.THEMES.length];
+        IDS[0] = Aurora.ID; IDS[1] = Cobalto.ID; IDS[2] = Faro.ID; IDS[3] = Carbono.ID;
+        for (int i = 0; i < Px.THEMES.length; i++) IDS[4 + i] = Px.THEMES[i].id;
+    }
     static String style = Aurora.ID;
 
-    static boolean known(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Faro.ID.equals(id) || Carbono.ID.equals(id); }
+    static boolean known(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Faro.ID.equals(id) || Carbono.ID.equals(id) || Px.is(id); }
 
     /** Temas premium que se regalan a todos (lanzamiento de la 2.24). Los que vengan después se desbloquean con una donación (Fase 3). */
     static boolean free(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id); }
@@ -28,14 +33,19 @@ final class Prem {
     static boolean bundle() { return forceBundle || paidCount() >= 2; }
     static boolean cob() { return Cobalto.ID.equals(style); }
     static boolean faro() { return Faro.ID.equals(style); }
-    static boolean carb() { return Carbono.ID.equals(style); }
+    /** Carbono y los diez temas Px (que reusan su barra de arriba, su tarjeta del vehículo y el mapa limpio). */
+    static boolean carb() { return Carbono.ID.equals(style) || Px.is(style); }
+    /** Uno de los diez temas Px (Rosa Seda, Lavanda, Sakura, Atardecer, Perla, Neón, Táctico, Acero, Volcán, Glaciar). */
+    static boolean px() { return Px.is(style); }
     /** Faro y Carbono comparten el mapa limpio, el buscador de arriba y las piezas de las tarjetas. */
     static boolean faroFam() { return faro() || carb(); }
     /** Solo Aurora tiene «Solo mapa» (Cobalto y Faro son fijos). */
     static boolean mapOnlyOk() { return Aurora.ID.equals(style); }
 
-    static String name(String id) { return Cobalto.ID.equals(id) ? "Cobalto" : Faro.ID.equals(id) ? "Faro" : Carbono.ID.equals(id) ? "Carbono" : "Aurora"; }
+    static String name(String id) { Px.T pt = Px.get(id); if (pt != null) return pt.name; return Cobalto.ID.equals(id) ? "Cobalto" : Faro.ID.equals(id) ? "Faro" : Carbono.ID.equals(id) ? "Carbono" : "Aurora"; }
     static String desc(String id) {
+        Px.T pt = Px.get(id);
+        if (pt != null) return pt.desc;
         if (Carbono.ID.equals(id))
             return "Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.";
         if (Faro.ID.equals(id))
@@ -71,11 +81,13 @@ final class Prem {
             return b;
         }
         Canvas c = new Canvas(b);
-        if (carb()) Carbono.paint(c, bw, bh, light, accent);
+        if (px()) Px.paint(Px.cur(), c, bw, bh, light);
+        else if (carb()) Carbono.paint(c, bw, bh, light, accent);
         else if (faro()) Faro.paint(c, bw, bh, light, accent);
         else if (cob()) Cobalto.paint(c, bw, bh, light, accent);
         else Aurora.paint(c, bw, bh, light, accent);
-        if (carb()) Carbono.texture(b, light);
+        if (px()) Aurora.grain(b, Px.cur().grain);
+        else if (carb()) Carbono.texture(b, light);
         else if (faro()) Aurora.grain(b, Faro.grain(light)); else Aurora.grain(b, light);
         cache = b;
         cacheKey = key;

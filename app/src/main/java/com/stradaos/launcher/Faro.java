@@ -80,6 +80,11 @@ final class Faro {
         m.setSaturation(sat);
         float off = pivot * (1 - con);
         m.postConcat(new ColorMatrix(new float[]{con, 0, 0, 0, off, 0, con, 0, 0, off, 0, 0, con, 0, off, 0, 0, 0, 1, 0}));
+        if (Prem.px()) {
+            // temas Px: el mapa toma un toque del color del tema
+            float[] pt = Px.mapTint(l);
+            tint = new float[]{tint[0] * pt[0], tint[1] * pt[1], tint[2] * pt[2]};
+        }
         ColorMatrix t = new ColorMatrix();
         t.setScale(tint[0], tint[1], tint[2], 1f);
         m.postConcat(t);
@@ -172,6 +177,8 @@ final class Faro {
         @Override public void draw(Canvas c) {
             Rect bd = getBounds();
             b.set(bd.left + m, bd.top + m, bd.right - m, bd.bottom - m);
+            // temas Px: cada uno con la forma de sus tarjetas (redondas, pétalo, esquinas cortadas, neón…)
+            if (Prem.px()) { Px.card(c, b, r, k, light); return; }
             p.setStyle(Paint.Style.FILL);
             if (light) {
                 // sombra: 6 capas que crecen y bajan un poco, cada vez más tenues

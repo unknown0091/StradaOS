@@ -35,18 +35,29 @@ final class Carbono {
     static final String ID = "carbono";
 
     // ── colores (oscuro / claro) ──
-    static int base(boolean l) { return l ? 0xFFE6E7EA : 0xFF121316; }
-    static int glass(boolean l) { return l ? 0xF7FFFFFF : 0xEB1C1D21; }
-    static int glassEdge(boolean l) { return l ? 0xFFFFFFFF : 0x21FFFFFF; }
-    static int pill(boolean l) { return l ? 0xF2FFFFFF : 0xEB1A1B1F; }
-    static int pillEdge(boolean l) { return l ? 0xFFFFFFFF : 0x1FFFFFFF; }
-    static int pillIcon(boolean l) { return l ? 0xFF1C1E23 : 0xFFECEDEF; }
-    static int soft(boolean l) { return l ? 0x0F000000 : 0x14FFFFFF; }
-    static int tile(boolean l) { return l ? 0xFFF1F2F4 : 0xFF26282D; }
-    static int track(boolean l) { return l ? 0xFFDCDFE3 : 0xFF2E3137; }
+    // Con un tema Px en uso (de la familia de Carbono) los colores son los de ese tema; las versiones «0» son las de
+    // Carbono siempre (su miniatura en la galería).
+    static int base(boolean l) { return Prem.px() ? Px.c(Px.BASE, l) : base0(l); }
+    static int glass(boolean l) { return Prem.px() ? Px.c(Px.GLASS, l) : glass0(l); }
+    static int glassEdge(boolean l) { return Prem.px() ? Px.c(Px.EDGE, l) : glassEdge0(l); }
+    static int pill(boolean l) { return Prem.px() ? Px.c(Px.PILL, l) : pill0(l); }
+    static int pillEdge(boolean l) { return Prem.px() ? Px.c(Px.EDGE, l) : (l ? 0xFFFFFFFF : 0x1FFFFFFF); }
+    static int pillIcon(boolean l) { return Prem.px() ? Px.c(Px.PICON, l) : pillIcon0(l); }
+    static int soft(boolean l) { return Prem.px() ? Aurora.a(Px.c(Px.TEXT, l), l ? 0.06f : 0.08f) : (l ? 0x0F000000 : 0x14FFFFFF); }
+    static int tile(boolean l) { return Prem.px() ? Px.c(Px.TILE, l) : tile0(l); }
+    static int track(boolean l) { return Prem.px() ? Px.c(Px.TRACK, l) : track0(l); }
     /** Recuadro interior (mantenimientos, botón de reproducir en claro). */
-    static int inset(boolean l) { return l ? 0xFFF4F5F7 : 0x0FFFFFFF; }
-    static int insetEdge(boolean l) { return l ? 0x12000000 : 0x1AFFFFFF; }
+    static int inset(boolean l) { return Prem.px() ? Px.c(Px.INSET, l) : inset0(l); }
+    static int insetEdge(boolean l) { return Prem.px() ? Px.c(Px.INSETE, l) : (l ? 0x12000000 : 0x1AFFFFFF); }
+
+    private static int base0(boolean l) { return l ? 0xFFE6E7EA : 0xFF121316; }
+    private static int glass0(boolean l) { return l ? 0xF7FFFFFF : 0xEB1C1D21; }
+    private static int glassEdge0(boolean l) { return l ? 0xFFFFFFFF : 0x21FFFFFF; }
+    private static int pill0(boolean l) { return l ? 0xF2FFFFFF : 0xEB1A1B1F; }
+    private static int pillIcon0(boolean l) { return l ? 0xFF1C1E23 : 0xFFECEDEF; }
+    private static int tile0(boolean l) { return l ? 0xFFF1F2F4 : 0xFF26282D; }
+    private static int track0(boolean l) { return l ? 0xFFDCDFE3 : 0xFF2E3137; }
+    private static int inset0(boolean l) { return l ? 0xFFF4F5F7 : 0x0FFFFFFF; }
 
     /** Avance del velocímetro en oscuro: plata (del gris al blanco). */
     static final int SILVER_DEEP = 0xFF6E747C, SILVER = 0xFFB9BEC6, SILVER_LIGHT = 0xFFF2F3F5;
@@ -252,12 +263,17 @@ final class Carbono {
     static final class Car extends View {
         private final String color;
         private final boolean light;
+        /** Tinte encima de la foto (temas Px: el carro blanco del color del tema); 0 = sin tinte. */
+        private final int tint;
         private Bitmap frame;
 
-        Car(Context c, String color, boolean light) {
+        Car(Context c, String color, boolean light) { this(c, color, light, 0); }
+
+        Car(Context c, String color, boolean light, int tint) {
             super(c);
             this.color = color;
             this.light = light;
+            this.tint = tint;
         }
 
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
@@ -280,7 +296,11 @@ final class Carbono {
                     sh.recycle();
                 }
                 Bitmap car = carBitmap(getContext(), color, Math.round(r.width()), Math.round(r.height()));
-                if (car != null) cv.drawBitmap(car, Math.round(r.left), Math.round(r.top), new Paint(Paint.FILTER_BITMAP_FLAG));
+                if (car != null) {
+                    Paint pc = new Paint(Paint.FILTER_BITMAP_FLAG);
+                    if (tint != 0) pc.setColorFilter(new android.graphics.LightingColorFilter(tint, 0));
+                    cv.drawBitmap(car, Math.round(r.left), Math.round(r.top), pc);
+                }
             } catch (Throwable e) {
                 frame = null;
             }
@@ -324,10 +344,10 @@ final class Carbono {
 
         private void card(Canvas c, float l, float t, float rt, float b, float rad) {
             if (light) rr(c, l, t + rad * 0.15f, rt, b + rad * 0.25f, rad, 0x0F1C2230);
-            rr(c, l, t, rt, b, rad, glass(light));
+            rr(c, l, t, rt, b, rad, glass0(light));
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(Math.max(1f, s * 0.6f));
-            p.setColor(light ? 0x0F000000 : glassEdge(false));
+            p.setColor(light ? 0x0F000000 : glassEdge0(false));
             r.set(l, t, rt, b);
             c.drawRoundRect(r, rad, rad, p);
         }
@@ -349,7 +369,7 @@ final class Carbono {
                 p.setShader(new android.graphics.BitmapShader(bg, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
                 c.drawRoundRect(r, rad, rad, p);
                 p.setShader(null);
-            } else rr(c, 0, 0, w, h, rad, base(light));
+            } else rr(c, 0, 0, w, h, rad, base0(light));
             int text = light ? 0xFF15171B : 0xFFF2F3F5, muted = light ? 0xFF6C717A : 0xFF8C919A;
             float pad = u * 0.035f, gap = u * 0.028f, topH = u * 0.07f;
             // barra de arriba: hora a la derecha
@@ -388,14 +408,14 @@ final class Carbono {
 
         private void dock(Canvas c, float x, float y, float w, float hh, boolean vert) {
             float rad = Math.min(w, hh) / 2;
-            rr(c, x, y, x + w, y + hh, rad, pill(light));
+            rr(c, x, y, x + w, y + hh, rad, pill0(light));
             int n = 5;
             float tsz = Math.min(w, hh) * 0.5f;
             for (int i = 0; i < n; i++) {
                 float cx = vert ? x + w / 2 : x + w * (i + 0.5f) / n, cy = vert ? y + hh * (i + 0.5f) / n : y + hh / 2;
                                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(Math.max(1f, tsz * 0.09f));
-                p.setColor(Aurora.a(pillIcon(light), 0.9f));
+                p.setColor(Aurora.a(pillIcon0(light), 0.9f));
                 c.drawCircle(cx, cy, tsz * 0.24f, p);
             }
         }
@@ -426,7 +446,7 @@ final class Carbono {
             int[] cols = {Faro.urgency(0.1, light), Faro.urgency(0.6, light)};
             for (int i = 0; i < 2; i++) {
                 float mx = x + in + i * (mw + in * 0.6f);
-                rr(c, mx, my, mx + mw, my + mh, rad * 0.6f, inset(light));
+                rr(c, mx, my, mx + mw, my + mh, rad * 0.6f, inset0(light));
                 rr(c, mx + mw * 0.12f, my + mh * 0.18f, mx + mw * 0.32f, my + mh * 0.34f, mh * 0.05f, Aurora.a(text, 0.8f));
                 rr(c, mx + mw * 0.12f, my + mh * 0.48f, mx + mw * 0.78f, my + mh * 0.58f, mh * 0.04f, Aurora.a(text, 0.85f));
                 rr(c, mx + mw * 0.12f, my + mh * 0.76f, mx + mw * 0.88f, my + mh * 0.82f, mh * 0.03f, cols[i]);
@@ -444,7 +464,7 @@ final class Carbono {
             for (int i = 1; i < 7; i++) c.drawLine(l, t + mh * i / 7f, rt, t + mh * i / 7f - mh * 0.15f, p);
             for (int i = 1; i < 7; i++) c.drawLine(l + mw * i / 7f, t, l + mw * i / 7f + mw * 0.06f, b, p);
             c.restore();
-            rr(c, l + mw * 0.04f, t + mh * 0.05f, l + mw * 0.42f, t + mh * 0.05f + u * 0.05f, u * 0.014f, tile(light));
+            rr(c, l + mw * 0.04f, t + mh * 0.05f, l + mw * 0.42f, t + mh * 0.05f + u * 0.05f, u * 0.014f, tile0(light));
             p.setStyle(Paint.Style.FILL);
             p.setColor(0xFF2F8CFF);
             android.graphics.Path a = new android.graphics.Path();
@@ -463,7 +483,7 @@ final class Carbono {
             p.setColor(Aurora.a(text, 0.85f));
             float cy = y + hh * 0.75f;
             for (int i = 0; i < 3; i++) c.drawCircle(x + hh * (0.2f + i * 0.26f), cy, hh * (i == 1 ? 0.11f : 0.07f), p);
-            rr(c, x + hh * 0.9f, cy - hh * 0.02f, x + w - hh * 0.12f, cy + hh * 0.02f, hh * 0.02f, track(light));
+            rr(c, x + hh * 0.9f, cy - hh * 0.02f, x + w - hh * 0.12f, cy + hh * 0.02f, hh * 0.02f, track0(light));
             rr(c, x + hh * 0.9f, cy - hh * 0.02f, x + hh * 0.9f + (w - hh * 1.02f) * 0.45f, cy + hh * 0.02f, hh * 0.02f, Aurora.a(text, 0.85f));
         }
 

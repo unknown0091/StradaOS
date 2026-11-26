@@ -67,6 +67,12 @@ public class FaroGauge extends View {
         cDeep = carb ? Carbono.SILVER_DEEP : Faro.COPPER_DEEP;
         cMid = carb ? Carbono.SILVER : Faro.COPPER;
         cLight = carb ? Carbono.SILVER_LIGHT : Faro.COPPER_LIGHT;
+        if (Prem.px()) {
+            // temas Px: el avance en los tres tonos del tema (en Perla, tornasol)
+            cDeep = Px.c(Px.G1, isLight);
+            cMid = Px.c(Px.G2, isLight);
+            cLight = Px.c(Px.G3, isLight);
+        }
         invalidate();
     }
 
