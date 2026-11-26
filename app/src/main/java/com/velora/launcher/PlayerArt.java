@@ -82,6 +82,14 @@ public class PlayerArt extends View {
         invalidate();
     }
 
+    void setRingColors(int track, int accent, int fill) {
+        ring.setColor(track);
+        prog.setColor(accent);
+        knob.setColor(accent);
+        bg.setColor(fill);
+        invalidate();
+    }
+
     public void setArt(Bitmap b) {
         bitmap = b;
         invalidate();

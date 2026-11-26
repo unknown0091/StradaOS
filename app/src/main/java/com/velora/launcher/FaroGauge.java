@@ -63,10 +63,17 @@ public class FaroGauge extends View {
         text = textColor;
         muted = mutedColor;
         track = Faro.track(isLight);
-        boolean carb = Prem.carb();
-        cDeep = carb ? Carbono.SILVER_DEEP : Faro.COPPER_DEEP;
-        cMid = carb ? Carbono.SILVER : Faro.COPPER;
-        cLight = carb ? Carbono.SILVER_LIGHT : Faro.COPPER_LIGHT;
+        if (Prem.sak()) {
+            cDeep = Sakura.RG_DEEP; cMid = Sakura.ROSE; cLight = Sakura.RG_LIGHT;
+        } else if (Prem.perla()) {
+            cDeep = Perla.PEARL_DEEP; cMid = Perla.PEARL_MID; cLight = Perla.PEARL_LIGHT;
+        } else if (Prem.tit()) {
+            cDeep = Titanio.TI_DEEP; cMid = Titanio.EMERALD; cLight = Titanio.TI_LIGHT;
+        } else if (Prem.carb()) {
+            cDeep = Carbono.SILVER_DEEP; cMid = Carbono.SILVER; cLight = Carbono.SILVER_LIGHT;
+        } else {
+            cDeep = Faro.COPPER_DEEP; cMid = Faro.COPPER; cLight = Faro.COPPER_LIGHT;
+        }
         invalidate();
     }
 
@@ -162,7 +169,7 @@ public class FaroGauge extends View {
                 pProg.setColor(0xFF000000);
             } else {
                 pProg.setShader(null);
-                pProg.setColor(text);
+                pProg.setColor(Prem.sak() ? Sakura.ROSE : Prem.perla() ? Perla.LAVENDER : Prem.tit() ? Titanio.EMERALD : text);
             }
             pProg.setStrokeWidth(r * 0.065f);
             c.drawArc(rect, START, sweep, false, pProg);

@@ -1924,3 +1924,35 @@ Gratis para todos.	Free for everyone.
 Basado en StradaOS	Based on StradaOS
 Proyecto original de lordnordic-debug · GPL-3.0	Original project by lordnordic-debug · GPL-3.0
 Velora es una versión modificada de StradaOS, creado por lordnordic-debug y publicado bajo la licencia GPL-3.0.	Velora is a modified version of StradaOS, created by lordnordic-debug and released under the GPL-3.0 license.
+
+# Nuevos temas premium: Sakura, Perla, Nitro y Titanio
+Sakura	Sakura
+Perla	Pearl
+Nitro	Nitro
+Titanio	Titanium
+Estilo chica	Girls style
+Moderno sport	Modern style
+VELOCIDAD	SPEED
+AUDIO HI-FI	HI-FI AUDIO
+Rosa cuarzo	Rose quartz
+Flor de cerezo	Cherry blossom
+Champán rosado	Rose champagne
+Lila seda	Silk lilac
+Negro terciopelo	Velvet black
+Blanco nacarado	Mother of pearl
+Lavanda perla	Pearl lavender
+Champán dorado	Golden champagne
+Menta glaciar	Glacier mint
+Azul eléctrico	Electric blue
+Rojo competición	Competition red
+Gris sigilo	Stealth gray
+Verde ácido	Acid green
+Negro obsidiana	Obsidian black
+Blanco glaciar	Glacier white
+El carro del tema Sakura, visto desde arriba. También se cambia con una presión larga sobre el carro.	The Sakura theme car, seen from above. You can also change it with a long press on the car.
+El carro del tema Perla, visto desde arriba. También se cambia con una presión larga sobre el carro.	The Pearl theme car, seen from above. You can also change it with a long press on the car.
+El carro del tema Nitro, visto desde arriba. También se cambia con una presión larga sobre el carro.	The Nitro theme car, seen from above. You can also change it with a long press on the car.
+Cristal cuarzo rosa y flor de cerezo con destellos suaves en rosa, durazno y lila. Reproductor circular en oro rosa y clima a la izquierda, mapa en tonos cálidos en el centro con botón «Solo mapa», y tu vehículo en tonos sakura con luz ambiental a la derecha.	Rose quartz glass and cherry blossom with soft pink, peach and lilac sparkles. Rose-gold circular player and weather on the left, warm-toned map in the center with a «Map only» button, and your vehicle in sakura shades with ambient underglow on the right.
+Seda nacarada en lavanda, rosa champán y menta glaciar con bordes iridiscentes. Mapa amplio con el reproductor nacarado flotando encima, vitrina del vehículo con velocímetro perla, carro en tonos pastel y dos mantenimientos, más barra vertical a la derecha.	Mother-of-pearl silk in lavender, champagne pink and glacier mint with iridescent edges. Wide map with the floating pearlescent player, vehicle showcase with a pearl speedometer, pastel car and two upcoming services, plus a vertical bar on the right.
+Telemetría deportiva Cyber-GT sobre asfalto obsidiana (o plata glaciar en claro) con cian eléctrico y rojo de línea roja. Tarjetas HUD biseladas, velocímetro LED por segmentos con barra de RPM, carro deportivo con faros xenón, mapa táctico y radar de clima.	Cyber-GT sport telemetry on obsidian asphalt (or glacier silver in light mode) with electric cyan and redline accents. Chamfered HUD cards, segmented LED speedometer with RPM bar, sport car with xenon headlights, tactical map and weather radar.
+Titanio cepillado anodizado con luz esmeralda y cobalto hielo en cuadrícula Bento de tres columnas. Barra de mando arriba con «Solo mapa», cápsulas de velocidad y mantenimientos a la izquierda, mapa arquitectónico en el centro y torre Hi-Fi de música a la derecha.	Anodized brushed titanium with emerald and ice-cobalt lighting in a three-column Bento grid. Command bar on top with «Map only», speed and maintenance pods on the left, architectural map in the center and a Hi-Fi music tower on the right.

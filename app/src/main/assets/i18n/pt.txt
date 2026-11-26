@@ -1919,3 +1919,35 @@ Leer varios datos por consulta	Ler vários dados por consulta
 Tu escáner no lo entiende: Velora lee de a un dato. Actívalo para volver a probar	Seu scanner não entende: o Velora lê um dado por vez. Ative para testar de novo
 Más rápido. Apágalo si tu escáner se desconecta a cada rato	Mais rápido. Desative se o seu scanner desconecta toda hora
 Miniatura tomada del video	Miniatura tirada do vídeo
+
+# Novos temas premium: Sakura, Perla, Nitro e Titanio
+Sakura	Sakura
+Perla	Pérola
+Nitro	Nitro
+Titanio	Titânio
+Estilo chica	Estilo feminino
+Moderno sport	Moderno esportivo
+VELOCIDAD	VELOCIDADE
+AUDIO HI-FI	ÁUDIO HI-FI
+Rosa cuarzo	Quartzo rosa
+Flor de cerezo	Flor de cerejeira
+Champán rosado	Champanhe rosado
+Lila seda	Lilás seda
+Negro terciopelo	Preto veludo
+Blanco nacarado	Branco perolado
+Lavanda perla	Lavanda pérola
+Champán dorado	Champanhe dourado
+Menta glaciar	Menta glacial
+Azul eléctrico	Azul elétrico
+Rojo competición	Vermelho competição
+Gris sigilo	Cinza furtivo
+Verde ácido	Verde ácido
+Negro obsidiana	Preto obsidiana
+Blanco glaciar	Branco glacial
+El carro del tema Sakura, visto desde arriba. También se cambia con una presión larga sobre el carro.	O carro do tema Sakura, visto de cima. Também pode ser alterado pressionando e segurando o carro.
+El carro del tema Perla, visto desde arriba. También se cambia con una presión larga sobre el carro.	O carro do tema Pérola, visto de cima. Também pode ser alterado pressionando e segurando o carro.
+El carro del tema Nitro, visto desde arriba. También se cambia con una presión larga sobre el carro.	O carro do tema Nitro, visto de cima. Também pode ser alterado pressionando e segurando o carro.
+Cristal cuarzo rosa y flor de cerezo con destellos suaves en rosa, durazno y lila. Reproductor circular en oro rosa y clima a la izquierda, mapa en tonos cálidos en el centro con botón «Solo mapa», y tu vehículo en tonos sakura con luz ambiental a la derecha.	Vidro quartzo rosa e flor de cerejeira com brilhos suaves em rosa, pêssego e lilás. Player circular em ouro rosa e clima à esquerda, mapa em tons quentes no centro com botão «Só mapa», e seu veículo em tons sakura com luz ambiente à direita.
+Seda nacarada en lavanda, rosa champán y menta glaciar con bordes iridiscentes. Mapa amplio con el reproductor nacarado flotando encima, vitrina del vehículo con velocímetro perla, carro en tonos pastel y dos mantenimientos, más barra vertical a la derecha.	Seda perolada em lavanda, rosa champanhe e menta glacial com bordas iridescentes. Mapa amplo com o player perolado flutuando acima, vitrine do veículo com velocímetro pérola, carro em tons pastel e duas manutenções, mais barra vertical à direita.
+Telemetría deportiva Cyber-GT sobre asfalto obsidiana (o plata glaciar en claro) con cian eléctrico y rojo de línea roja. Tarjetas HUD biseladas, velocímetro LED por segmentos con barra de RPM, carro deportivo con faros xenón, mapa táctico y radar de clima.	Telemetria esportiva Cyber-GT sobre asfalto obsidiana (ou prata glacial no modo claro) com ciano elétrico e vermelho de giro alto. Cartões HUD chanfrados, velocímetro LED segmentado com barra de RPM, carro esportivo com faróis xenon, mapa tático e radar de clima.
+Titanio cepillado anodizado con luz esmeralda y cobalto hielo en cuadrícula Bento de tres columnas. Barra de mando arriba con «Solo mapa», cápsulas de velocidad y mantenimientos a la izquierda, mapa arquitectónico en el centro y torre Hi-Fi de música a la derecha.	Titânio escovado anodizado com luz esmeralda e cobalto gelo em grade Bento de três colunas. Barra de comando no topo com «Só mapa», cápsulas de velocidade e manutenções à esquerda, mapa arquitetônico no centro e torre Hi-Fi de música à direita.

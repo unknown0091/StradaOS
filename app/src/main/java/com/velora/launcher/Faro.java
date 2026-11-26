@@ -40,21 +40,48 @@ final class Faro {
     static final String ID = "faro";
 
     // ── colores (oscuro / claro) ──
-    static int base(boolean l) { return Prem.carb() ? Carbono.base(l) : base0(l); }
+    static int base(boolean l) {
+        return Prem.sak() ? Sakura.base(l) : Prem.perla() ? Perla.base(l) : Prem.nitro() ? Nitro.base(l)
+            : Prem.tit() ? Titanio.base(l) : Prem.carb() ? Carbono.base(l) : base0(l);
+    }
     private static int base0(boolean l) { return l ? 0xFFEEEDF6 : 0xFF0D0B1A; }
-    static int glass(boolean l) { return Prem.carb() ? Carbono.glass(l) : glass0(l); }
+    static int glass(boolean l) {
+        return Prem.sak() ? Sakura.glassTop(l) : Prem.perla() ? Perla.glass(l) : Prem.nitro() ? Nitro.glass(l)
+            : Prem.tit() ? Titanio.glassTop(l) : Prem.carb() ? Carbono.glass(l) : glass0(l);
+    }
     private static int glass0(boolean l) { return l ? 0xB8FFFFFF : 0x8C221E3E; }
-    static int glassEdge(boolean l) { return Prem.carb() ? Carbono.glassEdge(l) : glassEdge0(l); }
+    static int glassEdge(boolean l) {
+        return Prem.sak() ? Sakura.glassEdge(l) : Prem.perla() ? Perla.glassEdge(l) : Prem.nitro() ? Nitro.glassEdge(l)
+            : Prem.tit() ? Titanio.glassEdge(l) : Prem.carb() ? Carbono.glassEdge(l) : glassEdge0(l);
+    }
     private static int glassEdge0(boolean l) { return l ? 0xE6FFFFFF : 0x2EFFFFFF; }
-    static int pill(boolean l) { return Prem.carb() ? Carbono.pill(l) : pill0(l); }
+    static int pill(boolean l) {
+        return Prem.sak() ? Sakura.pill(l) : Prem.perla() ? Perla.pill(l) : Prem.nitro() ? Nitro.pill(l)
+            : Prem.tit() ? Titanio.pill(l) : Prem.carb() ? Carbono.pill(l) : pill0(l);
+    }
     private static int pill0(boolean l) { return l ? 0xC7FFFFFF : 0xA61A1733; }
-    static int pillEdge(boolean l) { return Prem.carb() ? Carbono.pillEdge(l) : l ? 0xF2FFFFFF : 0x2EFFFFFF; }
-    static int pillIcon(boolean l) { return Prem.carb() ? Carbono.pillIcon(l) : l ? 0xFF221E3A : 0xFFF2F0FF; }
-    static int soft(boolean l) { return Prem.carb() ? Carbono.soft(l) : l ? 0x0F000000 : 0x14FFFFFF; }
+    static int pillEdge(boolean l) {
+        return Prem.sak() ? Sakura.pillEdge(l) : Prem.perla() ? Perla.pillEdge(l) : Prem.nitro() ? Nitro.pillEdge(l)
+            : Prem.tit() ? Titanio.pillEdge(l) : Prem.carb() ? Carbono.pillEdge(l) : l ? 0xF2FFFFFF : 0x2EFFFFFF;
+    }
+    static int pillIcon(boolean l) {
+        return Prem.sak() ? Sakura.pillIcon(l) : Prem.perla() ? Perla.pillIcon(l) : Prem.nitro() ? Nitro.pillIcon(l)
+            : Prem.tit() ? Titanio.pillIcon(l) : Prem.carb() ? Carbono.pillIcon(l) : l ? 0xFF221E3A : 0xFFF2F0FF;
+    }
+    static int soft(boolean l) {
+        return Prem.sak() ? Sakura.soft(l) : Prem.perla() ? Perla.soft(l) : Prem.nitro() ? Nitro.soft(l)
+            : Prem.tit() ? Titanio.soft(l) : Prem.carb() ? Carbono.soft(l) : l ? 0x0F000000 : 0x14FFFFFF;
+    }
     /** Recuadro de los botones de la barra y de los controles del mapa. */
-    static int tile(boolean l) { return Prem.carb() ? Carbono.tile(l) : tile0(l); }
+    static int tile(boolean l) {
+        return Prem.sak() ? Sakura.tile(l) : Prem.perla() ? Perla.tile(l) : Prem.nitro() ? Nitro.tile(l)
+            : Prem.tit() ? Titanio.tile(l) : Prem.carb() ? Carbono.tile(l) : tile0(l);
+    }
     private static int tile0(boolean l) { return l ? 0xFFFFFFFF : 0xFF252142; }
-    static int track(boolean l) { return Prem.carb() ? Carbono.track(l) : track0(l); }
+    static int track(boolean l) {
+        return Prem.sak() ? Sakura.track(l) : Prem.perla() ? Perla.track(l) : Prem.nitro() ? Nitro.track(l)
+            : Prem.tit() ? Titanio.track(l) : Prem.carb() ? Carbono.track(l) : track0(l);
+    }
     private static int track0(boolean l) { return l ? 0xFFDCD9EA : 0xFF2F2A50; }
     /**
      * Mapa como en Cobalto: las teselas de siempre, translúcidas sobre el fondo y en el tono del tema. Nivel ya resuelto
@@ -64,13 +91,23 @@ final class Faro {
      */
     static int mapLevel;
     static float mapAlpha(boolean l) {
-        if (mapLevel <= 0) return 0.50f;
-        if (mapLevel == 1) return l ? 0.72f : 0.80f;
+        if (mapLevel <= 0) {
+            if (Prem.sak()) return Sakura.mapAlpha(l);
+            if (Prem.tit()) return Titanio.mapAlpha(l);
+            return 0.54f;
+        }
+        if (mapLevel == 1) return l ? 0.74f : 0.80f;
         return l ? 0.92f : 1f;
     }
 
     /** Filtro de color del mapa: saturación, contraste (alrededor del tono del terreno) y un toque azul en oscuro. */
     static android.graphics.ColorMatrixColorFilter mapTone(boolean l) {
+        if (mapLevel <= 1) {
+            if (Prem.sak()) return Sakura.mapTone(l);
+            if (Prem.perla()) return Perla.mapTone(l);
+            if (Prem.nitro()) return Nitro.mapTone(l);
+            if (Prem.tit()) return Titanio.mapTone(l);
+        }
         float sat, con, pivot = l ? 240f : 50f;
         float[] tint;
         if (mapLevel <= 0) { sat = l ? 0.22f : 0.18f; con = 1f; tint = l ? new float[]{0.98f, 0.99f, 1.03f} : new float[]{0.92f, 0.98f, 1.12f}; }

@@ -1395,7 +1395,7 @@ public class Main extends Activity {
             root.addView(dockBg, 0, dlp);
         }
 
-        carbMaintBox = null; carbRpm = null;
+        carbMaintBox = null; carbRpm = null; nitroGauge = null;
         if (premium) buildPremium();
         else {
             buildTop();
@@ -2876,6 +2876,8 @@ public class Main extends Activity {
                 if (premium && Prem.carb()) {
                     // Carbono: tarjeta del vehículo + mapa (debajo de su barra de arriba y sin tapar la barra de apps)
                     place(board, videoBig, cbVX, cbVY, mapX + mapW - cbVX, mapY + mapH - cbVY);
+                } else if (premium && Prem.perla() && !vertical) {
+                    place(board, videoBig, mapX, mapY, cbVX + cbVW - mapX, mapH);
                 } else {
                     float top = 62, bottom = dockTop - (noDock ? 16 : 12);
                     place(board, videoBig, 12, top, premW() - 24, bottom - top);
@@ -3086,8 +3088,8 @@ public class Main extends Activity {
 
         // 2.18: qué botones de conexión se ven (Reinaldo, MIGSGx #12). Con uno o ninguno, el clima usa el espacio libre.
         String cm = prefs.getString("conn_buttons", "both");
-        // Carbono: Android Auto y CarPlay van en la barra de arriba (el reproductor y el clima flotan abajo del mapa)
-        boolean carbT = premium && Prem.carb();
+        // Carbono, Perla, Nitro y Titanio llevan Android Auto y CarPlay en la barra de arriba
+        boolean carbT = premium && (Prem.carb() || Prem.perla() || Prem.nitro() || Prem.tit());
         boolean showAa = !carbT && ("both".equals(cm) || "aa".equals(cm)), showCp = !carbT && ("both".equals(cm) || "cp".equals(cm));
         int nBtn = (showAa ? 1 : 0) + (showCp ? 1 : 0);
         // Aurora con su cabecera: el clima ya tiene su tarjeta arriba (con «Solo mapa» vuelve al panel)
@@ -4231,6 +4233,12 @@ public class Main extends Activity {
 
     private void toggleMapOnly() {
         if (!Prem.mapOnlyOk()) return;   // Cobalto y Faro no tienen «Solo mapa»
+        if (Prem.sak() || Prem.tit()) {
+            mapOnly = !mapOnly;
+            prefs.edit().putBoolean("prem_map_only", mapOnly).apply();
+            rebuild();
+            return;
+        }
         if (!mapOnly) { enterMapOnly(); return; }
         Bitmap snap = null;
         FrameLayout.LayoutParams olp = null;
@@ -4322,6 +4330,10 @@ public class Main extends Activity {
         premPillH = noDock ? 0 : vertical ? 68 : 64;
         dockTop = noDock ? boardH : boardH - 16 - premPillH;
         premHeadY = 60;
+        if (Prem.sak()) { sakMetrics(); return; }
+        if (Prem.perla()) { perlaMetrics(); return; }
+        if (Prem.nitro()) { nitroMetrics(); return; }
+        if (Prem.tit()) { titMetrics(); return; }
         if (Prem.carb()) { carbMetrics(); return; }
         if (Prem.faro()) { faroMetrics(); return; }
         if (Prem.cob()) { cobaltoMetrics(); return; }
@@ -4345,7 +4357,12 @@ public class Main extends Activity {
 
     private void buildPremium() {
         carCard = null; mapGauge = null; mapGaugeBox = null; carGauge = null; chipTv = null; carDataTv = null;
-        faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null; carbMaintBox = null; carbRpm = null;
+        faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null;
+        carbMaintBox = null; carbRpm = null; nitroGauge = null;
+        if (Prem.sak()) { buildSakura(); setGps(false, 0); return; }
+        if (Prem.perla()) { buildPerla(); setGps(false, 0); return; }
+        if (Prem.nitro()) { buildNitro(); setGps(false, 0); return; }
+        if (Prem.tit()) { buildTitanio(); setGps(false, 0); return; }
         if (Prem.carb()) { buildCarbono(); setGps(false, 0); return; }
         if (Prem.faro()) { buildFaro(); setGps(false, 0); return; }
         buildPremiumTop();
@@ -5255,7 +5272,7 @@ public class Main extends Activity {
         if (carbOv == null) return faroCard(x, y, w, hh);
         float m = 8;
         FrameLayout outer = new FrameLayout(this);
-        outer.setBackground(new Faro.Card(LIGHT, 18 * s, m * s, s));
+        outer.setBackground(Prem.perla() ? new Perla.Card(LIGHT, 20 * s, m * s, s) : new Faro.Card(LIGHT, 18 * s, m * s, s));
         place(carbOv, outer, x - mapX - m, y - mapY - m, w + 2 * m, hh + 2 * m);
         FrameLayout inner = new FrameLayout(this);
         place(outer, inner, m, m, w, hh);
@@ -5669,8 +5686,8 @@ public class Main extends Activity {
     /** Recuadro interior de Carbono (mantenimientos): un poco más claro que la tarjeta, con borde fino. */
     private FrameLayout carbInset() {
         FrameLayout f = new FrameLayout(this);
-        GradientDrawable d = round(Carbono.inset(LIGHT), 16);
-        d.setStroke(Math.max(1, (int) s), Carbono.insetEdge(LIGHT));
+        GradientDrawable d = round(Prem.perla() ? Perla.inset(LIGHT) : Prem.tit() ? Titanio.inset(LIGHT) : Carbono.inset(LIGHT), 16);
+        d.setStroke(Math.max(1, (int) s), Prem.perla() ? Perla.insetEdge(LIGHT) : Prem.tit() ? Titanio.insetEdge(LIGHT) : Carbono.insetEdge(LIGHT));
         f.setBackground(d);
         return f;
     }
@@ -5860,6 +5877,1286 @@ public class Main extends Activity {
             sv.addView(list, new FrameLayout.LayoutParams(-2, -1));
             place(board, sv, cbDockX + pad, cbDockY, cbDockW - 2 * pad, cbDockH);
             if (content <= cbDockW - 2 * pad) list.setMinimumWidth((int) ((cbDockW - 2 * pad) * s));
+        }
+    }
+
+    // ───────────────────────── tema premium «Sakura» (Estilo chica · Rose Quartz & Blossom Glass) ─────────────────────────
+
+    private float sakLX, sakLW, sakMusY, sakMusH, sakWxY, sakWxH, sakRX, sakRW, sakVY, sakVH;
+
+    private void sakMetrics() {
+        float W0 = premW(), H = boardH, m = 14;
+        premHeadH = 0;
+        premWide = false;
+        premPillH = noDock ? 0 : vertical ? 64 : 60;
+        dockTop = noDock ? H : H - 12 - premPillH;
+        float top = 54, bot = dockTop - (noDock ? 14 : 10);
+        boolean wx = prefs.getBoolean("weather_on", true);
+        if (mapOnly) {
+            mapX = m; mapY = top; mapW = W0 - 2 * m; mapH = Math.max(120, bot - mapY);
+            sakLW = sakRW = 0;
+        } else if (vertical) {
+            float rowH = shortVertical ? 310 : Math.max(320, Math.min(440, H * 0.36f));
+            float ry = bot - rowH;
+            mapX = m; mapY = top; mapW = W0 - 2 * m; mapH = Math.max(120, ry - 12 - mapY);
+            float cw = (W0 - 2 * m - 12) / 2f;
+            sakLX = m; sakLW = cw;
+            sakMusY = ry; sakMusH = !showPlayer ? 0 : wx ? Math.round(rowH * 0.66f) : rowH;
+            sakWxY = showPlayer ? ry + sakMusH + 10 : ry; sakWxH = wx ? rowH - (sakWxY - ry) : 0;
+            sakRX = m + cw + 12; sakRW = cw; sakVY = ry; sakVH = rowH;
+            if (!showPlayer && !wx) { sakRX = m; sakRW = W0 - 2 * m; sakLW = 0; }
+        } else {
+            float col = 256 + Math.min(56, Math.max(0, ex) / 6f);
+            sakLX = (showPlayer || wx) ? m : 0;
+            sakLW = (showPlayer || wx) ? col : 0;
+            sakRX = W0 - m - col; sakRW = col; sakVY = top; sakVH = bot - top;
+            float hh = bot - top;
+            sakMusY = top; sakMusH = !showPlayer ? 0 : wx ? Math.round(hh * 0.64f) : hh;
+            sakWxY = showPlayer ? top + sakMusH + 10 : top; sakWxH = wx ? hh - (sakWxY - top) : 0;
+            mapX = sakLW > 0 ? m + sakLW + 12 : m;
+            mapY = top;
+            mapW = sakRX - 12 - mapX;
+            mapH = Math.max(120, hh);
+        }
+        cardH = mapH; rowY = mapY; insL = insR = 0;
+        carX = audX = 16; audW = 248;
+    }
+
+    private FrameLayout sakCard(float x, float y, float w, float hh) {
+        float m = 8;
+        FrameLayout outer = new FrameLayout(this);
+        outer.setBackground(new Sakura.Card(LIGHT, 22 * s, m * s, s));
+        place(board, outer, x - m, y - m, w + 2 * m, hh + 2 * m);
+        FrameLayout inner = new FrameLayout(this);
+        place(outer, inner, m, m, w, hh);
+        return inner;
+    }
+
+    private void buildSakura() {
+        premHeadViews.clear();
+        faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null; faroPillIc = null;
+        buildSakTop();
+        if (LIGHT) {
+            View sh = new View(this);
+            sh.setBackground(new Sakura.Card(true, 22 * s, 8 * s, s));
+            place(board, sh, mapX - 8, mapY - 8, mapW + 16, mapH + 16);
+        }
+        buildAaCard();
+        if (mapOnly) {
+            premiumDetached();
+        } else {
+            if (sakLW > 0 && showPlayer && sakMusH > 0) buildSakMusic(sakLX, sakMusY, sakLW, sakMusH);
+            else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
+            if (sakLW > 0 && sakWxH > 0) buildSakWeather(sakLX, sakWxY, sakLW, sakWxH);
+            else { panelWx = null; }
+            if (sakRW > 0) buildSakVehicle(sakRX, sakVY, sakRW, sakVH);
+        }
+        if (!noDock) buildPremiumDock();
+        updateOilBadge();
+    }
+
+    private void buildSakTop() {
+        float W0 = premW();
+        LinearLayout left = new LinearLayout(this);
+        left.setGravity(Gravity.CENTER_VERTICAL);
+        Sakura.BlossomView bl = new Sakura.BlossomView(this, LIGHT);
+        left.addView(bl, new LinearLayout.LayoutParams((int) (24 * s), (int) (24 * s)));
+        greetTv = tv("", 13, MUTED, false);
+        timeTv = tv("", 24, TEXT, true);
+        timeTv.setPadding((int) (8 * s), 0, 0, 0);
+        left.addView(timeTv);
+        dateTv = tv("", 13, LIGHT ? 0xFFD94A82 : Sakura.BLOSSOM, true);
+        dateTv.setPadding((int) (10 * s), 0, 0, 0);
+        if (!vertical) left.addView(dateTv);
+        if (!vertical && !mapOnly) {
+            greetTv.setPadding((int) (12 * s), 0, 0, 0);
+            left.addView(greetTv);
+        }
+        place(board, left, 16, 10, W0 * 0.56f, 36);
+        premTopRow = left;
+        topSpeedTv = null; topOilTv = null; topIconName = null; weatherBox = null;
+        topNavPill = null; topNavIc = null; topNavDistTv = null;
+
+        float bx = W0 - 14 - 36;
+        View gear = circleIcon("settings", 36, 19, 0);
+        GradientDrawable gd = round(Sakura.pill(LIGHT), 18);
+        gd.setStroke(Math.max(1, (int) s), Sakura.pillEdge(LIGHT));
+        gear.setBackground(gd);
+        place(board, gear, bx, 10, 36, 36);
+        gear.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openSettings(); } });
+
+        bx -= 44;
+        FrameLayout tg = new FrameLayout(this);
+        GradientDrawable td = round(Sakura.pill(LIGHT), 18);
+        td.setStroke(Math.max(1, (int) s), Sakura.pillEdge(LIGHT));
+        tg.setBackground(td);
+        Aurora.Corners cr = new Aurora.Corners(this, Sakura.pillIcon(LIGHT), 2.1f * s);
+        cr.inward = mapOnly;
+        tg.addView(cr, new FrameLayout.LayoutParams(-1, -1));
+        place(board, tg, bx, 10, 36, 36);
+        tg.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { toggleMapOnly(); } });
+
+        if (noDock) {
+            bx -= 44;
+            View appsBtn = circleIcon("apps", 36, 19, 0);
+            GradientDrawable ad = round(Sakura.pill(LIGHT), 18);
+            ad.setStroke(Math.max(1, (int) s), Sakura.pillEdge(LIGHT));
+            appsBtn.setBackground(ad);
+            place(board, appsBtn, bx, 10, 36, 36);
+            appsBtn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openDrawer(); } });
+        }
+
+        LinearLayout right = new LinearLayout(this);
+        right.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        wifiIc = null; btIc = null;
+        addCarData(right);
+        if (prefs.getBoolean("status_icons", true)) {
+            LinearLayout st = new LinearLayout(this);
+            st.setGravity(Gravity.CENTER_VERTICAL);
+            wifiIc = statusIcon(st, "wifi", new Runnable() { public void run() { toggleWifi(); } },
+                new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
+            btIc = statusIcon(st, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
+                new Runnable() { public void run() {
+                    if (clwBt) openSlot(1);
+                    else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
+                } });
+            right.addView(st);
+        }
+        place(board, right, Math.max(16, bx - 320), 12, 312, 32);
+    }
+
+    private void buildSakMusic(float x, float y, float w, float hh) {
+        final FrameLayout card = sakCard(x, y, w, hh);
+        float m = 14;
+        placeWrap(card, tv("Música", 12, MUTED, true), m, 12);
+        sourceTv = tv("", 10, Sakura.ROSE, true);
+        sourceTv.setGravity(Gravity.RIGHT);
+        place(card, sourceTv, w * 0.42f, 12, w * 0.58f - m, 15);
+        float ps = hh < 230 ? 44 : 52, bs = ps - 8;
+        float tH = 22, aH = 18;
+        float avail = hh - 32 - 12 - ps - 10 - tH - aH - 6;
+        float d = Math.max(64, Math.min(w * 0.62f, avail));
+        float y0 = 30 + Math.max(0, (avail - d) / 2f);
+        playerArt = new PlayerArt(this, s, asset("ic/music_note.png"));
+        playerArt.setRingColors(Sakura.track(LIGHT), Sakura.ROSE, Sakura.soft(LIGHT));
+        place(card, playerArt, (w - d) / 2f, y0, d, d);
+        float ty = y0 + d + 6;
+        trackTv = tv("Nada sonando", 16, TEXT, true);
+        trackTv.setGravity(Gravity.CENTER_HORIZONTAL);
+        place(card, trackTv, m, ty, w - 2 * m, tH);
+        artistTv = tv("Radio, Bluetooth o USB", 13, MUTED, false);
+        artistTv.setGravity(Gravity.CENTER_HORIZONTAL);
+        place(card, artistTv, m, ty + tH, w - 2 * m, aH);
+        timePosTv = tv("", 10, MUTED, false);
+        float ry = hh - 10 - ps, cx = w / 2f, sp = Math.max(8, Math.min(18, (w - ps - 2 * bs) / 4f));
+        final View prev = circleIcon("skip_previous", bs, bs * 0.56f, 0), next = circleIcon("skip_next", bs, bs * 0.56f, 0);
+        prev.setBackground(round(Sakura.soft(LIGHT), bs / 2f));
+        next.setBackground(round(Sakura.soft(LIGHT), bs / 2f));
+        View play = circleIcon("play_arrow", ps, ps * 0.52f, Sakura.ROSE);
+        place(card, prev, cx - ps / 2f - sp - bs, ry + (ps - bs) / 2f, bs, bs);
+        place(card, play, cx - ps / 2f, ry, ps, ps);
+        place(card, next, cx + ps / 2f + sp, ry + (ps - bs) / 2f, bs, bs);
+        playIc = (ImageView) ((FrameLayout) play).getChildAt(0);
+        final View.OnClickListener goPrev = mediaClick(KeyEvent.KEYCODE_MEDIA_PREVIOUS), goNext = mediaClick(KeyEvent.KEYCODE_MEDIA_NEXT);
+        prev.setOnClickListener(goPrev);
+        play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+        next.setOnClickListener(goNext);
+        card.setOnTouchListener(new View.OnTouchListener() {
+            float x0, y0t;
+            public boolean onTouch(View v, MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { x0 = e.getX(); y0t = e.getY(); return false; }
+                if (e.getActionMasked() != MotionEvent.ACTION_UP) return false;
+                float dx = e.getX() - x0, dy = e.getY() - y0t;
+                if (Math.abs(dx) < 50 * s || Math.abs(dx) < 2 * Math.abs(dy)) return false;
+                MotionEvent c = MotionEvent.obtain(e); c.setAction(MotionEvent.ACTION_CANCEL); v.onTouchEvent(c); c.recycle();
+                (dx < 0 ? goNext : goPrev).onClick(v);
+                return true;
+            }
+        });
+        card.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showPlayerDiag(); return true; } });
+        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
+        renderTrack();
+    }
+
+    private void buildSakWeather(float x, float y, float w, float hh) {
+        FrameLayout card = sakCard(x, y, w, hh);
+        float m = 14;
+        if (hh < 120) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            panelWxIc = icon("cloud", 32);
+            panelWxIc.setColorFilter(Sakura.ROSE);
+            row.addView(panelWxIc, new LinearLayout.LayoutParams((int) (32 * s), (int) (32 * s)));
+            panelWxTemp = tv("--°", 26, TEXT, true);
+            panelWxTemp.setPadding((int) (10 * s), 0, (int) (10 * s), 0);
+            row.addView(panelWxTemp);
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            panelWxDesc = tv("Clima", 13, TEXT, false);
+            col.addView(panelWxDesc);
+            panelWxHiLo = tv("", 11, MUTED, false);
+            col.addView(panelWxHiLo);
+            row.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
+            panelWxHours = null;
+            panelWx = row;
+            place(card, row, m, 0, w - 2 * m, hh);
+            card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showWeatherDetail(); } });
+            showPanelWeather();
+            return;
+        }
+        faroCityTv = tv("Clima", 12, MUTED, true);
+        place(card, faroCityTv, m, 10, w * 0.6f - m, 16);
+        faroHiLoTv = tv("", 11, MUTED, false);
+        faroHiLoTv.setGravity(Gravity.RIGHT);
+        place(card, faroHiLoTv, w * 0.5f, 11, w * 0.5f - m, 15);
+        faroTempTv = tv("--°", 34, TEXT, false);
+        faroTempTv.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+        place(card, faroTempTv, m - 2, 28, Math.min(96, w * 0.45f), 40);
+        faroWxIc = new Faro.Icon(this, Faro.I_CLOUD, Sakura.ROSE);
+        faroWxIc.setStroke(1.5f);
+        float ix = m + Math.min(88, w * 0.42f);
+        place(card, faroWxIc, ix, 34, 28, 28);
+        faroDescTv = tv("", 12, TEXT, false);
+        place(card, faroDescTv, ix + 34, 40, Math.max(10, w - (ix + 34) - m), 16);
+        LinearLayout hidden = new LinearLayout(this);
+        hidden.setVisibility(View.GONE);
+        faroRainBox = new LinearLayout(this); faroRainTv = tv("", 11, MUTED, false); faroRainBox.addView(faroRainTv);
+        faroHumBox = new LinearLayout(this); faroHumTv = tv("", 11, MUTED, false); faroHumBox.addView(faroHumTv);
+        hidden.addView(faroRainBox); hidden.addView(faroHumBox);
+        card.addView(hidden);
+        faroHours = new LinearLayout(this);
+        faroHours.setOrientation(LinearLayout.HORIZONTAL);
+        faroHoursW = w - 2 * m + 8;
+        place(card, faroHours, m - 4, 72, faroHoursW, Math.max(30, hh - 78));
+        faroHrIc = 18; faroHrGap = 4;
+        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showWeatherDetail(); } });
+        renderFaroWx();
+    }
+
+    private void buildSakVehicle(float x, float y, float w, float hh) {
+        FrameLayout card = sakCard(x, y, w, hh);
+        float m = 14;
+        LinearLayout nameRow = new LinearLayout(this);
+        nameRow.setGravity(Gravity.CENTER_VERTICAL);
+        carTv = tv(prefs.getString("car_name", "Mi vehículo"), 12, MUTED, true);
+        carTv.setMaxWidth((int) ((w - 2 * m - 70) * 0.65f * s));
+        nameRow.addView(carTv);
+        String tag = prefs.getString("car_tag", "").trim();
+        TextView chip = tv(tag, 10, Color.WHITE, true);
+        chip.setPadding((int) (7 * s), (int) (2 * s), (int) (7 * s), (int) (2 * s));
+        chip.setBackground(round(Sakura.ROSE, 7));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
+        clp.leftMargin = (int) (6 * s);
+        nameRow.addView(chip, clp);
+        if (tag.length() == 0) chip.setVisibility(View.GONE);
+        chipTv = chip;
+        place(card, nameRow, m, 12, w - 2 * m - 64, 20);
+
+        LinearLayout g = new LinearLayout(this);
+        g.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        gpsDot = new View(this);
+        gpsDot.setBackground(round(MUTED, 4));
+        g.addView(gpsDot, new LinearLayout.LayoutParams((int) (7 * s), (int) (7 * s)));
+        gpsTv = tv("GPS", 10, MUTED, false);
+        gpsTv.setPadding((int) (5 * s), 0, 0, 0);
+        g.addView(gpsTv);
+        place(card, g, w - m - 74, 14, 74, 16);
+
+        speedTv = tv("0", 12, TEXT, true);
+        carGauge = null; mapGauge = null;
+        float stripH = 38, stripY = hh - stripH - 12;
+        float gy = 34, gd = carSpeed ? Math.min(w - 28, hh * 0.36f) : 0;
+        if (carSpeed) {
+            faroGauge = new FaroGauge(this, s);
+            faroGauge.setTheme(LIGHT, TEXT, MUTED);
+            faroGauge.setUnit(useMph());
+            faroGauge.setMode(prefs.contains("speedo") ? prefs.getInt("speedo", 2) : 2);
+            place(card, faroGauge, (w - gd) / 2f, gy, gd, gd);
+        }
+        float cy = gy + gd + 4, ch = Math.max(60, (oilHome ? stripY - 6 : hh - 10) - cy);
+        Sakura.Car car = new Sakura.Car(this, Sakura.car(prefs.getString("sak_car", "rose")), LIGHT);
+        place(card, car, m, cy, w - 2 * m, ch);
+        car.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
+        car.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { chooseSakuraCar(); return true; } });
+        if (oilHome) premOilStrip(card, m, stripY, w - 2 * m, stripH);
+        else { oilValTv = null; oilBar = null; oilBarBg = null; oilLblTv = null; oilIc = null; }
+    }
+
+    private void chooseSakuraCar() {
+        final String[] cols = Sakura.CAR_COLORS;
+        String[] names = new String[cols.length];
+        for (int i = 0; i < cols.length; i++) names[i] = I18n.t(Sakura.CAR_NAMES[i]);
+        int sel = Math.max(0, java.util.Arrays.asList(cols).indexOf(Sakura.car(prefs.getString("sak_car", "rose"))));
+        new TB(this, dlg()).raw()
+            .setTitle(I18n.t("Color del carro"))
+            .setSingleChoiceItems(names, sel, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int which) {
+                d.dismiss();
+                prefs.edit().putString("sak_car", cols[which]).apply();
+                rebuild();
+                if (settingsView != null) showSettings(settingsCat);
+            }})
+            .show();
+    }
+
+    // ───────────────────────── tema premium «Perla» (Estilo chica · Champagne Pearl & Lavender Silk) ─────────────────────────
+
+    private void perlaMetrics() {
+        float W0 = premW(), H = boardH, m = 12;
+        premHeadH = 0;
+        premWide = false;
+        cbTopH = 38;
+        float top = 8 + cbTopH + 6;
+        boolean wx = prefs.getBoolean("weather_on", true);
+        if (vertical) {
+            premPillH = noDock ? 0 : 66;
+            cbDockX = m; cbDockW = W0 - 2 * m; cbDockH = premPillH; cbDockY = H - m - cbDockH;
+            dockTop = noDock ? H : cbDockY;
+            cbVX = m; cbVY = top; cbVW = W0 - 2 * m; cbVH = shortVertical ? 264 : 324;
+            float bottom = noDock ? H - m : cbDockY - m;
+            cbOvH = showPlayer || wx ? (shortVertical ? 124 : 132) : 0;
+            mapX = m; mapY = cbVY + cbVH + m; mapW = W0 - 2 * m;
+            mapH = Math.max(120, bottom - mapY);
+            cbOvY = mapY + mapH - 12 - cbOvH;
+            float gap = 10, rowW = mapW - 24;
+            cbPlX = mapX + 12; cbPlW = !wx ? rowW : !showPlayer ? 0 : (rowW - gap) * 0.58f;
+            cbWxX = cbPlX + (cbPlW > 0 ? cbPlW + gap : 0); cbWxW = wx ? mapX + 12 + rowW - cbWxX : 0;
+        } else {
+            premPillH = noDock ? 0 : 62;
+            cbDockW = premPillH;
+            cbDockX = W0 - m - cbDockW;   // Perla: barra vertical nacarada en el extremo derecho
+            int n = Math.max(1, dockCount);
+            cbDockH = Math.min(H - top - m, n * 58 + 16);
+            cbDockY = top + (H - top - m - cbDockH) / 2f;
+            dockTop = H;
+            cbVW = 368 + Math.min(96, Math.max(0, ex) / 4f);
+            cbVX = (noDock ? W0 - m : cbDockX - m) - cbVW;
+            cbVY = top; cbVH = H - m - top;
+            mapX = m; mapY = top; mapW = cbVX - m - mapX; mapH = H - m - top;
+            cbOvH = showPlayer || wx ? 126 : 0;
+            cbOvY = mapY + mapH - 12 - cbOvH;
+            float gap = 10, rowW = mapW - 24;
+            cbPlX = mapX + 12; cbPlW = !wx ? rowW : !showPlayer ? 0 : (rowW - gap) * 0.60f;
+            cbWxX = cbPlX + (cbPlW > 0 ? cbPlW + gap : 0); cbWxW = wx ? mapX + 12 + rowW - cbWxX : 0;
+        }
+        cardH = mapH; rowY = mapY; insL = insR = 0;
+        carX = audX = 16; audW = 248;
+    }
+
+    private FrameLayout perlaCard(float x, float y, float w, float hh) {
+        float m = 8;
+        FrameLayout outer = new FrameLayout(this);
+        outer.setBackground(new Perla.Card(LIGHT, 22 * s, m * s, s));
+        place(board, outer, x - m, y - m, w + 2 * m, hh + 2 * m);
+        FrameLayout inner = new FrameLayout(this);
+        place(outer, inner, m, m, w, hh);
+        return inner;
+    }
+
+    private void buildPerla() {
+        premHeadViews.clear();
+        faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null; faroPillIc = null;
+        carbMaintBox = null; carbSetOpen = null;
+        buildPerlaTop();
+        if (LIGHT) {
+            View sh = new View(this);
+            sh.setBackground(new Perla.Card(true, 22 * s, 8 * s, s));
+            place(board, sh, mapX - 8, mapY - 8, mapW + 16, mapH + 16);
+        }
+        buildAaCard();
+        buildPerlaVehicle();
+        carbOv = new FrameLayout(this);
+        place(board, carbOv, mapX, mapY, mapW, mapH);
+        carbOvViews.clear();
+        if (cbPlW > 0) buildCarbPlayer(cbPlX, cbOvY, cbPlW, cbOvH);
+        else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
+        if (cbWxW > 0) buildCarbWeather(cbWxX, cbOvY, cbWxW, cbOvH);
+        else { faroWxIc = null; panelWx = null; }
+        if (cbOvH > 0) buildCarbOvHandle();
+        carbOvLive = carbOv;
+        carbOv = null;
+        if (carbOvLive != null && ((centerPager != null && centerPager.page() == 1) || (liveMap != null && liveMap.isExploring()))) {
+            carbOvLive.setAlpha(0f);
+            carbOvLive.setVisibility(View.INVISIBLE);
+        }
+        if (!noDock) buildPerlaDock();
+        updateOilBadge();
+    }
+
+    private void buildPerlaTop() {
+        float W0 = premW(), x = 12, w = W0 - 24, y = 8;
+        topSpeedTv = null; topOilTv = null; topIconName = null; weatherBox = null;
+        topNavPill = null; topNavIc = null; topNavDistTv = null;
+        greetTv = tv("", 13, MUTED, false);
+
+        LinearLayout left = new LinearLayout(this);
+        left.setGravity(Gravity.CENTER_VERTICAL);
+        timeTv = tv("", 22, TEXT, true);
+        left.addView(timeTv);
+        dateTv = tv("", 13, LIGHT ? 0xFF7B4EC9 : Perla.LAVENDER, true);
+        dateTv.setPadding((int) (10 * s), 0, 0, 0);
+        if (!vertical) left.addView(dateTv);
+        place(board, left, x + 4, y, w * 0.34f, cbTopH);
+        premTopRow = left;
+
+        LinearLayout proj = new LinearLayout(this);
+        proj.setGravity(Gravity.CENTER);
+        String cm = prefs.getString("conn_buttons", "both");
+        aaBtnTv = null; aaSubTv = null; cpSubTv = null;
+        if ("both".equals(cm) || "aa".equals(cm)) {
+            LinearLayout aa = carbProj("navigation", "Android Auto", true);
+            aaBtnTv = (TextView) aa.getTag(); aaSubTv = aaBtnTv;
+            proj.addView(aa, new LinearLayout.LayoutParams(-2, (int) (cbTopH * s)));
+            aa.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openAndroidAuto(); } });
+            aa.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { chooseConnection(null); return true; } });
+        }
+        if ("both".equals(cm) || "cp".equals(cm)) {
+            LinearLayout cp = carbProj("phone_iphone", "CarPlay", false);
+            cpSubTv = (TextView) cp.getTag();
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, (int) (cbTopH * s));
+            lp.leftMargin = (int) (8 * s);
+            proj.addView(cp, lp);
+            cp.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openCarPlay(); } });
+            cp.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { pickFor("carplay", "CarPlay"); return true; } });
+        }
+        place(board, proj, x + w * 0.28f, y, w * 0.44f, cbTopH);
+
+        LinearLayout right = new LinearLayout(this);
+        right.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        addCarData(right);
+        wifiIc = null; btIc = null;
+        if (prefs.getBoolean("status_icons", true)) {
+            wifiIc = statusIcon(right, "wifi", new Runnable() { public void run() { toggleWifi(); } },
+                new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
+            btIc = statusIcon(right, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
+                new Runnable() { public void run() {
+                    if (clwBt) openSlot(1);
+                    else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
+                } });
+        }
+        if (noDock) {
+            FrameLayout apps = faroIconBtn(Faro.I_APPS, 34, 16, Perla.tile(LIGHT));
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams((int) (34 * s), (int) (34 * s));
+            alp.leftMargin = (int) (8 * s);
+            right.addView(apps, alp);
+            apps.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openDrawer(); } });
+        }
+        FrameLayout gear = circleIcon("settings", 34, 18, 0);
+        GradientDrawable gd = round(Perla.tile(LIGHT), 17);
+        gd.setStroke(Math.max(1, (int) s), Perla.insetEdge(LIGHT));
+        gear.setBackground(gd);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams((int) (34 * s), (int) (34 * s));
+        glp.leftMargin = (int) (8 * s);
+        right.addView(gear, glp);
+        gear.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openSettings(); } });
+        place(board, right, x + w * 0.68f, y, w * 0.32f, cbTopH);
+    }
+
+    private void buildPerlaVehicle() {
+        float w = cbVW, hh = cbVH, in = 16;
+        FrameLayout card = perlaCard(cbVX, cbVY, w, hh);
+        carTv = tv(prefs.getString("car_name", "Mi vehículo"), 12, MUTED, true);
+        chipTv = null;
+        oilValTv = null; oilBar = null; oilBarBg = null; oilLblTv = null; oilIc = null;
+        carGauge = null; mapGauge = null;
+        speedTv = tv("0", 12, TEXT, true);
+        String col = Perla.car(prefs.getString("perla_car", "pearl"));
+
+        place(card, carTv, in, 12, w * 0.6f, 18);
+        LinearLayout g = new LinearLayout(this);
+        g.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        gpsDot = new View(this);
+        gpsDot.setBackground(round(MUTED, 4));
+        g.addView(gpsDot, new LinearLayout.LayoutParams((int) (7 * s), (int) (7 * s)));
+        gpsTv = tv("GPS", 10, MUTED, false);
+        gpsTv.setPadding((int) (5 * s), 0, 0, 0);
+        g.addView(gpsTv);
+        place(card, g, w - in - 80, 14, 80, 16);
+
+        if (vertical) {
+            float gd = carSpeed ? Math.min(hh - 48, 176) : 0;
+            if (carSpeed) {
+                faroGauge = new FaroGauge(this, s);
+                faroGauge.setTheme(LIGHT, TEXT, MUTED);
+                faroGauge.setUnit(useMph());
+                faroGauge.setMode(prefs.contains("speedo") ? prefs.getInt("speedo", 2) : 2);
+                place(card, faroGauge, in, 34 + (hh - 46 - gd) / 2f, gd, gd);
+            }
+            float carW = Math.min(168, w * 0.28f), carX0 = w - in - carW;
+            Perla.Car car = new Perla.Car(this, col, LIGHT);
+            place(card, car, carX0, 32, carW, hh - 44);
+            car.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
+            car.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { choosePerlaCar(); return true; } });
+            float mx = carSpeed ? in + gd + 12 : in, mw = Math.max(120, carX0 - 12 - mx), mh = Math.min(180, hh - 52);
+            carbMaintBox = new FrameLayout(this);
+            carbMaintW = mw; carbMaintH = mh;
+            carbMaintBox.setTag("v");
+            place(card, carbMaintBox, mx, 36 + (hh - 48 - mh) / 2f, mw, mh);
+            renderCarbMaint();
+        } else {
+            float mh = Math.max(92, Math.min(110, hh * 0.20f)), my = hh - in - mh;
+            float gd = carSpeed ? Math.min(w * 0.52f, hh * 0.30f) : 0;
+            if (carSpeed) {
+                faroGauge = new FaroGauge(this, s);
+                faroGauge.setTheme(LIGHT, TEXT, MUTED);
+                faroGauge.setUnit(useMph());
+                faroGauge.setMode(prefs.contains("speedo") ? prefs.getInt("speedo", 2) : 2);
+                place(card, faroGauge, (w - gd) / 2f, 30, gd, gd);
+            }
+            float cy = 30 + gd + 2, ch = Math.max(70, my - 8 - cy);
+            Perla.Car car = new Perla.Car(this, col, LIGHT);
+            place(card, car, in, cy, w - 2 * in, ch);
+            car.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
+            car.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { choosePerlaCar(); return true; } });
+            carbMaintBox = new FrameLayout(this);
+            carbMaintW = w - 2 * in; carbMaintH = mh;
+            carbMaintBox.setTag("h");
+            place(card, carbMaintBox, in, my, carbMaintW, mh);
+            renderCarbMaint();
+        }
+    }
+
+    private void buildPerlaDock() {
+        View bg = new View(this);
+        bg.setBackground(new Perla.Card(LIGHT, premPillH / 2f * s, 8 * s, s));
+        place(board, bg, cbDockX - 8, cbDockY - 8, cbDockW + 16, cbDockH + 16);
+        final int n = dockCount;
+        int isz = prefs.getInt("dock_icon_size", 1);
+        float ik = isz == 0 ? 0.86f : isz == 2 ? 1.12f : 1f;
+        boolean vert = !vertical;
+        float thick = premPillH, item = vert ? 58 : Math.max(60, Math.min(84, (cbDockW - 16) / Math.max(1, n)));
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(vert ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        list.setGravity(Gravity.CENTER);
+        float tsz = Math.min(Math.min(thick - 16, item - 12) * ik, thick - 8);
+        final boolean appStyle = "apps".equals(prefs.getString("dock_style", "circle"));
+        for (int i = 0; i < n; i++) {
+            final int idx = i;
+            String t = dockTarget(i);
+            Drawable appIc = t.startsWith("app:") ? appIcon(t.substring(4)) : appStyle ? fnAppIcon(t.substring(3)) : null;
+            FrameLayout b = new FrameLayout(this);
+            View inner;
+            if (appIc != null) {
+                ImageView iv = new ImageView(this);
+                iv.setImageDrawable(appIc);
+                iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                inner = iv;
+            } else {
+                String id = t.startsWith("fn:") ? t.substring(3) : dockDefault(i);
+                FrameLayout tile = new FrameLayout(this);
+                View g; float gs;
+                if ("apps".equals(id)) { g = new Faro.Icon(this, Faro.I_APPS, Perla.pillIcon(LIGHT)); gs = tsz * 0.52f; }
+                else { ImageView iv = icon(dockFn(id)[2], tsz * 0.54f); iv.setColorFilter(Perla.pillIcon(LIGHT)); g = iv; gs = tsz * 0.54f; }
+                FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams((int) (gs * s), (int) (gs * s));
+                glp.gravity = Gravity.CENTER;
+                tile.addView(g, glp);
+                inner = tile;
+            }
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) (tsz * s), (int) (tsz * s));
+            lp.gravity = Gravity.CENTER;
+            b.addView(inner, lp);
+            list.addView(b, vert ? new LinearLayout.LayoutParams((int) (thick * s), (int) (item * s))
+                : new LinearLayout.LayoutParams((int) (item * s), (int) (thick * s)));
+            b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { runDock(idx); } });
+            b.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { dockMenu(idx, null); return true; } });
+        }
+        float pad = 8, content = n * item;
+        if (vert) {
+            android.widget.ScrollView sv = new android.widget.ScrollView(this);
+            sv.setVerticalScrollBarEnabled(false); sv.setOverScrollMode(View.OVER_SCROLL_NEVER); sv.setFillViewport(true);
+            sv.addView(list, new FrameLayout.LayoutParams(-1, -2));
+            place(board, sv, cbDockX, cbDockY + pad, cbDockW, cbDockH - 2 * pad);
+            if (content <= cbDockH - 2 * pad) list.setMinimumHeight((int) ((cbDockH - 2 * pad) * s));
+        } else {
+            android.widget.HorizontalScrollView sv = new android.widget.HorizontalScrollView(this);
+            sv.setHorizontalScrollBarEnabled(false); sv.setOverScrollMode(View.OVER_SCROLL_NEVER); sv.setFillViewport(true);
+            sv.addView(list, new FrameLayout.LayoutParams(-2, -1));
+            place(board, sv, cbDockX + pad, cbDockY, cbDockW - 2 * pad, cbDockH);
+            if (content <= cbDockW - 2 * pad) list.setMinimumWidth((int) ((cbDockW - 2 * pad) * s));
+        }
+    }
+
+    private void choosePerlaCar() {
+        final String[] cols = Perla.CAR_COLORS;
+        String[] names = new String[cols.length];
+        for (int i = 0; i < cols.length; i++) names[i] = I18n.t(Perla.CAR_NAMES[i]);
+        int sel = Math.max(0, java.util.Arrays.asList(cols).indexOf(Perla.car(prefs.getString("perla_car", "pearl"))));
+        new TB(this, dlg()).raw()
+            .setTitle(I18n.t("Color del carro"))
+            .setSingleChoiceItems(names, sel, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int which) {
+                d.dismiss();
+                prefs.edit().putString("perla_car", cols[which]).apply();
+                rebuild();
+                if (settingsView != null) showSettings(settingsCat);
+            }})
+            .show();
+    }
+
+    // ───────────────────────── tema premium «Nitro» (Moderno sport · Cyber-GT Telemetry & Stealth Performance) ─────────────────────────
+
+    private float nitCX, nitCY, nitCW, nitCH, nitPlX, nitPlY, nitPlW, nitPlH, nitWxX, nitWxY, nitWxW, nitWxH, nitDkX, nitDkW;
+
+    private void nitroMetrics() {
+        float W0 = premW(), H = boardH, m = 12;
+        premHeadH = 0;
+        premWide = false;
+        cbTopH = 38;
+        premPillH = noDock ? 0 : vertical ? 60 : 56;
+        dockTop = noDock ? H : H - 10 - premPillH;
+        float top = 8 + cbTopH + 6, bot = dockTop - (noDock ? 12 : 10);
+        boolean wx = prefs.getBoolean("weather_on", true);
+        if (vertical) {
+            nitDkX = m; nitDkW = W0 - 2 * m;
+            nitPlH = showPlayer ? 82 : 0; nitPlY = bot - nitPlH; nitPlX = m; nitPlW = W0 - 2 * m;
+            float abovePl = nitPlY - (showPlayer ? 10 : 0);
+            float rowH = shortVertical ? 280 : Math.max(290, Math.min(410, H * 0.34f));
+            float ry = abovePl - rowH;
+            mapX = m; mapY = top; mapW = W0 - 2 * m; mapH = Math.max(120, ry - 10 - mapY);
+            nitCX = m; nitCY = ry; nitCW = wx ? (W0 - 2 * m - 10) * 0.56f : W0 - 2 * m; nitCH = rowH;
+            nitWxX = nitCX + nitCW + 10; nitWxY = ry; nitWxW = wx ? W0 - m - nitWxX : 0; nitWxH = wx ? rowH : 0;
+        } else {
+            nitCX = m; nitCY = top; nitCW = 310 + Math.min(72, Math.max(0, ex) / 5f); nitCH = H - m - top;
+            float rx = nitCX + nitCW + 12, rw = W0 - m - rx;
+            nitDkX = rx; nitDkW = rw;
+            float deckH = (showPlayer || wx) ? 116 : 0;
+            float deckY = bot - deckH;
+            mapX = rx; mapY = top; mapW = rw; mapH = Math.max(120, deckY - (deckH > 0 ? 10 : 0) - top);
+            nitPlX = rx; nitPlY = deckY; nitPlH = showPlayer ? deckH : 0;
+            nitPlW = !showPlayer ? 0 : !wx ? rw : (rw - 10) * 0.60f;
+            nitWxX = nitPlW > 0 ? rx + nitPlW + 10 : rx; nitWxY = deckY;
+            nitWxW = wx ? rx + rw - nitWxX : 0; nitWxH = wx ? deckH : 0;
+        }
+        cardH = mapH; rowY = mapY; insL = insR = 0;
+        carX = audX = 16; audW = 248;
+    }
+
+    private FrameLayout nitroCard(float x, float y, float w, float hh) {
+        float m = 4;
+        FrameLayout outer = new FrameLayout(this);
+        outer.setBackground(new Nitro.HudCard(LIGHT, 16 * s, 10 * s, m * s, s));
+        place(board, outer, x - m, y - m, w + 2 * m, hh + 2 * m);
+        FrameLayout inner = new FrameLayout(this);
+        place(outer, inner, m, m, w, hh);
+        return inner;
+    }
+
+    private void buildNitro() {
+        premHeadViews.clear();
+        faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null; faroPillIc = null;
+        nitroGauge = null;
+        buildNitroTop();
+        buildAaCard();
+        buildNitroCluster();
+        if (nitPlW > 0 && nitPlH > 0) buildNitroPlayer(nitPlX, nitPlY, nitPlW, nitPlH);
+        else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
+        if (nitWxW > 0 && nitWxH > 0) buildNitroWeather(nitWxX, nitWxY, nitWxW, nitWxH);
+        else { faroWxIc = null; panelWx = null; }
+        if (!noDock) buildNitroDock();
+        updateOilBadge();
+    }
+
+    private void buildNitroTop() {
+        float W0 = premW(), x = 12, w = W0 - 24, y = 8;
+        topSpeedTv = null; topOilTv = null; topIconName = null; weatherBox = null;
+        topNavPill = null; topNavIc = null; topNavDistTv = null;
+        greetTv = tv("", 13, MUTED, false);
+
+        LinearLayout left = new LinearLayout(this);
+        left.setGravity(Gravity.CENTER_VERTICAL);
+        timeTv = tv("", 22, TEXT, true);
+        timeTv.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        left.addView(timeTv);
+        dateTv = tv("", 12, LIGHT ? Nitro.BLUE_LASER : Nitro.CYAN, true);
+        dateTv.setPadding((int) (10 * s), 0, 0, 0);
+        if (!vertical) left.addView(dateTv);
+        place(board, left, x + 4, y, w * 0.34f, cbTopH);
+        premTopRow = left;
+
+        LinearLayout proj = new LinearLayout(this);
+        proj.setGravity(Gravity.CENTER);
+        String cm = prefs.getString("conn_buttons", "both");
+        aaBtnTv = null; aaSubTv = null; cpSubTv = null;
+        if ("both".equals(cm) || "aa".equals(cm)) {
+            LinearLayout aa = carbProj("navigation", "Android Auto", true);
+            aaBtnTv = (TextView) aa.getTag(); aaSubTv = aaBtnTv;
+            proj.addView(aa, new LinearLayout.LayoutParams(-2, (int) (cbTopH * s)));
+            aa.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openAndroidAuto(); } });
+            aa.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { chooseConnection(null); return true; } });
+        }
+        if ("both".equals(cm) || "cp".equals(cm)) {
+            LinearLayout cp = carbProj("phone_iphone", "CarPlay", false);
+            cpSubTv = (TextView) cp.getTag();
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, (int) (cbTopH * s));
+            lp.leftMargin = (int) (8 * s);
+            proj.addView(cp, lp);
+            cp.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openCarPlay(); } });
+            cp.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { pickFor("carplay", "CarPlay"); return true; } });
+        }
+        place(board, proj, x + w * 0.30f, y, w * 0.42f, cbTopH);
+
+        LinearLayout right = new LinearLayout(this);
+        right.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        addCarData(right);
+        wifiIc = null; btIc = null;
+        if (prefs.getBoolean("status_icons", true)) {
+            wifiIc = statusIcon(right, "wifi", new Runnable() { public void run() { toggleWifi(); } },
+                new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
+            btIc = statusIcon(right, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
+                new Runnable() { public void run() {
+                    if (clwBt) openSlot(1);
+                    else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
+                } });
+        }
+        if (noDock) {
+            FrameLayout apps = faroIconBtn(Faro.I_APPS, 34, 16, Nitro.tile(LIGHT));
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams((int) (34 * s), (int) (34 * s));
+            alp.leftMargin = (int) (8 * s);
+            right.addView(apps, alp);
+            apps.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openDrawer(); } });
+        }
+        FrameLayout gear = circleIcon("settings", 34, 18, 0);
+        gear.setBackground(new Nitro.HudCard(LIGHT, 9 * s, 6 * s, 0, s));
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams((int) (34 * s), (int) (34 * s));
+        glp.leftMargin = (int) (8 * s);
+        right.addView(gear, glp);
+        gear.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openSettings(); } });
+        place(board, right, x + w * 0.68f, y, w * 0.32f, cbTopH);
+    }
+
+    private void buildNitroCluster() {
+        float w = nitCW, hh = nitCH, m = 14;
+        FrameLayout card = nitroCard(nitCX, nitCY, w, hh);
+        int pri = LIGHT ? Nitro.BLUE_LASER : Nitro.CYAN;
+        LinearLayout nameRow = new LinearLayout(this);
+        nameRow.setGravity(Gravity.CENTER_VERTICAL);
+        carTv = tv(I18n.t(prefs.getString("car_name", "Mi vehículo")).toUpperCase(I18n.loc), 11, pri, true);
+        carTv.setMaxWidth((int) ((w - 2 * m - 70) * 0.65f * s));
+        nameRow.addView(carTv);
+        String tag = prefs.getString("car_tag", "").trim();
+        TextView chip = tv(tag, 10, LIGHT ? Color.WHITE : 0xFF070A10, true);
+        chip.setPadding((int) (7 * s), (int) (2 * s), (int) (7 * s), (int) (2 * s));
+        chip.setBackground(round(pri, 5));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
+        clp.leftMargin = (int) (6 * s);
+        nameRow.addView(chip, clp);
+        if (tag.length() == 0) chip.setVisibility(View.GONE);
+        chipTv = chip;
+        place(card, nameRow, m, 10, w - 2 * m - 70, 20);
+
+        LinearLayout g = new LinearLayout(this);
+        g.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        gpsDot = new View(this);
+        gpsDot.setBackground(round(MUTED, 4));
+        g.addView(gpsDot, new LinearLayout.LayoutParams((int) (7 * s), (int) (7 * s)));
+        gpsTv = tv("GPS", 10, MUTED, true);
+        gpsTv.setPadding((int) (5 * s), 0, 0, 0);
+        g.addView(gpsTv);
+        place(card, g, w - m - 72, 12, 72, 16);
+
+        speedTv = tv("0", 12, TEXT, true);
+        carGauge = null; mapGauge = null;
+        float stripH = 36, stripY = hh - stripH - 12;
+        float gy = 30, gd = carSpeed ? Math.min(w - 20, hh * (vertical ? 0.44f : 0.36f)) : 0;
+        if (carSpeed) {
+            nitroGauge = new Nitro.SportGauge(this, s);
+            nitroGauge.setTheme(LIGHT, TEXT, MUTED);
+            nitroGauge.setUnit(useMph());
+            nitroGauge.setMode(prefs.contains("speedo") ? prefs.getInt("speedo", 2) : 2);
+            place(card, nitroGauge, (w - gd) / 2f, gy, gd, gd);
+            showRpm();
+        }
+        float cy = gy + gd + 2, ch = Math.max(60, (oilHome ? stripY - 6 : hh - 10) - cy);
+        Nitro.Car car = new Nitro.Car(this, Nitro.car(prefs.getString("nitro_car", "electric")), LIGHT);
+        place(card, car, m, cy, w - 2 * m, ch);
+        car.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
+        car.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { chooseNitroCar(); return true; } });
+        if (oilHome) premOilStrip(card, m, stripY, w - 2 * m, stripH);
+        else { oilValTv = null; oilBar = null; oilBarBg = null; oilLblTv = null; oilIc = null; }
+    }
+
+    private void buildNitroPlayer(float x, float y, float w, float hh) {
+        final FrameLayout card = nitroCard(x, y, w, hh);
+        int pri = LIGHT ? Nitro.BLUE_LASER : Nitro.CYAN;
+        float p = 12, as = Math.min(58, hh - 24);
+        playerArt = new PlayerArt(this, s, asset("ic/music_note.png"));
+        playerArt.setTile(Nitro.soft(LIGHT));
+        place(card, playerArt, p, (hh - as) / 2f, as, as);
+        if (hh < 96) {
+            // compacto en vertical: todo en una fila como Faro
+            float cy = hh / 2f, bx = w - p - 124;
+            float tx = p + as + 12, tw = Math.max(60, bx - 10 - tx);
+            trackTv = tv("Nada sonando", 15, TEXT, true);
+            place(card, trackTv, tx, cy - 19, tw, 19);
+            artistTv = tv("Radio, Bluetooth o USB", 12, MUTED, false);
+            place(card, artistTv, tx, cy + 2, tw, 16);
+            sourceTv = tv("", 10, pri, true);
+            timePosTv = tv("", 10, MUTED, false);
+            FrameLayout prev = faroIconBtn(Faro.I_PREV, 38, 19, 0), next = faroIconBtn(Faro.I_NEXT, 38, 19, 0);
+            View play = circleIcon("play_arrow", 40, 22, pri);
+            playIc = (ImageView) ((FrameLayout) play).getChildAt(0);
+            if (!LIGHT) playIc.setColorFilter(0xFF070A10);
+            place(card, prev, bx, cy - 19, 38, 38);
+            place(card, play, bx + 41, cy - 20, 40, 40);
+            place(card, next, bx + 85, cy - 19, 38, 38);
+            prev.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+            play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+            next.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_NEXT));
+        } else {
+            float tx = p + as + 12, tw = w - tx - p;
+            trackTv = tv("Nada sonando", 15, TEXT, true);
+            place(card, trackTv, tx, p + 2, tw * 0.72f, 19);
+            sourceTv = tv("", 10, pri, true);
+            sourceTv.setGravity(Gravity.RIGHT);
+            place(card, sourceTv, tx + tw * 0.65f, p + 4, tw * 0.35f, 14);
+            artistTv = tv("Radio, Bluetooth o USB", 12, MUTED, false);
+            place(card, artistTv, tx, p + 23, tw, 16);
+            float cy = hh - 24;
+            FrameLayout prev = faroIconBtn(Faro.I_PREV, 36, 18, 0), next = faroIconBtn(Faro.I_NEXT, 36, 18, 0);
+            View play = circleIcon("play_arrow", 38, 21, pri);
+            playIc = (ImageView) ((FrameLayout) play).getChildAt(0);
+            if (!LIGHT) playIc.setColorFilter(0xFF070A10);
+            place(card, prev, tx - 4, cy - 18, 36, 36);
+            place(card, play, tx + 34, cy - 19, 38, 38);
+            place(card, next, tx + 76, cy - 18, 36, 36);
+            float tlX = tx + 120, tlW = w - p - tlX;
+            timePosTv = tv("", 11, MUTED, false);
+            timePosTv.setGravity(Gravity.RIGHT);
+            place(card, timePosTv, tlX, cy - 16, tlW, 14);
+            faroBar = new Faro.Timeline(this, s, Nitro.track(LIGHT), pri);
+            place(card, faroBar, tlX - 4, cy, tlW + 8, 16);
+            if (tlW < 56) { timePosTv.setVisibility(View.GONE); faroBar.setVisibility(View.GONE); }
+            prev.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+            play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+            next.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_NEXT));
+        }
+        card.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showPlayerDiag(); return true; } });
+        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
+        renderTrack();
+    }
+
+    private void buildNitroWeather(float x, float y, float w, float hh) {
+        FrameLayout card = nitroCard(x, y, w, hh);
+        int pri = LIGHT ? Nitro.BLUE_LASER : Nitro.CYAN;
+        float m = 12;
+        faroCityTv = tv("Clima", 11, pri, true);
+        place(card, faroCityTv, m, 8, w * 0.58f - m, 15);
+        faroHiLoTv = tv("", 11, MUTED, false);
+        faroHiLoTv.setGravity(Gravity.RIGHT);
+        place(card, faroHiLoTv, w * 0.5f, 9, w * 0.5f - m, 14);
+        faroTempTv = tv("--°", 30, TEXT, true);
+        faroTempTv.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        place(card, faroTempTv, m, 22, Math.min(92, w * 0.44f), 34);
+        faroWxIc = new Faro.Icon(this, Faro.I_CLOUD, pri);
+        faroWxIc.setStroke(1.5f);
+        float ix = m + Math.min(80, w * 0.40f);
+        place(card, faroWxIc, ix, 27, 25, 25);
+        faroDescTv = tv("", 12, TEXT, false);
+        place(card, faroDescTv, ix + 31, 32, Math.max(10, w - (ix + 31) - m), 16);
+        LinearLayout hidden = new LinearLayout(this);
+        hidden.setVisibility(View.GONE);
+        faroRainBox = new LinearLayout(this); faroRainTv = tv("", 11, MUTED, false); faroRainBox.addView(faroRainTv);
+        faroHumBox = new LinearLayout(this); faroHumTv = tv("", 11, MUTED, false); faroHumBox.addView(faroHumTv);
+        hidden.addView(faroRainBox); hidden.addView(faroHumBox);
+        card.addView(hidden);
+        faroHours = new LinearLayout(this);
+        faroHours.setOrientation(LinearLayout.HORIZONTAL);
+        faroHoursW = w - 2 * m + 8;
+        place(card, faroHours, m - 4, 58, faroHoursW, Math.max(30, hh - 62));
+        faroHrIc = 15; faroHrGap = 2;
+        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showWeatherDetail(); } });
+        renderFaroWx();
+    }
+
+    private void buildNitroDock() {
+        final int n = dockCount;
+        int isz = prefs.getInt("dock_icon_size", 1);
+        float ik = isz == 0 ? 0.86f : isz == 2 ? 1.12f : 1f;
+        float pillH = premPillH;
+        float itemW = Math.min(vertical ? 68 : 64, (nitDkW - 16) / n), pillW = itemW * n + 16;
+        float px = nitDkX + (nitDkW - pillW) / 2f, py = dockTop;
+        View bg = new View(this);
+        bg.setBackground(new Nitro.HudCard(LIGHT, 14 * s, 8 * s, 2 * s, s));
+        place(board, bg, px - 2, py - 2, pillW + 4, pillH + 4);
+        float tsz = Math.min(Math.min(itemW - 14, pillH - 12) * ik, pillH - 6);
+        final boolean appStyle = "apps".equals(prefs.getString("dock_style", "circle"));
+        for (int i = 0; i < n; i++) {
+            final int idx = i;
+            String t = dockTarget(i);
+            Drawable appIc = t.startsWith("app:") ? appIcon(t.substring(4)) : appStyle ? fnAppIcon(t.substring(3)) : null;
+            FrameLayout b = new FrameLayout(this);
+            View inner;
+            if (appIc != null) {
+                ImageView iv = new ImageView(this);
+                iv.setImageDrawable(appIc);
+                iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                inner = iv;
+            } else {
+                String id = t.startsWith("fn:") ? t.substring(3) : dockDefault(i);
+                FrameLayout tile = new FrameLayout(this);
+                GradientDrawable d = round(Nitro.tile(LIGHT), tsz * 0.22f);
+                d.setStroke(Math.max(1, (int) s), Nitro.soft(LIGHT));
+                tile.setBackground(d);
+                View g; float gs;
+                if ("apps".equals(id)) { g = new Faro.Icon(this, Faro.I_APPS, Nitro.pillIcon(LIGHT)); gs = tsz * 0.52f; }
+                else { ImageView iv = icon(dockFn(id)[2], tsz * 0.50f); iv.setColorFilter(Nitro.pillIcon(LIGHT)); g = iv; gs = tsz * 0.50f; }
+                FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams((int) (gs * s), (int) (gs * s));
+                glp.gravity = Gravity.CENTER;
+                tile.addView(g, glp);
+                inner = tile;
+            }
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) (tsz * s), (int) (tsz * s));
+            lp.gravity = Gravity.CENTER;
+            b.addView(inner, lp);
+            place(board, b, px + 8 + itemW * i, py, itemW, pillH);
+            b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { runDock(idx); } });
+            b.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { dockMenu(idx, null); return true; } });
+        }
+    }
+
+    private void chooseNitroCar() {
+        final String[] cols = Nitro.CAR_COLORS;
+        String[] names = new String[cols.length];
+        for (int i = 0; i < cols.length; i++) names[i] = I18n.t(Nitro.CAR_NAMES[i]);
+        int sel = Math.max(0, java.util.Arrays.asList(cols).indexOf(Nitro.car(prefs.getString("nitro_car", "electric"))));
+        new TB(this, dlg()).raw()
+            .setTitle(I18n.t("Color del carro"))
+            .setSingleChoiceItems(names, sel, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int which) {
+                d.dismiss();
+                prefs.edit().putString("nitro_car", cols[which]).apply();
+                rebuild();
+                if (settingsView != null) showSettings(settingsCat);
+            }})
+            .show();
+    }
+
+    // ───────────────────────── tema premium «Titanio» (Moderno ejecutivo · Brushed Titanium Bento) ─────────────────────────
+
+    private float titLX, titLW, titSpY, titSpH, titMtY, titMtH, titRX, titRW, titRY, titRH;
+
+    private void titMetrics() {
+        float W0 = premW(), H = boardH, m = 12;
+        premHeadH = 0;
+        premWide = false;
+        cbTopH = 38;
+        premPillH = noDock ? 0 : vertical ? 62 : 58;
+        dockTop = noDock ? H : H - 10 - premPillH;
+        float top = 8 + cbTopH + 6, bot = dockTop - (noDock ? 12 : 10);
+        boolean wx = prefs.getBoolean("weather_on", true);
+        if (mapOnly) {
+            mapX = m; mapY = top; mapW = W0 - 2 * m; mapH = Math.max(120, bot - mapY);
+            titLW = titRW = 0;
+        } else if (vertical) {
+            float rowH = shortVertical ? 300 : Math.max(310, Math.min(430, H * 0.36f));
+            float ry = bot - rowH;
+            mapX = m; mapY = top; mapW = W0 - 2 * m; mapH = Math.max(120, ry - 10 - mapY);
+            float cw = (W0 - 2 * m - 10) / 2f;
+            titLX = m; titLW = cw;
+            titSpY = ry; titSpH = carSpeed ? Math.round(rowH * 0.48f) : 0;
+            titMtY = carSpeed ? ry + titSpH + 10 : ry; titMtH = rowH - (titMtY - ry);
+            titRX = m + cw + 10; titRW = (showPlayer || wx) ? cw : 0; titRY = ry; titRH = rowH;
+            if (titRW == 0) titLW = W0 - 2 * m;
+        } else {
+            float col = 264 + Math.min(58, Math.max(0, ex) / 6f);
+            titLX = m; titLW = col;
+            float hh = bot - top;
+            titSpY = top; titSpH = carSpeed ? Math.round(hh * 0.48f) : 0;
+            titMtY = carSpeed ? top + titSpH + 10 : top; titMtH = hh - (titMtY - top);
+            titRW = (showPlayer || wx) ? col : 0;
+            titRX = W0 - m - titRW; titRY = top; titRH = hh;
+            mapX = m + titLW + 10; mapY = top;
+            mapW = (titRW > 0 ? titRX - 10 : W0 - m) - mapX;
+            mapH = Math.max(120, hh);
+        }
+        cardH = mapH; rowY = mapY; insL = insR = 0;
+        carX = audX = 16; audW = 248;
+    }
+
+    private FrameLayout titCard(float x, float y, float w, float hh) {
+        float m = 6;
+        FrameLayout outer = new FrameLayout(this);
+        outer.setBackground(new Titanio.MetalCard(LIGHT, 16 * s, m * s, s));
+        place(board, outer, x - m, y - m, w + 2 * m, hh + 2 * m);
+        FrameLayout inner = new FrameLayout(this);
+        place(outer, inner, m, m, w, hh);
+        return inner;
+    }
+
+    private void buildTitanio() {
+        premHeadViews.clear();
+        faroGauge = null; faroBar = null; faroWxIc = null; faroMaintBox = null; faroPillTv = null; faroPillIc = null;
+        carbMaintBox = null; carbRpm = null;
+        buildTitTop();
+        if (LIGHT) {
+            View sh = new View(this);
+            sh.setBackground(new Titanio.MetalCard(true, 18 * s, 6 * s, s));
+            place(board, sh, mapX - 6, mapY - 6, mapW + 12, mapH + 12);
+        }
+        buildAaCard();
+        if (mapOnly) {
+            premiumDetached();
+        } else {
+            if (titLW > 0) {
+                if (titSpH > 0) buildTitSpeedPod(titLX, titSpY, titLW, titSpH);
+                else { speedTv = tv("0", 12, TEXT, true); gpsDot = new View(this); gpsTv = tv("GPS", 10, MUTED, false); }
+                buildTitMaintPod(titLX, titMtY, titLW, titMtH);
+            }
+            if (titRW > 0) buildTitHifiTower(titRX, titRY, titRW, titRH);
+            else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; panelWx = null; }
+        }
+        if (!noDock) buildTitDock();
+        updateOilBadge();
+    }
+
+    private void buildTitTop() {
+        float W0 = premW(), x = 12, w = W0 - 24, y = 8;
+        topSpeedTv = null; topOilTv = null; topIconName = null; weatherBox = null;
+        topNavPill = null; topNavIc = null; topNavDistTv = null;
+        greetTv = tv("", 13, MUTED, false);
+
+        LinearLayout left = new LinearLayout(this);
+        left.setGravity(Gravity.CENTER_VERTICAL);
+        timeTv = tv("", 22, TEXT, true);
+        left.addView(timeTv);
+        dateTv = tv("", 13, LIGHT ? 0xFF059669 : Titanio.EMERALD, true);
+        dateTv.setPadding((int) (10 * s), 0, 0, 0);
+        if (!vertical) left.addView(dateTv);
+        place(board, left, x + 4, y, w * 0.34f, cbTopH);
+        premTopRow = left;
+
+        LinearLayout proj = new LinearLayout(this);
+        proj.setGravity(Gravity.CENTER);
+        String cm = prefs.getString("conn_buttons", "both");
+        aaBtnTv = null; aaSubTv = null; cpSubTv = null;
+        if ("both".equals(cm) || "aa".equals(cm)) {
+            LinearLayout aa = carbProj("navigation", "Android Auto", true);
+            aaBtnTv = (TextView) aa.getTag(); aaSubTv = aaBtnTv;
+            proj.addView(aa, new LinearLayout.LayoutParams(-2, (int) (cbTopH * s)));
+            aa.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openAndroidAuto(); } });
+            aa.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { chooseConnection(null); return true; } });
+        }
+        if ("both".equals(cm) || "cp".equals(cm)) {
+            LinearLayout cp = carbProj("phone_iphone", "CarPlay", false);
+            cpSubTv = (TextView) cp.getTag();
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, (int) (cbTopH * s));
+            lp.leftMargin = (int) (8 * s);
+            proj.addView(cp, lp);
+            cp.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openCarPlay(); } });
+            cp.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { pickFor("carplay", "CarPlay"); return true; } });
+        }
+        place(board, proj, x + w * 0.28f, y, w * 0.42f, cbTopH);
+
+        float bx = W0 - 12 - 34;
+        FrameLayout gear = circleIcon("settings", 34, 18, 0);
+        GradientDrawable gd = round(Titanio.tile(LIGHT), 10);
+        gd.setStroke(Math.max(1, (int) s), Titanio.insetEdge(LIGHT));
+        gear.setBackground(gd);
+        place(board, gear, bx, y + 2, 34, 34);
+        gear.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openSettings(); } });
+
+        bx -= 42;
+        FrameLayout tg = new FrameLayout(this);
+        GradientDrawable td = round(Titanio.tile(LIGHT), 10);
+        td.setStroke(Math.max(1, (int) s), Titanio.insetEdge(LIGHT));
+        tg.setBackground(td);
+        Aurora.Corners cr = new Aurora.Corners(this, Titanio.pillIcon(LIGHT), 2.0f * s);
+        cr.inward = mapOnly;
+        tg.addView(cr, new FrameLayout.LayoutParams(-1, -1));
+        place(board, tg, bx, y + 2, 34, 34);
+        tg.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { toggleMapOnly(); } });
+
+        if (noDock) {
+            bx -= 42;
+            FrameLayout apps = faroIconBtn(Faro.I_APPS, 34, 16, Titanio.tile(LIGHT));
+            place(board, apps, bx, y + 2, 34, 34);
+            apps.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openDrawer(); } });
+        }
+
+        LinearLayout right = new LinearLayout(this);
+        right.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        addCarData(right);
+        wifiIc = null; btIc = null;
+        if (prefs.getBoolean("status_icons", true)) {
+            wifiIc = statusIcon(right, "wifi", new Runnable() { public void run() { toggleWifi(); } },
+                new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
+            btIc = statusIcon(right, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
+                new Runnable() { public void run() {
+                    if (clwBt) openSlot(1);
+                    else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
+                } });
+        }
+        place(board, right, Math.max(x + w * 0.65f, bx - 220), y, 214, cbTopH);
+    }
+
+    private void buildTitSpeedPod(float x, float y, float w, float hh) {
+        FrameLayout card = titCard(x, y, w, hh);
+        float m = 14;
+        placeWrap(card, tv("VELOCIDAD", 10, MUTED, true), m, 12);
+        LinearLayout g = new LinearLayout(this);
+        g.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        gpsDot = new View(this);
+        gpsDot.setBackground(round(MUTED, 4));
+        g.addView(gpsDot, new LinearLayout.LayoutParams((int) (7 * s), (int) (7 * s)));
+        gpsTv = tv("GPS", 10, MUTED, true);
+        gpsTv.setPadding((int) (5 * s), 0, 0, 0);
+        g.addView(gpsTv);
+        place(card, g, w - m - 80, 12, 80, 15);
+
+        speedTv = tv("0", 12, TEXT, true);
+        carGauge = null; mapGauge = null;
+        int spMode = prefs.contains("speedo") ? prefs.getInt("speedo", 2) : 2;
+        float gd = Math.min(w - 20, hh - 32);
+        faroGauge = new FaroGauge(this, s);
+        faroGauge.setTheme(LIGHT, TEXT, MUTED);
+        faroGauge.setUnit(useMph());
+        faroGauge.setMode(spMode);
+        place(card, faroGauge, (w - gd) / 2f, 26 + (hh - 28 - gd) / 2f, gd, gd);
+    }
+
+    private void buildTitMaintPod(float x, float y, float w, float hh) {
+        FrameLayout card = titCard(x, y, w, hh);
+        float m = 14;
+        LinearLayout nameRow = new LinearLayout(this);
+        nameRow.setGravity(Gravity.CENTER_VERTICAL);
+        carTv = tv(prefs.getString("car_name", "Mi vehículo"), 13, TEXT, true);
+        carTv.setMaxWidth((int) ((w - 2 * m - 64) * s));
+        nameRow.addView(carTv);
+        String tag = prefs.getString("car_tag", "").trim();
+        TextView chip = tv(tag, 10, Color.WHITE, true);
+        chip.setPadding((int) (7 * s), (int) (2 * s), (int) (7 * s), (int) (2 * s));
+        chip.setBackground(round(Titanio.EMERALD, 6));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
+        clp.leftMargin = (int) (7 * s);
+        nameRow.addView(chip, clp);
+        if (tag.length() == 0) chip.setVisibility(View.GONE);
+        chipTv = chip;
+        place(card, nameRow, m, 12, w - 2 * m, 20);
+        oilValTv = null; oilBar = null; oilBarBg = null; oilLblTv = null; oilIc = null;
+
+        faroMaintBox = new FrameLayout(this);
+        faroMaintW = w - 24;
+        faroMaintH = Math.max(32, hh - 40 - 8);
+        place(card, faroMaintBox, 12, 38, faroMaintW, faroMaintH);
+        card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_MAINT); } });
+        renderFaroMaint();
+    }
+
+    private void buildTitHifiTower(float x, float y, float w, float hh) {
+        final FrameLayout card = titCard(x, y, w, hh);
+        float m = 14;
+        boolean wx = prefs.getBoolean("weather_on", true);
+        float wxH = wx ? (showPlayer ? 74 : hh) : 0;
+        float musH = showPlayer ? (wx ? hh - wxH - 8 : hh) : 0;
+        if (showPlayer && musH > 0) {
+            placeWrap(card, tv("AUDIO HI-FI", 10, MUTED, true), m, 12);
+            sourceTv = tv("", 10, Titanio.EMERALD, true);
+            sourceTv.setGravity(Gravity.RIGHT);
+            place(card, sourceTv, w * 0.42f, 12, w * 0.58f - m, 14);
+            float ps = musH < 240 ? 42 : 48, bs = ps - 8;
+            float avail = musH - 30 - ps - 26 - 44;
+            float as = Math.max(58, Math.min(w - 2 * m - 16, avail));
+            playerArt = new PlayerArt(this, s, asset("ic/music_note.png"));
+            playerArt.setTile(Titanio.soft(LIGHT));
+            place(card, playerArt, (w - as) / 2f, 30, as, as);
+            float ty = 30 + as + 8;
+            trackTv = tv("Nada sonando", 15, TEXT, true);
+            trackTv.setGravity(Gravity.CENTER_HORIZONTAL);
+            place(card, trackTv, m, ty, w - 2 * m, 20);
+            artistTv = tv("Radio, Bluetooth o USB", 12, MUTED, false);
+            artistTv.setGravity(Gravity.CENTER_HORIZONTAL);
+            place(card, artistTv, m, ty + 20, w - 2 * m, 16);
+            timePosTv = tv("", 10, MUTED, false);
+            faroBar = new Faro.Timeline(this, s, Titanio.track(LIGHT), Titanio.EMERALD);
+            place(card, faroBar, m - 4, musH - ps - 24, w - 2 * m + 8, 16);
+            float ry = musH - ps - 6, cx = w / 2f, sp = Math.max(8, Math.min(18, (w - ps - 2 * bs) / 4f));
+            final View prev = circleIcon("skip_previous", bs, bs * 0.56f, 0), next = circleIcon("skip_next", bs, bs * 0.56f, 0);
+            prev.setBackground(round(Titanio.tile(LIGHT), 10));
+            next.setBackground(round(Titanio.tile(LIGHT), 10));
+            View play = circleIcon("play_arrow", ps, ps * 0.52f, Titanio.EMERALD);
+            playIc = (ImageView) ((FrameLayout) play).getChildAt(0);
+            place(card, prev, cx - ps / 2f - sp - bs, ry + (ps - bs) / 2f, bs, bs);
+            place(card, play, cx - ps / 2f, ry, ps, ps);
+            place(card, next, cx + ps / 2f + sp, ry + (ps - bs) / 2f, bs, bs);
+            final View.OnClickListener goPrev = mediaClick(KeyEvent.KEYCODE_MEDIA_PREVIOUS), goNext = mediaClick(KeyEvent.KEYCODE_MEDIA_NEXT);
+            prev.setOnClickListener(goPrev);
+            play.setOnClickListener(mediaClick(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+            next.setOnClickListener(goNext);
+            card.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showPlayerDiag(); return true; } });
+            card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
+            renderTrack();
+        } else {
+            trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null;
+        }
+        if (wx && wxH > 0) {
+            FrameLayout wb = carbInset();
+            float wy = showPlayer ? hh - wxH - 8 : 8, wh = showPlayer ? wxH : hh - 16;
+            place(card, wb, 10, wy, w - 20, wh);
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            panelWxIc = icon("cloud", 28);
+            panelWxIc.setColorFilter(Titanio.COBALT_ICE);
+            row.addView(panelWxIc, new LinearLayout.LayoutParams((int) (28 * s), (int) (28 * s)));
+            panelWxTemp = tv("--°", 24, TEXT, true);
+            panelWxTemp.setPadding((int) (8 * s), 0, (int) (8 * s), 0);
+            row.addView(panelWxTemp);
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            panelWxDesc = tv("Clima", 12, TEXT, false);
+            col.addView(panelWxDesc);
+            panelWxHiLo = tv("", 10, MUTED, false);
+            col.addView(panelWxHiLo);
+            row.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
+            panelWxHours = null;
+            panelWx = row;
+            place(wb, row, 10, 0, w - 40, wh);
+            wb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showWeatherDetail(); } });
+            showPanelWeather();
+        } else {
+            panelWx = null;
+        }
+    }
+
+    private void buildTitDock() {
+        final int n = dockCount;
+        int isz = prefs.getInt("dock_icon_size", 1);
+        float ik = isz == 0 ? 0.86f : isz == 2 ? 1.12f : 1f;
+        float W0 = premW(), avail = W0 - 24, pillH = premPillH;
+        float itemW = Math.min(vertical ? 68 : 66, (avail - 16) / n), pillW = itemW * n + 16;
+        float px = (W0 - pillW) / 2f, py = dockTop;
+        View bg = new View(this);
+        bg.setBackground(new Titanio.MetalCard(LIGHT, 16 * s, 6 * s, s));
+        place(board, bg, px - 6, py - 6, pillW + 12, pillH + 12);
+        float tsz = Math.min(Math.min(itemW - 14, pillH - 12) * ik, pillH - 6);
+        final boolean appStyle = "apps".equals(prefs.getString("dock_style", "circle"));
+        for (int i = 0; i < n; i++) {
+            final int idx = i;
+            String t = dockTarget(i);
+            Drawable appIc = t.startsWith("app:") ? appIcon(t.substring(4)) : appStyle ? fnAppIcon(t.substring(3)) : null;
+            FrameLayout b = new FrameLayout(this);
+            View inner;
+            if (appIc != null) {
+                ImageView iv = new ImageView(this);
+                iv.setImageDrawable(appIc);
+                iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                inner = iv;
+            } else {
+                String id = t.startsWith("fn:") ? t.substring(3) : dockDefault(i);
+                FrameLayout tile = new FrameLayout(this);
+                GradientDrawable d = round(Titanio.tile(LIGHT), tsz * 0.24f);
+                d.setStroke(Math.max(1, (int) s), Titanio.insetEdge(LIGHT));
+                tile.setBackground(d);
+                View g; float gs;
+                if ("apps".equals(id)) { g = new Faro.Icon(this, Faro.I_APPS, Titanio.pillIcon(LIGHT)); gs = tsz * 0.52f; }
+                else { ImageView iv = icon(dockFn(id)[2], tsz * 0.50f); iv.setColorFilter(Titanio.pillIcon(LIGHT)); g = iv; gs = tsz * 0.50f; }
+                FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams((int) (gs * s), (int) (gs * s));
+                glp.gravity = Gravity.CENTER;
+                tile.addView(g, glp);
+                inner = tile;
+            }
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) (tsz * s), (int) (tsz * s));
+            lp.gravity = Gravity.CENTER;
+            b.addView(inner, lp);
+            place(board, b, px + 8 + itemW * i, py, itemW, pillH);
+            b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { runDock(idx); } });
+            b.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { dockMenu(idx, null); return true; } });
         }
     }
 
@@ -6317,6 +7614,10 @@ public class Main extends Activity {
             if (Cobalto.ID.equals(id)) { Cobalto.Thumb t = new Cobalto.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
             else if (Faro.ID.equals(id)) { Faro.Thumb t = new Faro.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
             else if (Carbono.ID.equals(id)) { Carbono.Thumb t = new Carbono.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
+            else if (Sakura.ID.equals(id)) { Sakura.Thumb t = new Sakura.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
+            else if (Perla.ID.equals(id)) { Perla.Thumb t = new Perla.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
+            else if (Nitro.ID.equals(id)) { Nitro.Thumb t = new Nitro.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
+            else if (Titanio.ID.equals(id)) { Titanio.Thumb t = new Titanio.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
             else { Aurora.Thumb t = new Aurora.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
             col.addView(th, new LinearLayout.LayoutParams(-1, -2));
             TextView cap = tv(i == 0 ? "Oscuro" : "Claro", 11, MUTED, false);
@@ -6341,7 +7642,20 @@ public class Main extends Activity {
         LinearLayout nameRow = new LinearLayout(this);
         nameRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView nm = tv(Prem.name(id), 16, TEXT, true);
-        nameRow.addView(nm, new LinearLayout.LayoutParams(0, -2, 1));
+        nameRow.addView(nm);
+        String styleTag = Prem.tag(id);
+        if (styleTag != null) {
+            int tc = Prem.tagColor(id);
+            TextView st = tv(styleTag, 10, LIGHT ? tc : 0xFFFFFFFF, true);
+            GradientDrawable sd = round(Aurora.a(tc, LIGHT ? 0.16f : 0.36f), 9);
+            sd.setStroke(Math.max(1, (int) s), Aurora.a(tc, 0.55f));
+            st.setBackground(sd);
+            st.setPadding((int) (8 * s), (int) (2 * s), (int) (8 * s), (int) (2 * s));
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
+            slp.leftMargin = (int) (8 * s);
+            nameRow.addView(st, slp);
+        }
+        nameRow.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         final boolean free = Prem.free(id);
         TextView badge = tv(inUse ? "En uso" : free ? "Gratis" : "Premium", 11, inUse ? 0xFFFFFFFF : RED, true);
         badge.setBackground(inUse ? round(RED, 10) : round(RED_DARK, 10));
@@ -7621,6 +8935,7 @@ public class Main extends Activity {
 
     /** Revoluciones en digital de la tarjeta del vehículo de Carbono (null en los demás temas). */
     private Carbono.Rpm carbRpm;
+    private Nitro.SportGauge nitroGauge;
 
     /** RPM del escáner para el cuentarrevoluciones junto al velocímetro; NaN si está apagado o no hay lectura reciente. */
     private float obdRpm() {
@@ -7635,6 +8950,7 @@ public class Main extends Activity {
         if (carGauge != null) carGauge.setRpm(r);
         if (mapGauge != null) mapGauge.setRpm(r);
         if (faroGauge != null) faroGauge.setRpm(r);
+        if (nitroGauge != null) nitroGauge.setRpm(r);
         if (carbRpm != null) carbRpm.set(r);
     }
 
@@ -7661,6 +8977,12 @@ public class Main extends Activity {
             int lim = Nav.active != null && Nav.curSpeedLimitKmh > 0
                 ? (useMph() ? Math.max(5, (int) (Math.round((Nav.curSpeedLimitKmh / 1.60934) / 5.0) * 5)) : Nav.curSpeedLimitKmh) : 0;
             faroGauge.setLimit(lim);
+        }
+        if (nitroGauge != null) {
+            nitroGauge.setSpeed(kmh < 2 ? 0 : v, ok);
+            int lim = Nav.active != null && Nav.curSpeedLimitKmh > 0
+                ? (useMph() ? Math.max(5, (int) (Math.round((Nav.curSpeedLimitKmh / 1.60934) / 5.0) * 5)) : Nav.curSpeedLimitKmh) : 0;
+            nitroGauge.setLimit(lim);
         }
         if (topSpeedTv != null) topSpeedTv.setText((ok ? String.valueOf(Math.round(kmh < 2 ? 0 : v)) : "--") + " " + (useMph() ? "mph" : "km/h"));
         int gs = ok ? 0 : gpsState();
@@ -9966,8 +11288,27 @@ public class Main extends Activity {
                 choice(pn, "Color del carro", "El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.", Carbono.CAR_NAMES, cci, new IntCb() { public void on(int i) {
                     prefs.edit().putString("carb_car", ccols[i]).apply(); rebuild(); showSettings(C_HOME);
                 }});
+            } else if (Sakura.ID.equals(pid)) {
+                final String[] scols = Sakura.CAR_COLORS;
+                int sci = Math.max(0, java.util.Arrays.asList(scols).indexOf(Sakura.car(prefs.getString("sak_car", "rose"))));
+                choice(pn, "Color del carro", "El carro del tema Sakura, visto desde arriba. También se cambia con una presión larga sobre el carro.", Sakura.CAR_NAMES, sci, new IntCb() { public void on(int i) {
+                    prefs.edit().putString("sak_car", scols[i]).apply(); rebuild(); showSettings(C_HOME);
+                }});
+            } else if (Perla.ID.equals(pid)) {
+                final String[] pcols = Perla.CAR_COLORS;
+                int pci = Math.max(0, java.util.Arrays.asList(pcols).indexOf(Perla.car(prefs.getString("perla_car", "pearl"))));
+                choice(pn, "Color del carro", "El carro del tema Perla, visto desde arriba. También se cambia con una presión larga sobre el carro.", Perla.CAR_NAMES, pci, new IntCb() { public void on(int i) {
+                    prefs.edit().putString("perla_car", pcols[i]).apply(); rebuild(); showSettings(C_HOME);
+                }});
+            } else if (Nitro.ID.equals(pid)) {
+                final String[] ncols = Nitro.CAR_COLORS;
+                int nci = Math.max(0, java.util.Arrays.asList(ncols).indexOf(Nitro.car(prefs.getString("nitro_car", "electric"))));
+                choice(pn, "Color del carro", "El carro del tema Nitro, visto desde arriba. También se cambia con una presión larga sobre el carro.", Nitro.CAR_NAMES, nci, new IntCb() { public void on(int i) {
+                    prefs.edit().putString("nitro_car", ncols[i]).apply(); rebuild(); showSettings(C_HOME);
+                }});
             }
-            if (Faro.ID.equals(pid) || Carbono.ID.equals(pid)) {
+            if (Faro.ID.equals(pid) || Carbono.ID.equals(pid) || Sakura.ID.equals(pid)
+                    || Perla.ID.equals(pid) || Nitro.ID.equals(pid) || Titanio.ID.equals(pid)) {
                 if (Faro.ID.equals(pid)) {
                 final String[] cols = Faro.CAR_COLORS;
                 int ci = Math.max(0, java.util.Arrays.asList(cols).indexOf(Faro.car(prefs.getString("faro_car", "silver"))));
@@ -10016,7 +11357,7 @@ public class Main extends Activity {
         }
         // solo donde hay dónde dibujarlas: velocímetro analógico o mixto, Faro y Carbono (el digital de los demás
         // temas no tiene espacio libre al lado del número)
-        if (carSpeed && (carGauge != null || mapGauge != null || faroGauge != null || carbRpm != null))
+        if (carSpeed && (carGauge != null || mapGauge != null || faroGauge != null || nitroGauge != null || carbRpm != null))
             toggle(lay, "Revoluciones junto al velocímetro", "Un cuentarrevoluciones chico al lado, con las RPM del escáner OBD (solo mientras está conectado)",
                 prefs.getBoolean("speedo_rpm", false), new IntCb() { public void on(int i) {
                     // rebuild() vuelve a dibujar Ajustes con el interruptor en su nuevo estado (antes solo se guardaba y el
