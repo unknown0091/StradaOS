@@ -762,6 +762,12 @@ public class Main extends Activity {
                     testKmhOn = !"x".equals(k);
                     testKmh = "nan".equals(k) || !testKmhOn ? Float.NaN : Float.parseFloat(k);
                 }
+                // «pro-api:http://10.0.2.2:8787/api/pro» usa otro servidor para la clave (wrangler dev); «pro-api:» vuelve a stradaos.com
+                else if (v.startsWith("pro-api:")) prefs.edit().putString("pro_api_test", v.substring(8)).apply();
+                // «pro-clave:XXXX» activa esa clave como si la escribiera la persona
+                else if (v.startsWith("pro-clave:")) activateLicense(v.substring(10));
+                // «upd-url:http://10.0.2.2:8000/version.json» prueba el aviso de versión nueva; «upd-url:» vuelve a stradaos.com
+                else if (v.startsWith("upd-url:")) { prefs.edit().putString("upd_test_url", v.substring(8)).remove("upd_skip").apply(); checkUpdates(true); }
                 else if ("web:youtube".equals(v)) openWebPlayer(YtCard.YOUTUBE);
                 else if ("web:netflix".equals(v)) openWebPlayer(YtCard.NETFLIX);
                 else if ("web:cerrar".equals(v)) closeWebPlayer();
@@ -6912,7 +6918,7 @@ public class Main extends Activity {
         TextView nm = tv(Prem.name(id), 16, TEXT, true);
         nameRow.addView(nm, new LinearLayout.LayoutParams(0, -2, 1));
         final boolean free = Prem.free(id);
-        TextView badge = tv(inUse ? "En uso" : free ? "Gratis" : "Premium", 11, inUse ? 0xFFFFFFFF : RED, true);
+        TextView badge = tv(inUse ? "En uso" : "Premium", 11, inUse ? 0xFFFFFFFF : RED, true);
         badge.setBackground(inUse ? round(RED, 10) : round(RED_DARK, 10));
         badge.setPadding((int) (8 * s), (int) (2 * s), (int) (8 * s), (int) (2 * s));
         nameRow.addView(badge);
@@ -6939,11 +6945,6 @@ public class Main extends Activity {
             info.addView(btn, blp);
             btn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { applyPremium(inUse ? null : id); } });
             if (!inUse) cell.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { applyPremium(id); } });
-            TextView test = tv(free ? "Gratis para todos. Los próximos temas premium se desbloquearán con una donación."
-                : debugUnlock() ? "Versión de prueba: se puede aplicar sin código." : "Desbloqueado en esta pantalla. ¡Gracias por tu donación!", 11, MUTED, false);
-            multiLine(test);
-            test.setPadding(0, (int) (8 * s), 0, 0);
-            info.addView(test);
         } else {
             TextView btn = tv("Desbloquear", 14, 0xFFFFFFFF, true);
             btn.setText(btn.getText() + " ");
@@ -6962,17 +6963,6 @@ public class Main extends Activity {
             multiLine(soon);
             soon.setPadding(0, (int) (8 * s), 0, 0);
             info.addView(soon);
-        }
-        if (getPackageName().endsWith(".debug") && !free) {
-            // solo en StradaOS Prueba: probar el desbloqueo de verdad (con el ID y el código de esta pantalla)
-            final boolean t = prefs.getBoolean("lic_test", false);
-            TextView tt = tv(t ? "Prueba: volver a aplicar sin código" : "Prueba: desbloquear como en la versión normal", 11, RED, true);
-            multiLine(tt);
-            tt.setPadding(0, (int) (10 * s), 0, 0);
-            info.addView(tt);
-            tt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-                prefs.edit().putBoolean("lic_test", !t).apply();
-                showSettings(C_STYLE); }});
         }
     }
 
@@ -9917,7 +9907,7 @@ public class Main extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageBitmap(asset("logo.png"));
         brand.addView(logo, new LinearLayout.LayoutParams((int) (30 * s), (int) (30 * s)));
-        TextView bt = tv("StradaOS", 18, TEXT, true);
+        TextView bt = tv("StradaOS Pro", 18, TEXT, true);
         bt.setPadding((int) (10 * s), 0, 0, 0);
         brand.addView(bt);
         side.addView(brand);
@@ -11456,13 +11446,6 @@ public class Main extends Activity {
         row(out, "Abrir el launcher de fábrica", "Sale de StradaOS sin desinstalarlo", null, new Runnable() { public void run() { openFactoryLauncher(); } });
         row(out, "Desactivar StradaOS", "Si la pantalla quedó atrapada en StradaOS: se apaga solo, sin ventanas de Android", null, new Runnable() { public void run() { confirmDisableSelf(); } });
         row(out, "Desinstalar StradaOS", "Android pide confirmar", null, new Runnable() { public void run() { uninstallSelf(); } });
-        if (getPackageName().endsWith(".debug")) {
-            LinearLayout sm = section(body, "Versión de prueba");
-            choice(sm, "Simular pantalla", "Para probar otros tamaños en una tablet o celular", new String[]{"Real", "1024×600", "1280×720", "1920×720", "2000×1200", "1280×480", "768×1024", "1080×1920"},
-                prefs.getInt("sim_screen", 0), new IntCb() { public void on(int i) {
-                    prefs.edit().putInt("sim_screen", i).apply(); rebuild(); showSettings(settingsCat);
-                }});
-        }
         LinearLayout c = section(body, "Equipo");
         row(c, "Ajustes del equipo", "Los ajustes de la pantalla (los de la marca si los tiene)", null, new Runnable() { public void run() {
             openSystemSettings();
@@ -11812,7 +11795,7 @@ public class Main extends Activity {
 
     private void catAbout(LinearLayout body) {
         LinearLayout c = section(body, "StradaOS");
-        LinearLayout r = rowBase(c, "StradaOS · Auto Head Unit UI", "Gratis y de código abierto. Una nueva vida para las pantallas Android del carro.");
+        LinearLayout r = rowBase(c, "StradaOS Pro · Auto Head Unit UI", "Gratis y de código abierto. Una nueva vida para las pantallas Android del carro.");
         ImageView logo = new ImageView(this);
         logo.setImageBitmap(asset("logo.png"));
         r.addView(logo, 0, new LinearLayout.LayoutParams((int) (56 * s), (int) (56 * s)));
@@ -11823,23 +11806,15 @@ public class Main extends Activity {
             new Runnable() { public void run() { showGuardLog(); } });
 
         LinearLayout u = section(body, "Actualizaciones");
-        final boolean fd = Updates.fromFdroid(this);
-        if (fd) row(u, "Instalado desde " + Updates.storeName(this), "Las actualizaciones llegan por esa app", null, null);
-        toggle(u, fd ? "Avisar también de versiones en GitHub" : "Comprobar actualizaciones automáticamente",
-            fd ? "Opcional: las descargas de GitHub no pasan por la revisión de la tienda" : "Al abrir StradaOS con internet, una vez al día",
-            prefs.getBoolean("auto_update", !fd), new IntCb() { public void on(final int i) {
-                if (i == 1 && fd) {
-                    new TB(Main.this, dlg()).setTitle("Actualizaciones desde GitHub")
-                        .setMessage("Instalaste StradaOS desde " + Updates.storeName(Main.this) + ". Si activas esto, StradaOS revisará una vez al día las versiones publicadas en github.com/" + Updates.OWNER + "/" + Updates.REPO + " y te ofrecerá descargarlas desde ahí.\n\nEsas descargas no pasan por la revisión de la tienda. Puede que GitHub tenga una versión un poco antes que la tienda.")
-                        .setPositiveButton("Activar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-                            prefs.edit().putBoolean("auto_update", true).apply(); showSettings(settingsCat); } })
-                        .setNegativeButton("Cancelar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { showSettings(settingsCat); } })
-                        .show();
-                    return;
-                }
-                prefs.edit().putBoolean("auto_update", i == 1).apply(); showSettings(settingsCat);
-            }});
-        row(u, "Canal de actualizaciones", null, fd ? Updates.storeName(this) : "GitHub Releases", null);
+        final String pk = Updates.proKey(this);
+        String licState = pk.length() == 0 ? I18n.t("Sin activar")
+            : Updates.lastLicenseError == null ? I18n.t("Activada") : I18n.t(licenseError(Updates.lastLicenseError));
+        row(u, "Activar actualizaciones", pk.length() == 0 ? "Escribe el email con el que compraste en Whop para que las versiones nuevas se descarguen e instalen solas"
+                : "Las versiones nuevas se descargan e instalan desde aquí", licState,
+            new Runnable() { public void run() { licenseDialog(); } });
+        toggle(u, "Avisar de versiones nuevas", "Una vez al día, con internet. Las versiones nuevas se descargan desde tu cuenta de Whop",
+            prefs.getBoolean("auto_update", true), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("auto_update", i == 1).apply(); showSettings(settingsCat); }});
         long last = prefs.getLong("upd_last", 0);
         row(u, "Buscar actualizaciones", last == 0 ? "Aún no se ha comprobado"
                 : "Última comprobación: " + new SimpleDateFormat("yyyy-MM-dd HH:mm", ES).format(new Date(last)), null,
@@ -11859,16 +11834,16 @@ public class Main extends Activity {
 
     private boolean updBusy;
 
-    /** Al volver al inicio: busca versión nueva (1 vez al día). */
+    /** Al volver al inicio: pantalla de inicio predeterminada, avisos de mantenimiento y versión nueva (1 vez al día). */
     private void autoChecks() {
         if (!hasWindowFocus() || settingsView != null || drawer != null) return;
         if (!homeAsked && prefs.getBoolean("setup_done", false) && !prefs.getBoolean("home_never", false) && askDefaultHome(null)) return;
         if (oilAlert()) return;
         if (maintAlert()) return;
+        // StradaOS Pro: una vez al día mira stradaos.com/pro/version.json (la versión de prueba no lo hace sola)
         long now = System.currentTimeMillis();
-        boolean auto = prefs.getBoolean("auto_update", !Updates.fromFdroid(this));
-        if (getPackageName().endsWith(".debug")) auto = false;   // la versión de prueba no ofrece actualizar a la normal
-        if (auto && now - prefs.getLong("upd_last", 0) > 20L * 3600 * 1000) { checkUpdates(false); return; }
+        boolean auto = prefs.getBoolean("auto_update", true) && !getPackageName().endsWith(".debug");
+        if (auto && now - prefs.getLong("upd_last", 0) > 20L * 3600 * 1000) checkUpdates(false);
     }
 
     private void checkUpdates(final boolean manual) {
@@ -11883,7 +11858,7 @@ public class Main extends Activity {
                     if (r != null) {
                         if (manual || !r.version.equals(prefs.getString("upd_skip", ""))) updateDialog(r);
                     } else if (manual) {
-                        if (err != null) linkDialog("No se pudo comprobar", "Esta pantalla no logró conectarse con GitHub (" + shortNetErr(err) + "). Puedes revisar las versiones desde tu celular:", Updates.RELEASES_URL);
+                        if (err != null) linkDialog("No se pudo comprobar", "Esta pantalla no logró conectarse con stradaos.com (" + shortNetErr(err) + "). Puedes revisar las versiones desde tu celular:", Updates.PRO_UPDATE_PAGE);
                         else new TB(Main.this, dlg()).setTitle("Tienes la última versión (" + Updates.currentVersion(Main.this) + ")")
                             .setMessage("Fuentes consultadas:\n" + Updates.lastReport).setPositiveButton("OK", null).show();
                     }
@@ -11916,7 +11891,7 @@ public class Main extends Activity {
         sc.addView(notes);
         box.addView(sc, new LinearLayout.LayoutParams(-1, (int) (200 * s)));
         AlertDialog.Builder b = new TB(this, dlg())
-            .setTitle("Nueva versión de StradaOS")
+            .setTitle("Nueva versión de StradaOS Pro")
             .setView(box);
         if (Updates.fromFdroid(this) && !prefs.getBoolean("auto_update", false)) {
             // instalada desde una tienda: se actualiza por ahí; GitHub queda como opción explícita
@@ -11929,9 +11904,11 @@ public class Main extends Activity {
             return;
         }
         b
-            .setPositiveButton(r.apkUrl != null ? "Descargar e instalar" : "Ver en GitHub", new DialogInterface.OnClickListener() {
+            .setPositiveButton(r.apkUrl != null ? "Descargar e instalar" : "Actualizar", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) {
-                    if (r.apkUrl != null) downloadUpdate(r); else linkDialog("StradaOS " + r.version, "Descarga la nueva versión desde:", r.pageUrl);
+                    // con clave de licencia: se descarga e instala aquí; sin clave, el APK está en Whop y la página explica los pasos
+                    if (r.apkUrl != null) downloadUpdate(r);
+                    else linkDialog("StradaOS Pro " + r.version, "Descarga la nueva versión desde tu cuenta de Whop, o escribe tu email de compra en Ajustes → Acerca de para que se instale sola. Esta página explica los pasos:", r.pageUrl);
                 }
             })
             .setNeutralButton("Omitir esta versión", new DialogInterface.OnClickListener() {
@@ -11941,6 +11918,71 @@ public class Main extends Activity {
         b.show();
     }
 
+    /** Texto para cada problema con la clave (códigos del API de Pro). */
+    private static String licenseError(String code) {
+        if ("invalid_key".equals(code) || "bad_request".equals(code)) return "Compra no encontrada";
+        if ("inactive".equals(code)) return "La compra no está activa";
+        if ("other_device".equals(code)) return "Ya activada en otra pantalla";
+        if ("network".equals(code)) return "Sin conexión con stradaos.com";
+        return "Error del servidor";
+    }
+
+    /** Escribir, cambiar o quitar la clave de licencia de Whop (se comprueba y se ata a esta pantalla). */
+    private void licenseDialog() {
+        final android.widget.EditText et = field();
+        et.setSingleLine(true);
+        et.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        et.setHint("tu@email.com");
+        et.setText(Updates.proKey(this));
+        et.setSelection(et.getText().length());
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (20 * s);
+        box.setPadding(pad, pad / 2, pad, 0);
+        TextView m = tv("Escribe el email con el que compraste StradaOS Pro en Whop. Cada compra sirve para una pantalla: queda atada a esta la primera vez. Para pasarla a otra pantalla, escríbenos.", 13, SOFT, false);
+        m.setSingleLine(false);
+        box.addView(m);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = (int) (12 * s);
+        box.addView(et, lp);
+        AlertDialog.Builder b = new TB(this, dlg()).setTitle("Activar actualizaciones").setView(box)
+            .setPositiveButton("Activar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                activateLicense(et.getText().toString().trim());
+            }})
+            .setNegativeButton("Cancelar", null);
+        if (Updates.proKey(this).length() > 0) b.setNeutralButton("Quitar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+            prefs.edit().remove("pro_key").apply();
+            Updates.lastLicenseError = null;
+            toast("Activación quitada");
+            if (settingsView != null) showSettings(settingsCat);
+        }});
+        b.show();
+    }
+
+    private void activateLicense(final String key) {
+        if (key.length() == 0) return;
+        toast("Buscando tu compra…");
+        new Thread(new Runnable() { public void run() {
+            final String err = Updates.activate(Main.this, key);
+            runOnUiThread(new Runnable() { public void run() {
+                if (err == null) {
+                    prefs.edit().putString("pro_key", key).remove("upd_skip").apply();
+                    Updates.lastLicenseError = null;
+                    toast("Actualizaciones activadas en esta pantalla");
+                    checkUpdates(true);
+                } else {
+                    new TB(Main.this, dlg()).setTitle(licenseError(err))
+                        .setMessage("other_device".equals(err) ? "Tu compra ya está activada en otra pantalla. Para pasarla a esta, escríbenos a support.stradaos@gmail.com con tu email de compra."
+                            : "network".equals(err) ? "Esta pantalla no logró conectarse con stradaos.com. Revisa el internet y vuelve a intentarlo."
+                            : "inactive".equals(err) ? "Whop dice que esta compra no está activa (cancelada, reembolsada o vencida)."
+                            : "No hay una compra de StradaOS Pro con ese email. Revisa que sea el mismo email de tu cuenta de Whop.")
+                        .setPositiveButton("OK", null).show();
+                }
+                if (settingsView != null) showSettings(settingsCat);
+            }});
+        }}).start();
+    }
+
     /** Descarga el APK y abre el instalador; si esta pantalla no puede conectarse, muestra el código QR. */
     private void downloadUpdate(final Updates.Release r) {
         if (!unknownSourcesOk()) return;
@@ -11948,12 +11990,14 @@ public class Main extends Activity {
         new Thread(new Runnable() { public void run() {
             File out = null;
             try {
-                if (r.apkUrl == null || !r.apkUrl.startsWith(Updates.APK_PREFIX)) throw new Exception("origen no permitido");
-                byte[] data = Net.get(r.apkUrl, 60000);
+                byte[] data;
+                if (r.apkUrl != null && r.apkUrl.equals(Updates.proApi(Main.this) + "/apk")) data = Updates.proDownload(Main.this, r);   // Pro con clave
+                else if (r.apkUrl != null && r.apkUrl.startsWith(Updates.APK_PREFIX)) data = Net.get(r.apkUrl, 60000);
+                else throw new Exception("origen no permitido");
                 File dir = getExternalFilesDir(null);
                 if (dir == null) dir = getFilesDir();
                 dir.mkdirs();
-                out = new File(dir, "StradaOS-" + r.version + ".apk");
+                out = new File(dir, "StradaOS-Pro-" + r.version + ".apk");
                 java.io.FileOutputStream os = new java.io.FileOutputStream(out);
                 os.write(data);
                 os.close();
@@ -11967,7 +12011,7 @@ public class Main extends Activity {
             final File f = out;
             runOnUiThread(new Runnable() { public void run() {
                 pd.dismiss();
-                if (f != null) installFile(f, "StradaOS " + r.version);
+                if (f != null) installFile(f, "StradaOS Pro " + r.version);
                 else linkDialog("Descárgala desde tu celular", "Esta pantalla no pudo descargar el archivo. Escanea el código, descarga el APK y pásalo por USB.", r.pageUrl);
             }});
         }}).start();
@@ -13311,11 +13355,6 @@ public class Main extends Activity {
             toggle(ve, "Usar la velocidad del escáner", "Con el escáner conectado, el inicio muestra la velocidad del carro en vez de la del GPS: más exacta y sin retraso",
                 prefs.getBoolean("obd_speed", true), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("obd_speed", i == 1).apply(); showSpeed(); showSettings(C_VEHICLE); }});
-            // Solo en StradaOS Prueba: ver el velocímetro con el auto simulado, para probar sin escáner
-            if (getPackageName().endsWith(".debug"))
-                toggle(ve, "Prueba: usar también el auto simulado", "Solo en StradaOS Prueba. Elige «Auto simulado» en Conexión y mira el inicio",
-                    prefs.getBoolean("obd_speed_demo", false), new IntCb() { public void on(int i) {
-                        prefs.edit().putBoolean("obd_speed_demo", i == 1).apply(); showSpeed(); showSettings(C_VEHICLE); }});
             LinearLayout pn = section(body, "Panel del vehículo");
             final String[] sides = {"auto", "left", "right"};
             segmented(pn, "Lado del panel", "Automático: del lado del reproductor (el del conductor)", new String[]{"Automático", "Izquierda", "Derecha"},

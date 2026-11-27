@@ -18,7 +18,7 @@ android {
         targetSdk 28
         versionCode 74
         versionName '2.37.0'
-        manifestPlaceholders = [appLabel: 'StradaOS']
+        manifestPlaceholders = [appLabel: 'StradaOS Pro']
     }
 
     signingConfigs {
@@ -43,8 +43,7 @@ android {
         // con la misma llave que la normal para que cada prueba nueva se instale encima de la anterior.
         debug {
             applicationIdSuffix '.debug'
-            versionNameSuffix '-prueba'
-            manifestPlaceholders = [appLabel: 'StradaOS Prueba']
+            manifestPlaceholders = [appLabel: 'StradaOS Pro']
             if (ksPath) signingConfig signingConfigs.release
         }
     }
@@ -67,7 +66,7 @@ android {
 
     applicationVariants.configureEach { variant ->
         variant.outputs.configureEach {
-            outputFileName = "StradaOS-${variant.versionName}.apk"
+            outputFileName = "StradaOS-Pro-${variant.versionName}.apk"
         }
     }
 }

@@ -1981,3 +1981,28 @@ Tapar el video sobre	Cover the video above
 Videos, YouTube y Netflix: sobre esta velocidad (o sin datos de velocidad) se tapa la imagen y el audio sigue. «Nunca»: no se tapa	Videos, YouTube and Netflix: above this speed (or with no speed data) the picture is covered and the audio keeps playing. "Never": it is never covered
 Sobre el límite de arriba. La ley prohíbe ver video mientras se conduce	Above the limit set above. The law forbids watching video while driving
 Nunca	Never
+Gratis para todos.	Free for everyone.
+Actualizar	Update
+Nueva versión de StradaOS Pro	New StradaOS Pro version
+Avisar de versiones nuevas	Notify me of new versions
+Una vez al día, con internet. Las versiones nuevas se descargan desde tu cuenta de Whop	Once a day, when online. New versions are downloaded from your Whop account
+Descarga la nueva versión desde tu cuenta de Whop. Esta página explica los pasos:	Download the new version from your Whop account. This page explains the steps:
+Sin activar	Not activated
+Activar actualizaciones	Activate updates
+Escribe el email con el que compraste en Whop para que las versiones nuevas se descarguen e instalen solas	Enter the email you bought with on Whop so new versions download and install by themselves
+Las versiones nuevas se descargan e instalan desde aquí	New versions download and install from here
+Compra no encontrada	Purchase not found
+La compra no está activa	The purchase isn't active
+Ya activada en otra pantalla	Already activated on another screen
+Sin conexión con stradaos.com	Can't reach stradaos.com
+Error del servidor	Server error
+Escribe el email con el que compraste StradaOS Pro en Whop. Cada compra sirve para una pantalla: queda atada a esta la primera vez. Para pasarla a otra pantalla, escríbenos.	Enter the email you used to buy StradaOS Pro on Whop. Each purchase works on one screen: it's tied to this one the first time. To move it to another screen, write to us.
+Quitar	Remove
+Activación quitada	Activation removed
+Buscando tu compra…	Looking for your purchase…
+Actualizaciones activadas en esta pantalla	Updates activated on this screen
+Tu compra ya está activada en otra pantalla. Para pasarla a esta, escríbenos a support.stradaos@gmail.com con tu email de compra.	Your purchase is already activated on another screen. To move it to this one, write to support.stradaos@gmail.com with your purchase email.
+Esta pantalla no logró conectarse con stradaos.com. Revisa el internet y vuelve a intentarlo.	This screen couldn't reach stradaos.com. Check the internet and try again.
+Whop dice que esta compra no está activa (cancelada, reembolsada o vencida).	Whop says this purchase isn't active (canceled, refunded or expired).
+No hay una compra de StradaOS Pro con ese email. Revisa que sea el mismo email de tu cuenta de Whop.	There's no StradaOS Pro purchase with that email. Check that it's the same email as your Whop account.
+Descarga la nueva versión desde tu cuenta de Whop, o escribe tu email de compra en Ajustes → Acerca de para que se instale sola. Esta página explica los pasos:	Download the new version from your Whop account, or enter your purchase email in Settings → About so it installs by itself. This page explains the steps:

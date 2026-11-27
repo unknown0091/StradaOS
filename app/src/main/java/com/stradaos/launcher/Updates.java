@@ -24,6 +24,95 @@ public class Updates {
     /** Único lugar del que se descarga el APK (los Releases del repositorio). */
     static final String APK_PREFIX = REPO_URL + "/releases/download/v";
 
+    /**
+     * StradaOS Pro: la versión nueva se anuncia en stradaos.com/pro/version.json. El APK no se descarga aquí: solo se
+     * vende por Whop, así que «Actualizar» abre la página de stradaos.com que explica cómo bajarlo desde la cuenta de Whop.
+     * La fuente http es para Android 4.x sin el cifrado moderno (solo si ninguna fuente segura respondió).
+     */
+    public static final String PRO_SITE = "https://www.stradaos.com";
+    public static final String PRO_UPDATE_PAGE = PRO_SITE + "/update";
+    static final String[] PRO_JSON_URLS = {
+        PRO_SITE + "/pro/version.json",
+        "https://stradaos.com/pro/version.json",
+        "http://www.stradaos.com/pro/version.json",
+    };
+
+    // ── Pro con clave de licencia de Whop (stradaos.com/api/pro, worker/index.js del sitio) ──
+    // Con una clave válida, la versión nueva se descarga e instala desde la app (verifyApk comprueba la firma).
+    // La clave queda atada a esta pantalla (Lic.id) la primera vez que se usa.
+    public static final String PRO_API = PRO_SITE + "/api/pro";
+
+    static String proApi(Context c) {
+        // solo en la versión de prueba: otro servidor (gancho «pro-api:»), p. ej. wrangler dev en la PC
+        String t = c.getPackageName().endsWith(".debug") ? c.getSharedPreferences("launcher", 0).getString("pro_api_test", "") : "";
+        return t.length() > 0 ? t : PRO_API;
+    }
+
+    static String proKey(Context c) { return c.getSharedPreferences("launcher", 0).getString("pro_key", ""); }
+
+    /** Llamada al API de Pro con la clave y el ID de la pantalla en cabeceras (no en la dirección). */
+    static byte[] proCall(Context c, String path, String method, String key, int timeoutMs) throws Exception {
+        java.net.HttpURLConnection h = Net.open(proApi(c) + path, timeoutMs);
+        try {
+            h.setRequestMethod(method);
+            h.setRequestProperty("X-License-Key", key);
+            h.setRequestProperty("X-Device-Id", Lic.id(c));
+            if ("POST".equals(method)) { h.setDoOutput(true); h.setFixedLengthStreamingMode(0); h.getOutputStream().close(); }
+            int code = h.getResponseCode();
+            java.io.InputStream in = code < 400 ? h.getInputStream() : h.getErrorStream();
+            if (in == null) throw new Exception("HTTP " + code);
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            in.close();
+            if (code != 200) throw new Exception("HTTP " + code + " " + new String(out.toByteArray(), "UTF-8"));
+            return out.toByteArray();
+        } finally { h.disconnect(); }
+    }
+
+    /** Activa la clave en esta pantalla. null = lista; si no, el código: invalid_key, inactive, other_device, network, server. */
+    public static String activate(Context c, String key) {
+        try {
+            JSONObject o = new JSONObject(new String(proCall(c, "/activate", "POST", key, 15000), "UTF-8"));
+            if (o.optBoolean("ok")) return null;
+            return o.optString("error", "server");
+        } catch (Throwable e) { return "network"; }
+    }
+
+    /** Versión nueva por el API (con clave). Lanza una excepción con el código si la clave no sirve. */
+    private static Release fromProApi(Context c, String key) throws Exception {
+        JSONObject o = new JSONObject(new String(proCall(c, "/latest", "GET", key, 15000), "UTF-8"));
+        if (!o.optBoolean("ok")) throw new LicenseException(o.optString("error", "server"));
+        Release r = new Release();
+        r.version = safeVersion(o.getString("version"));
+        r.notes = o.optString("notes", "");
+        r.pageUrl = PRO_UPDATE_PAGE;
+        r.apkUrl = proApi(c) + "/apk";
+        r.size = o.optLong("size", 0);
+        r.sha256 = o.optString("sha256", "");
+        return r;
+    }
+
+    /** Descarga el APK de Pro con la clave; comprueba tamaño y SHA-256 con lo que dijo /latest. */
+    public static byte[] proDownload(Context c, Release r) throws Exception {
+        byte[] d = proCall(c, "/apk", "GET", proKey(c), 120000);
+        if (r.size > 0 && d.length != r.size) throw new Exception("tamaño distinto");
+        if (r.sha256 != null && r.sha256.length() == 64) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] h = md.digest(d);
+            StringBuilder sb = new StringBuilder();
+            for (byte b : h) sb.append(String.format(java.util.Locale.US, "%02x", b & 0xff));
+            if (!sb.toString().equalsIgnoreCase(r.sha256)) throw new Exception("SHA-256 distinto");
+        }
+        return d;
+    }
+
+    static class LicenseException extends Exception { LicenseException(String code) { super(code); } }
+
+    /** Último problema con la clave (para avisar en Acerca de): null si la última vez sirvió. */
+    static String lastLicenseError;
+
     static final String[] JSON_URLS = {
         "https://raw.githubusercontent.com/" + OWNER + "/" + REPO + "/main/update.json",
         "https://cdn.jsdelivr.net/gh/" + OWNER + "/" + REPO + "@main/update.json",
@@ -36,6 +125,8 @@ public class Updates {
         public String notes = "";
         public String pageUrl = RELEASES_URL;
         public String apkUrl;
+        public long size;
+        public String sha256;
     }
 
     public interface Listener { void onResult(Release newer, String error); }
@@ -96,20 +187,43 @@ public class Updates {
                 // puede estar atrasada horas, y en Android 4.x algunas fuentes fallan por el cifrado.
                 Release r = null;
                 StringBuilder rep = new StringBuilder();
-                String[] names = {"GitHub", "GitHub (raw)", "jsDelivr", "jsDelivr (http)"};
+                // con clave: el API de Pro (descarga e instala sola); si la clave no sirve, el aviso público (Whop)
+                String key = proKey(ctx);
+                if (key.length() > 0) {
+                    try {
+                        Release c = fromProApi(ctx, key);
+                        lastLicenseError = null;
+                        rep.append("Pro (clave): ").append(c.version);
+                        lastReport = rep.toString();
+                        SharedPreferences p = ctx.getSharedPreferences("launcher", 0);
+                        p.edit().putLong("upd_last", System.currentTimeMillis()).putString("upd_latest", c.version).apply();
+                        c.source = "Pro";
+                        l.onResult(compare(c.version, currentVersion(ctx)) > 0 ? c : null, null);
+                        return;
+                    } catch (LicenseException e) {
+                        lastLicenseError = e.getMessage();
+                        rep.append("Pro (clave): ").append(e.getMessage()).append('\n');
+                    } catch (Throwable e) {
+                        rep.append("Pro (clave): ").append(shortErr(e)).append('\n');
+                    }
+                }
+                String[] names = {"stradaos.com", "stradaos.com (2)", "stradaos.com (http)"};
+                String[] urls = PRO_JSON_URLS;
+                // solo en la versión de prueba: otra dirección para probar sin publicar (gancho «upd-url:»)
+                String test = ctx.getPackageName().endsWith(".debug") ? ctx.getSharedPreferences("launcher", 0).getString("upd_test_url", "") : "";
+                if (test.length() > 0) { urls = new String[]{test}; names = new String[]{"prueba"}; }
                 boolean secureOk = false;
-                for (int i = 0; i <= JSON_URLS.length; i++) {
-                    boolean plain = i > 0 && JSON_URLS[i - 1].startsWith("http:");
-                    // la fuente sin cifrar (para Android 4.x) solo se consulta si ninguna fuente segura respondió
+                for (int i = 0; i < urls.length; i++) {
+                    boolean plain = urls[i].startsWith("http:");
                     if (plain && secureOk) continue;
                     Release c = null;
-                    try { c = i == 0 ? fromApi() : fromJson(ctx, JSON_URLS[i - 1]); }
+                    try { c = fromProJson(urls[i]); }
                     catch (Throwable e) { lastError = names[i] + ": " + e; rep.append(names[i]).append(": ").append(shortErr(e)).append('\n'); }
                     if (c == null) continue;
                     if (!plain) secureOk = true;
                     rep.append(names[i]).append(": ").append(c.version).append('\n');
                     if (r == null || compare(c.version, r.version) > 0) { r = c; r.source = names[i]; }
-                    if (i == 0) break; // la API de GitHub siempre está al día
+                    if (!plain) break;   // una fuente segura basta
                 }
                 lastReport = rep.toString().trim();
                 SharedPreferences p = ctx.getSharedPreferences("launcher", 0);
@@ -118,6 +232,24 @@ public class Updates {
                 l.onResult(compare(r.version, currentVersion(ctx)) > 0 ? r : null, null);
             }
         }).start();
+    }
+
+    /** stradaos.com/pro/version.json: {"version", "notes", "download_url"}. Sin APK: se descarga desde Whop. */
+    private static Release fromProJson(String url) throws Exception {
+        JSONObject o = new JSONObject(new String(Net.get(url, 10000), "UTF-8"));
+        Release r = new Release();
+        r.version = safeVersion(o.getString("version"));
+        r.notes = o.optString("notes", "");
+        String d = o.optString("download_url", "");
+        // solo páginas de stradaos.com o whop.com (y solo si llegó por una fuente cifrada)
+        r.pageUrl = url.startsWith("https://") && trustedPage(d) ? d : PRO_UPDATE_PAGE;
+        r.apkUrl = null;
+        return r;
+    }
+
+    static boolean trustedPage(String u) {
+        return u != null && (u.startsWith("https://www.stradaos.com/") || u.startsWith("https://stradaos.com/")
+                || u.startsWith("https://whop.com/"));
     }
 
     private static Release fromApi() throws Exception {
