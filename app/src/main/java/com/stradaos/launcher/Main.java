@@ -11975,6 +11975,7 @@ public class Main extends Activity {
                         .setMessage("other_device".equals(err) ? "Tu compra ya está activada en otra pantalla. Para pasarla a esta, escríbenos a support.stradaos@gmail.com con tu email de compra."
                             : "network".equals(err) ? "Esta pantalla no logró conectarse con stradaos.com. Revisa el internet y vuelve a intentarlo."
                             : "inactive".equals(err) ? "Whop dice que esta compra no está activa (cancelada, reembolsada o vencida)."
+                            : !"invalid_key".equals(err) && !"bad_request".equals(err) ? "stradaos.com no pudo comprobar tu compra con Whop ahora mismo. Vuelve a intentarlo más tarde; si sigue pasando, escríbenos a support.stradaos@gmail.com."
                             : "No hay una compra de StradaOS Pro con ese email. Revisa que sea el mismo email de tu cuenta de Whop.")
                         .setPositiveButton("OK", null).show();
                 }
