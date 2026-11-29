@@ -12,13 +12,13 @@ final class Prem {
 
     static final String[] IDS;
     static {
-        IDS = new String[4 + Px.THEMES.length];
-        IDS[0] = Aurora.ID; IDS[1] = Cobalto.ID; IDS[2] = Faro.ID; IDS[3] = Carbono.ID;
-        for (int i = 0; i < Px.THEMES.length; i++) IDS[4 + i] = Px.THEMES[i].id;
+        IDS = new String[6 + Px.THEMES.length];
+        IDS[0] = Aurora.ID; IDS[1] = Cobalto.ID; IDS[2] = Faro.ID; IDS[3] = Carbono.ID; IDS[4] = Cards.ID; IDS[5] = Cockpit.ID;
+        for (int i = 0; i < Px.THEMES.length; i++) IDS[6 + i] = Px.THEMES[i].id;
     }
     static String style = Aurora.ID;
 
-    static boolean known(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Faro.ID.equals(id) || Carbono.ID.equals(id) || Px.is(id); }
+    static boolean known(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Faro.ID.equals(id) || Carbono.ID.equals(id) || Cards.ID.equals(id) || Cockpit.ID.equals(id) || Px.is(id); }
 
     /** Todos los temas visuales son exclusivos de StradaOS Pro (Clásico es el tema gratis). */
     static boolean free(String id) { return false; }
@@ -37,15 +37,21 @@ final class Prem {
     static boolean carb() { return Carbono.ID.equals(style) || Px.is(style); }
     /** Uno de los diez temas Px (Rosa Seda, Lavanda, Sakura, Atardecer, Perla, Neón, Táctico, Acero, Volcán, Glaciar). */
     static boolean px() { return Px.is(style); }
-    /** Faro y Carbono comparten el mapa limpio, el buscador de arriba y las piezas de las tarjetas. */
-    static boolean faroFam() { return faro() || carb(); }
+    static boolean cards() { return Cards.ID.equals(style); }
+    static boolean cockpit() { return Cockpit.ID.equals(style); }
+    /** Faro, Carbono, los diez Px, Premium Cards y Sport Cockpit comparten el mapa limpio y las piezas de las tarjetas. */
+    static boolean faroFam() { return faro() || carb() || cards() || cockpit(); }
     /** Solo Aurora tiene «Solo mapa» (Cobalto y Faro son fijos). */
     static boolean mapOnlyOk() { return Aurora.ID.equals(style); }
 
-    static String name(String id) { Px.T pt = Px.get(id); if (pt != null) return pt.name; return Cobalto.ID.equals(id) ? "Cobalto" : Faro.ID.equals(id) ? "Faro" : Carbono.ID.equals(id) ? "Carbono" : "Aurora"; }
+    static String name(String id) { Px.T pt = Px.get(id); if (pt != null) return pt.name; return Cobalto.ID.equals(id) ? "Cobalto" : Faro.ID.equals(id) ? "Faro" : Carbono.ID.equals(id) ? "Carbono" : Cards.ID.equals(id) ? "Premium Cards" : Cockpit.ID.equals(id) ? "Sport Cockpit" : "Aurora"; }
     static String desc(String id) {
         Px.T pt = Px.get(id);
         if (pt != null) return pt.desc;
+        if (Cockpit.ID.equals(id))
+            return "Un tablero en píldora con tu color de acento: el velocímetro deportivo y el mapa redondos con el logo al medio, y la hora, el clima y la fecha en su pestaña. Desliza la píldora para agrandar el mapa o ver un video. Abajo, el reproductor con la carátula redonda y tus próximos mantenimientos (cámbialos de lado). La barra de apps va a un costado o abajo.";
+        if (Cards.ID.equals(id))
+            return "Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.";
         if (Carbono.ID.equals(id))
             return "Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.";
         if (Faro.ID.equals(id))
@@ -82,11 +88,15 @@ final class Prem {
         }
         Canvas c = new Canvas(b);
         if (px()) Px.paint(Px.cur(), c, bw, bh, light);
+        else if (cockpit()) Cockpit.paint(c, bw, bh, light, accent);
+        else if (cards()) Cards.paint(c, bw, bh, light, accent);
         else if (carb()) Carbono.paint(c, bw, bh, light, accent);
         else if (faro()) Faro.paint(c, bw, bh, light, accent);
         else if (cob()) Cobalto.paint(c, bw, bh, light, accent);
         else Aurora.paint(c, bw, bh, light, accent);
         if (px()) Aurora.grain(b, Px.cur().grain);
+        else if (cockpit()) Aurora.grain(b, Cockpit.grain(light));
+        else if (cards()) Aurora.grain(b, Cards.grain(light));
         else if (carb()) Carbono.texture(b, light);
         else if (faro()) Aurora.grain(b, Faro.grain(light)); else Aurora.grain(b, light);
         cache = b;

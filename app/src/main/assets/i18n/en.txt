@@ -2060,3 +2060,15 @@ Licencia StradaOS Pro	StradaOS Pro License
 Versión Free · Toca para activar con tu email de Whop	Free version · Tap to activate with your Whop email
 Una nueva vida para las pantallas Android del carro.	A new life for Android car head units.
 ★  En el mapa de StradaOS (Pro)	★  On the StradaOS map (Pro)
+Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.	Clean cards in three columns with your accent color: a tall player with big cover art (it slides away to one side and the map grows), the map with your city, a large clock, the weather for the coming days and your next maintenance with three app shortcuts. The app bar goes at the bottom or on one side.
+Acceso directo	Shortcut
+Cambiar la app	Change app
+Quitar el acceso	Remove shortcut
+No se pudo abrir la app. Déjala presionada para elegir otra.	Couldn't open the app. Long-press it to choose another one.
+Está oculta en Barra de apps → Diseño de la barra. A los costados, las tarjetas llegan hasta abajo.	It's hidden in App bar → Bar layout. On the sides, the cards reach all the way down.
+A los costados, las tarjetas llegan hasta abajo.	On the sides, the cards reach all the way down.
+Un tablero en píldora con tu color de acento: el velocímetro deportivo y el mapa redondos con el logo al medio, y la hora, el clima y la fecha en su pestaña. Desliza la píldora para agrandar el mapa o ver un video. Abajo, el reproductor con la carátula redonda y tus próximos mantenimientos (cámbialos de lado). La barra de apps va a un costado o abajo.	A pill-shaped dashboard with your accent color: the sporty speedometer and the map in circles with the logo in the middle, plus the time, weather and date on its tab. Swipe the pill to enlarge the map or watch a video. Below, the player with round cover art and your upcoming maintenance (swap their sides). The app bar goes on one side or at the bottom.
+Próximos mantenimientos	Upcoming maintenance
+Los mantenimientos van del otro lado.	Maintenance goes on the other side.
+A un costado o abajo de todo.	On one side or along the bottom.
+Está oculta en Barra de apps → Diseño de la barra.	It's hidden in App bar → Bar layout.
