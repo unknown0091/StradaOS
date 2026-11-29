@@ -171,8 +171,8 @@ async function handleLegacyActivate(request, env) {
 }
 
 /**
- * Queries Whop API for memberships matching the buyer's email.
- * Supports One-Time (Lifetime / completed) and Active memberships.
+ * Queries Whop v1 REST API (`api.whop.com/api/v1`) for memberships matching the buyer's email.
+ * Supports One-Time (Lifetime / status="completed") and Active memberships.
  */
 async function checkWhopPurchaseByEmail(email, env) {
   if (!env.WHOP_API_KEY || env.WHOP_API_KEY.includes("replace_with_")) {
@@ -183,53 +183,82 @@ async function checkWhopPurchaseByEmail(email, env) {
     return { ok: false, error: "server" };
   }
 
+  const headers = {
+    Authorization: `Bearer ${env.WHOP_API_KEY}`,
+    Accept: "application/json",
+  };
+
   const allowedProducts = (env.WHOP_PRODUCT_ID || "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
 
-  // Query Whop v5/v2 memberships filtered by email (with fallback to v2 members search)
-  const endpoints = [
-    `https://api.whop.com/api/v5/company/memberships?email=${encodeURIComponent(email)}&per=50`,
-    `https://api.whop.com/api/v2/memberships?email=${encodeURIComponent(email)}&per=50`,
-  ];
-
-  let items = null;
-  for (const ep of endpoints) {
-    const res = await fetch(ep, {
-      headers: {
-        Authorization: `Bearer ${env.WHOP_API_KEY}`,
-        Accept: "application/json",
-      },
-    });
-    if (res.status === 404) continue;
-    if (!res.ok) continue;
-    const data = await res.json();
-    if (Array.isArray(data?.data)) {
-      items = data.data;
-      break;
-    }
+  // Step 1: Look up member(s) by email via Whop v1 Members API
+  const mbrRes = await fetch(
+    `https://api.whop.com/api/v1/members?first=25&query=${encodeURIComponent(email)}`,
+    { headers }
+  );
+  if (!mbrRes.ok) {
+    return { ok: false, error: "whop_error" };
   }
-
-  if (!items) return { ok: false, error: "whop_error" };
-
-  // Filter to exact buyer email (defensive check) & optional product filter
-  const matching = items.filter((m) => {
-    const mEmail = normEmail(m.email || m.user?.email || m.member?.email || "");
-    if (mEmail && mEmail !== email) return false;
-    const prodId = m.product_id || m.product?.id || "";
-    if (allowedProducts.length > 0 && prodId && !allowedProducts.includes(prodId)) return false;
-    return true;
+  const mbrJson = await mbrRes.json();
+  const allMembers = Array.isArray(mbrJson?.data) ? mbrJson.data : [];
+  const matchingMembers = allMembers.filter((m) => {
+    const mEmail = normEmail(m.email || m.user?.email || "");
+    return mEmail === email;
   });
 
-  if (matching.length === 0) {
+  if (matchingMembers.length === 0) {
     return { ok: false, error: "not_found" };
   }
 
-  // For One-Time (Lifetime) purchases on Whop, status is "completed" or "active" (and valid === true)
-  const validStatuses = new Set(["active", "completed", "trialing"]);
-  const hasValid = matching.some(
-    (m) => m.valid === true || validStatuses.has(String(m.status || "").toLowerCase())
+  const memberIds = new Set(matchingMembers.map((m) => m.id).filter(Boolean));
+  const userIds = Array.from(
+    new Set(matchingMembers.map((m) => m.user?.id || m.buyer_account_id).filter(Boolean))
+  );
+
+  // Step 2: Fetch memberships for matched user_id(s) (and filter to WHOP_PRODUCT_ID if configured)
+  const memberships = [];
+  for (const uid of userIds) {
+    let url = `https://api.whop.com/api/v1/memberships?first=50&user_ids=${encodeURIComponent(uid)}`;
+    if (allowedProducts.length === 1) {
+      url += `&product_ids=${encodeURIComponent(allowedProducts[0])}`;
+    }
+    const memRes = await fetch(url, { headers });
+    if (!memRes.ok) return { ok: false, error: "whop_error" };
+    const memJson = await memRes.json();
+    if (Array.isArray(memJson?.data)) memberships.push(...memJson.data);
+  }
+
+  // Fallback if a member record had no user.id attached
+  if (userIds.length === 0 && memberIds.size > 0) {
+    let url = `https://api.whop.com/api/v1/memberships?first=50`;
+    if (allowedProducts.length === 1) {
+      url += `&product_ids=${encodeURIComponent(allowedProducts[0])}`;
+    }
+    const memRes = await fetch(url, { headers });
+    if (memRes.ok) {
+      const memJson = await memRes.json();
+      if (Array.isArray(memJson?.data)) {
+        memberships.push(...memJson.data.filter((m) => memberIds.has(m.member_id)));
+      }
+    }
+  }
+
+  const productMatched = memberships.filter((m) => {
+    const prodId = m.product_id || m.product?.id || "";
+    if (allowedProducts.length > 0 && prodId && !allowedProducts.includes(prodId)) return false;
+    return userIds.includes(m.user_id) || memberIds.has(m.member_id);
+  });
+
+  if (productMatched.length === 0) {
+    return { ok: false, error: "not_found" };
+  }
+
+  // Whop One-Time (Lifetime) purchases have status === "completed"; subscriptions have "active" / "trialing"
+  const validStatuses = new Set(["completed", "active", "trialing"]);
+  const hasValid = productMatched.some((m) =>
+    validStatuses.has(String(m.status || "").toLowerCase())
   );
 
   if (!hasValid) {
