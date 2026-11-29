@@ -18,7 +18,7 @@ android {
         targetSdk 28
         versionCode 74
         versionName '2.37.0'
-        manifestPlaceholders = [appLabel: 'StradaOS Pro']
+        manifestPlaceholders = [appLabel: 'StradaOS']
     }
 
     signingConfigs {
@@ -43,7 +43,7 @@ android {
         // con la misma llave que la normal para que cada prueba nueva se instale encima de la anterior.
         debug {
             applicationIdSuffix '.debug'
-            manifestPlaceholders = [appLabel: 'StradaOS Pro']
+            manifestPlaceholders = [appLabel: 'StradaOS']
             if (ksPath) signingConfig signingConfigs.release
         }
     }

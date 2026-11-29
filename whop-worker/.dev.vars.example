@@ -1,0 +1,6 @@
+WHOP_API_KEY=apik_replace_with_your_whop_api_key
+WHOP_PRODUCT_ID=prod_replace_with_your_whop_product_id
+RESEND_API_KEY=re_replace_with_your_resend_api_key
+OTP_FROM_EMAIL=StradaOS <noreply@stradaos.com>
+OTP_HMAC_SECRET=replace_with_64_char_random_hex_secret
+PRO_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nREPLACE_WITH_YOUR_PKCS8_RSA_PRIVATE_KEY\n-----END PRIVATE KEY-----"

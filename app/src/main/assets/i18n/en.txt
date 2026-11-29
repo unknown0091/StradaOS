@@ -2007,3 +2007,56 @@ Whop dice que esta compra no está activa (cancelada, reembolsada o vencida).	Wh
 No hay una compra de StradaOS Pro con ese email. Revisa que sea el mismo email de tu cuenta de Whop.	There's no StradaOS Pro purchase with that email. Check that it's the same email as your Whop account.
 Descarga la nueva versión desde tu cuenta de Whop, o escribe tu email de compra en Ajustes → Acerca de para que se instale sola. Esta página explica los pasos:	Download the new version from your Whop account, or enter your purchase email in Settings → About so it installs by itself. This page explains the steps:
 stradaos.com no pudo comprobar tu compra con Whop ahora mismo. Vuelve a intentarlo más tarde; si sigue pasando, escríbenos a support.stradaos@gmail.com.	stradaos.com couldn't check your purchase with Whop right now. Try again later; if it keeps happening, write to support.stradaos@gmail.com.
+Desbloquear Pro	Unlock Pro
+Incluido en StradaOS Pro (compra única de por vida). Actívalo con tu email de Whop.	Included in StradaOS Pro (one-time lifetime purchase). Activate it with your Whop email.
+Función Pro:	Pro feature:
+Compra única (Lifetime) en Whop: desbloquea todos los temas (Aurora, Cobalto, Faro, Carbono y más), colores de acento, packs de íconos, personalización de la barra, escáner OBD-II, navegación integrada, mapas sin conexión, reproductor de video, YouTube/Netflix y recordatorios de mantenimiento.	One-time (Lifetime) purchase on Whop: unlocks all themes (Aurora, Cobalt, Faro, Carbono and more), accent colors, icon packs, dock customization, OBD-II scanner, built-in navigation, offline maps, video player, YouTube/Netflix and maintenance reminders.
+1. Escanea el código QR o entra a {} para comprar StradaOS Pro.	1. Scan the QR code or visit {} to buy StradaOS Pro.
+2. Toca «Activar con email», escribe el email de tu compra en Whop y el código OTP de 6 dígitos que llegará a tu correo. Después funciona sin internet.	2. Tap "Activate with email", enter your Whop purchase email and the 6-digit OTP code sent to your inbox. Works offline afterwards.
+Activar con email	Activate with email
+Prueba: Desbloquear Pro	Test: Unlock Pro
+Modo prueba: StradaOS Pro activado	Test mode: StradaOS Pro activated
+Escribe el email con el que compraste StradaOS Pro en Whop. Te enviaremos un código de verificación de 6 dígitos a tu correo (necesitas internet solo esta vez).	Enter the email you used to buy StradaOS Pro on Whop. We'll send a 6-digit verification code to your inbox (internet needed only this once).
+ID de esta pantalla: {}	This screen's ID: {}
+Activar StradaOS Pro	Activate StradaOS Pro
+Enviar código OTP	Send OTP code
+Escribe un email válido	Enter a valid email
+Comprobando compra en Whop y enviando código…	Checking Whop purchase and sending code…
+Whop dice que esta compra no está activa (cancelada o reembolsada).	Whop says this purchase isn't active (canceled or refunded).
+Espera unos segundos antes de pedir otro código.	Wait a few seconds before requesting another code.
+stradaos.com no pudo comprobar tu compra con Whop o enviar el código ahora mismo. Vuelve a intentarlo más tarde.	stradaos.com couldn't check your purchase with Whop or send the code right now. Try again later.
+Enviamos un código de 6 dígitos a {}. Escríbelo abajo para activar StradaOS Pro de por vida en esta pantalla:	We sent a 6-digit code to {}. Enter it below to activate StradaOS Pro for life on this screen:
+Código de verificación (OTP)	Verification code (OTP)
+Verificar y activar	Verify & activate
+Reenviar código	Resend code
+El código tiene 6 números	The code must be 6 digits
+Verificando código…	Verifying code…
+¡StradaOS Pro activado!	StradaOS Pro activated!
+¡Listo!	Done!
+El código ingresado no es correcto. Revísalo e inténtalo de nuevo.	The code entered is incorrect. Check it and try again.
+El código venció. Toca «Reenviar código» para recibir uno nuevo.	The code expired. Tap "Resend code" to get a new one.
+No se pudo activar	Activation failed
+No se pudo verificar el código. Inténtalo de nuevo.	Couldn't verify the code. Please try again.
+StradaOS Pro · Activado	StradaOS Pro · Activated
+Activado con {} · Todos los temas, OBD-II, navegación, mapas sin conexión, video y mantenimientos desbloqueados.	Activated with {} · All themes, OBD-II, navigation, offline maps, video and maintenance unlocked.
+Desbloquea Aurora y todos los temas Pro, colores de acento, packs de íconos, escáner OBD-II, navegación integrada, mapas sin conexión, video y mantenimientos.	Unlock Aurora and all Pro themes, accent colors, icon packs, OBD-II scanner, built-in navigation, offline maps, video and maintenance reminders.
+Ver StradaOS Pro	View StradaOS Pro
+Quitar activación	Remove activation
+Prueba: Volver a Free	Test: Switch to Free
+Prueba: Probar Pro	Test: Try Pro
+Personalizar barra de apps	Customize app bar
+Navegación integrada	Built-in navigation
+Colores de acento	Accent colors
+Packs de íconos	Icon packs
+Diseño personalizado	Custom layout
+Velocímetro analógico y mixto	Analog & mixed speedometer
+Reproductor de video	Video player
+Mapas sin conexión	Offline maps
+Recordatorios de mantenimiento	Maintenance reminders
+Mantenimientos (StradaOS Pro)	Maintenance (StradaOS Pro)
+Recordatorios de cambio de aceite y servicios	Oil change & service reminders
+Registra el kilometraje y recibe avisos de aceite, filtros, SOAT, llantas y más · Incluido en StradaOS Pro	Track mileage and get alerts for oil, filters, insurance, tires and more · Included in StradaOS Pro
+Licencia StradaOS Pro	StradaOS Pro License
+Versión Free · Toca para activar con tu email de Whop	Free version · Tap to activate with your Whop email
+Una nueva vida para las pantallas Android del carro.	A new life for Android car head units.
+★  En el mapa de StradaOS (Pro)	★  On the StradaOS map (Pro)

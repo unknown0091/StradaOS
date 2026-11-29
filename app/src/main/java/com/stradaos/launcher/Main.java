@@ -762,10 +762,10 @@ public class Main extends Activity {
                     testKmhOn = !"x".equals(k);
                     testKmh = "nan".equals(k) || !testKmhOn ? Float.NaN : Float.parseFloat(k);
                 }
-                // «pro-api:http://10.0.2.2:8787/api/pro» usa otro servidor para la clave (wrangler dev); «pro-api:» vuelve a stradaos.com
+                // «pro-api:http://10.0.2.2:8787/api/pro» usa otro servidor para Pro (wrangler dev); «pro-api:» vuelve a stradaos.com
                 else if (v.startsWith("pro-api:")) prefs.edit().putString("pro_api_test", v.substring(8)).apply();
-                // «pro-clave:XXXX» activa esa clave como si la escribiera la persona
-                else if (v.startsWith("pro-clave:")) activateLicense(v.substring(10));
+                else if (v.startsWith("pro-test:")) { prefs.edit().putBoolean("pro_debug_unlock", v.endsWith("1")).apply(); applyAccent(); rebuild(); }
+                else if ("pro-activar".equals(v)) proEmailDialog();
                 // «upd-url:http://10.0.2.2:8000/version.json» prueba el aviso de versión nueva; «upd-url:» vuelve a stradaos.com
                 else if (v.startsWith("upd-url:")) { prefs.edit().putString("upd_test_url", v.substring(8)).remove("upd_skip").apply(); checkUpdates(true); }
                 else if ("web:youtube".equals(v)) openWebPlayer(YtCard.YOUTUBE);
@@ -884,10 +884,8 @@ public class Main extends Activity {
                     applyPremium(v.length() > 13 ? v.substring(13) : null);
                 }
                 else if (v.startsWith("lic-prueba:")) prefs.edit().putBoolean("lic_test", v.endsWith("1")).apply();
-                else if (v.startsWith("desbloquear:")) unlockDialog(v.substring(12));
+                else if (v.startsWith("desbloquear:")) showProDialog(v.substring(12));
                 else if (v.startsWith("paquete:")) Prem.forceBundle = v.endsWith("1");
-                else if (v.startsWith("lic-codigo:")) checkCode(Faro.ID, v.substring(11));
-                else if ("lic-usb".equals(v)) importLicense(Faro.ID);
                 else if ("solo-mapa-anim".equals(v)) toggleMapOnly();
                 else if (v.startsWith("foto-demo:")) {
                     // foto-demo:recorte (fondo transparente), foto-demo:normal (con fondo), «foto-demo:» la quita
@@ -1358,25 +1356,26 @@ public class Main extends Activity {
             root.setPadding(0, 0, 0, 0);
             root.setBackgroundColor(BG);
         }
-        // Diseño del inicio (Ajustes → Apariencia → Diseño del inicio)
-        String dm = prefs.getString("dock_mode", "normal");
+        // Diseño del inicio: en la versión Free se usa siempre el tema Clásico (3 tarjetas + barra de 7 botones)
+        final boolean isPro = Pro.isUnlocked(this);
+        String dm = isPro ? prefs.getString("dock_mode", "normal") : "normal";
         sideDock = "side".equals(dm);
         compactDock = "compact".equals(dm);
         noDock = "none".equals(dm);   // 2.19 (MIGSGx #12): sin barra; el botón Apps va arriba junto al engranaje
-        dockCount = Math.max(4, Math.min(10, prefs.getInt("dock_count", 7)));
+        dockCount = isPro ? Math.max(4, Math.min(10, prefs.getInt("dock_count", 7))) : 7;
         int fs = prefs.getInt("font_size", 1);
         FONT = fs == 0 ? 0.9f : fs == 2 ? 1.12f : fs == 3 ? 1.25f : 1f;
-        playerLeft = "left".equals(prefs.getString("player_side", "right"));
-        showCar = prefs.getBoolean("show_car", true);
+        playerLeft = isPro && "left".equals(prefs.getString("player_side", "right"));
+        showCar = !isPro || prefs.getBoolean("show_car", true);
         showMap = true;   // «ocultar el mapa» del PR #35 queda para más adelante
-        if (Nav.active != null && !"internal".equals(prefs.getString("nav_app", null))) {
+        if (Nav.active != null && (!isPro || !"internal".equals(prefs.getString("nav_app", null)))) {
             Nav.stop(this);
             LiveMapView.headingUp = prefs.getBoolean("map_heading", false);
         }
         // 2.18: ocultar el reproductor (el mapa gana espacio), la velocidad y el servicio (carros sin GPS) y el aceite
-        showPlayer = prefs.getBoolean("show_player", true);
+        showPlayer = !isPro || prefs.getBoolean("show_player", true);
         carSpeed = prefs.getBoolean("car_speed", true);
-        oilHome = carSpeed && prefs.getBoolean("oil_home", true);
+        oilHome = isPro && carSpeed && prefs.getBoolean("oil_home", true);
         // barra lateral: del lado del reproductor (como siempre) o fija a la izquierda / derecha (2.17, Druids07)
         String rs = prefs.getString("rail_side", "auto");
         railLeft = "left".equals(rs) || (!"right".equals(rs) && playerLeft);
@@ -1857,7 +1856,7 @@ public class Main extends Activity {
         carCard = card;
         // barra de abajo compacta: la foto crece y la velocidad baja; sin velocidad (carros sin GPS) la foto llena el resto
         // 2.20: velocímetro analógico o mixto: el recuadro de la velocidad crece 70 y la foto se achica lo mismo
-        final int speedo = carSpeed ? prefs.getInt("speedo", 0) : 0;
+        final int speedo = carSpeed && Pro.isUnlocked(this) ? prefs.getInt("speedo", 0) : 0;
         // 2.20.1: el velocímetro analógico ocupa todo el ancho y el mantenimiento va debajo, dentro del arco
         // el recuadro y la foto quedan del tamaño de la 2.20; adentro, velocímetro centrado y barrita de mantenimiento abajo
         final float gx = speedo > 0 ? 70 : 0;
@@ -1976,7 +1975,7 @@ public class Main extends Activity {
     private long odoSavedAt;
 
     private float odoKm() { return prefs.getFloat("odo_base_km", 0) + prefs.getFloat("odo_gps_m", 0) / 1000f; }
-    private boolean oilOn() { return prefs.getBoolean("oil_on", false); }
+    private boolean oilOn() { return Pro.isUnlocked(this) && prefs.getBoolean("oil_on", false); }
     private float oilNextKm() { return prefs.getFloat("oil_last_km", 0) + prefs.getFloat("oil_interval_km", 5000); }
     private float toUnit(float km) { return useMph() ? km * 0.621371f : km; }
     private float fromUnit(float v) { return useMph() ? v / 0.621371f : v; }
@@ -2373,6 +2372,7 @@ public class Main extends Activity {
 
     private List<org.json.JSONObject> maint() {
         List<org.json.JSONObject> out = new ArrayList<org.json.JSONObject>();
+        if (!Pro.isUnlocked(this)) return out;
         try {
             org.json.JSONArray a = new org.json.JSONArray(prefs.getString("maint", "[]"));
             for (int i = 0; i < a.length(); i++) out.add(a.getJSONObject(i));
@@ -3040,8 +3040,9 @@ public class Main extends Activity {
         startCenterPager();
     }
 
-    /** «Mapa y video» en la tarjeta del centro (el «Los tres» de una prueba anterior cuenta como «Mapa y video»). */
+    /** «Mapa y video» en la tarjeta del centro (exclusivo de StradaOS Pro). */
     private boolean centerVideo() {
+        if (!Pro.isUnlocked(this)) return false;
         String cc = prefs.getString("center_card", "map");
         return "both".equals(cc) || "all".equals(cc);
     }
@@ -4059,8 +4060,9 @@ public class Main extends Activity {
         return DOCK_FNS[DOCK_FNS.length - 1];
     }
 
-    /** Lo que hace el botón N: "app:…" o "fn:…". Si la app elegida ya no está instalada, vuelve a lo de siempre. */
+    /** Lo que hace el botón N: en versión Free queda fijo a los botones por defecto; en Pro es personalizable. */
     private String dockTarget(int i) {
+        if (!Pro.isUnlocked(this)) return "fn:" + dockDefault(i);
         String t = prefs.getString("dock_" + i, null);
         if (t != null && t.startsWith("app:")) {
             ComponentName cn = ComponentName.unflattenFromString(t.substring(4));
@@ -4071,7 +4073,7 @@ public class Main extends Activity {
     }
 
     private String dockName(int i) {
-        String custom = prefs.getString("dock_" + i + "_name", "").trim();
+        String custom = Pro.isUnlocked(this) ? prefs.getString("dock_" + i + "_name", "").trim() : "";
         if (custom.length() > 0) return custom;
         String t = dockTarget(i);
         if (t.startsWith("app:")) return labelOf(t.substring(4));
@@ -4079,8 +4081,9 @@ public class Main extends Activity {
         return "web".equals(id) ? "Navegador" : dockFn(id)[1];
     }
 
-    /** Pack de íconos elegido (2.19); null = íconos de siempre. */
+    /** Pack de íconos elegido (solo StradaOS Pro); null = íconos de siempre. */
     private IconPack iconPack() {
+        if (!Pro.isUnlocked(this)) return null;
         String p = prefs.getString("icon_pack", "");
         if (p.length() == 0) return null;
         IconPack ip = IconPack.get(this, p);
@@ -4444,15 +4447,9 @@ public class Main extends Activity {
         return id != null && premiumUnlocked(id);
     }
 
-    /** Aurora y Cobalto son gratis para todos desde la 2.24. Los temas siguientes: en StradaOS Prueba sin código
-     *  y, en la versión normal, con el código atado al ID de la pantalla (Fase 3). */
+    /** Todos los temas visuales (Aurora, Cobalto, Faro, Carbono y Px) pertenecen a StradaOS Pro. */
     private boolean premiumUnlocked(String id) {
-        return Prem.known(id) && (Prem.free(id) || debugUnlock() || Lic.has(this, id));
-    }
-
-    /** StradaOS Prueba aplica los temas sin código, salvo que se quiera probar el desbloqueo como en la versión normal. */
-    private boolean debugUnlock() {
-        return getPackageName().endsWith(".debug") && !prefs.getBoolean("lic_test", false);
+        return Prem.known(id) && Pro.isUnlocked(this);
     }
 
     /** Tarjeta translúcida con un borde fino de luz. */
@@ -4697,7 +4694,7 @@ public class Main extends Activity {
         float stripH = 38, stripY = hh - stripH - 14;
         float top = 36, gh = carSpeed ? Math.min(hh * 0.42f, w * 0.78f) : 0;
         // velocímetro
-        final int speedo = carSpeed ? prefs.getInt("speedo", 0) : 0;
+        final int speedo = carSpeed && Pro.isUnlocked(this) ? prefs.getInt("speedo", 0) : 0;
         LinearLayout sv = new LinearLayout(this);
         sv.setBaselineAligned(true);
         sv.setGravity(Gravity.CENTER);
@@ -6679,7 +6676,7 @@ public class Main extends Activity {
         premHeadViews.add(card);
         float m = 14;
         // velocímetro elegido en Pantalla de inicio: digital (número) o analógico / mixto (el aro de StradaOS)
-        final int speedo = carSpeed ? prefs.getInt("speedo", 0) : 0;
+        final int speedo = carSpeed && Pro.isUnlocked(this) ? prefs.getInt("speedo", 0) : 0;
         float stripH = 34, stripY = hh - stripH - 8;
         carTv = tv(prefs.getString("car_name", "Mi vehículo"), 11, MUTED, true);
         LinearLayout g = new LinearLayout(this);
@@ -6946,7 +6943,7 @@ public class Main extends Activity {
             btn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { applyPremium(inUse ? null : id); } });
             if (!inUse) cell.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { applyPremium(id); } });
         } else {
-            TextView btn = tv("Desbloquear", 14, 0xFFFFFFFF, true);
+            TextView btn = tv("Desbloquear Pro", 14, 0xFFFFFFFF, true);
             btn.setText(btn.getText() + " ");
             btn.setEllipsize(null);
             btn.setGravity(Gravity.CENTER);
@@ -6955,22 +6952,20 @@ public class Main extends Activity {
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
             blp.topMargin = (int) (10 * s);
             info.addView(btn, blp);
-            View.OnClickListener open = new View.OnClickListener() { public void onClick(View v) { unlockDialog(id); } };
+            View.OnClickListener open = new View.OnClickListener() { public void onClick(View v) { showProDialog(Prem.name(id)); } };
             btn.setOnClickListener(open);
             cell.setOnClickListener(open);
-            TextView soon = tv(Prem.bundle() ? "Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis."
-                : "Se desbloquea con una donación. Todas las funciones de StradaOS siguen siendo gratis.", 11, MUTED, false);
+            TextView soon = tv("Incluido en StradaOS Pro (compra única de por vida). Actívalo con tu email de Whop.", 11, MUTED, false);
             multiLine(soon);
             soon.setPadding(0, (int) (8 * s), 0, 0);
             info.addView(soon);
         }
     }
 
-    // ── Desbloqueo con donación (Fase 3, 2.27): ID de la pantalla → donación en Ko-fi → código STRD-XXXX-XXXX ──
+    // ── StradaOS Pro (Whop Lifetime + Email & 6-digit OTP) ──
 
-    private void unlockDialog(final String id) {
-        String du = Updates.donateUrl(this);
-        final String url = du.startsWith("https://ko-fi.com/") ? du : "https://ko-fi.com/stradaos";
+    private void showProDialog(String feature) {
+        final String url = Pro.BUY_URL;
         LinearLayout box = new LinearLayout(this);
         box.setGravity(Gravity.CENTER_VERTICAL);
         int pad = (int) (20 * s);
@@ -6979,117 +6974,174 @@ public class Main extends Activity {
         boolean narrow = dm.widthPixels < dm.heightPixels;
         box.setOrientation(narrow ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         ImageView qr = new ImageView(this);
-        qr.setImageBitmap(qrBitmap(url, (int) (170 * s)));
-        box.addView(qr, new LinearLayout.LayoutParams((int) (170 * s), (int) (170 * s)));
+        qr.setImageBitmap(qrBitmap(url, (int) (165 * s)));
+        box.addView(qr, new LinearLayout.LayoutParams((int) (165 * s), (int) (165 * s)));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(narrow ? 0 : (int) (20 * s), narrow ? (int) (14 * s) : 0, 0, 0);
-        final boolean pack = Prem.bundle();   // con dos o más temas de pago: 8 USD por dos
-        TextView m1 = tv(I18n.t(pack ? "1. Dona en Ko-fi 5 USD por un tema o 8 USD por dos: escanea el código con tu celular o entra a {}."
-            : "1. Dona 5 USD en Ko-fi: escanea el código con tu celular o entra a {}.").replace("{}", url.replace("https://", "")), 13, SOFT, false);
+        if (feature != null && feature.length() > 0) {
+            TextView ft = tv(I18n.t("Función Pro:") + " " + I18n.t(feature), 13, RED, true);
+            multiLine(ft);
+            ft.setPadding(0, 0, 0, (int) (6 * s));
+            col.addView(ft);
+        }
+        TextView m1 = tv("Compra única (Lifetime) en Whop: desbloquea todos los temas (Aurora, Cobalto, Faro, Carbono y más), colores de acento, packs de íconos, personalización de la barra, escáner OBD-II, navegación integrada, mapas sin conexión, reproductor de video, YouTube/Netflix y recordatorios de mantenimiento.", 13, SOFT, false);
         multiLine(m1);
+        m1.setMaxLines(10);
         col.addView(m1);
-        TextView m2 = tv(pack ? "2. En el mensaje de la donación escribe el ID de esta pantalla y qué temas quieres:"
-            : "2. En el mensaje de la donación escribe el ID de esta pantalla:", 13, SOFT, false);
+        TextView m2 = tv(I18n.t("1. Escanea el código QR o entra a {} para comprar StradaOS Pro.").replace("{}", url.replace("https://", "")), 12, MUTED, false);
         multiLine(m2);
         m2.setPadding(0, (int) (10 * s), 0, (int) (4 * s));
         col.addView(m2);
-        TextView idv = tv("", 24, RED, true);
-        idv.setText(Lic.shown(this));
-        idv.setPadding(0, 0, 0, (int) (4 * s));
-        col.addView(idv);
-        TextView m3 = tv("3. Te enviamos un código STRD-XXXX-XXXX, casi siempre el mismo día. Escríbelo en «Tengo un código».", 13, SOFT, false);
+        TextView m3 = tv("2. Toca «Activar con email», escribe el email de tu compra en Whop y el código OTP de 6 dígitos que llegará a tu correo. Después funciona sin internet.", 12, MUTED, false);
         multiLine(m3);
-        m3.setPadding(0, (int) (6 * s), 0, 0);
         col.addView(m3);
-        TextView m4 = tv("El tema queda en esta pantalla. Si cambias de radio o la restableces, escríbenos con el ID nuevo y te enviamos otro código sin costo.", 11, MUTED, false);
-        multiLine(m4);
-        m4.setPadding(0, (int) (10 * s), 0, 0);
-        col.addView(m4);
         box.addView(col, narrow ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(0, -2, 1f));
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(box);
-        new TB(this, dlg()).wide()
-            .setTitle(I18n.t("Desbloquear {}").replace("{}", Prem.name(id)))
+        AlertDialog.Builder b = new TB(this, dlg()).wide()
+            .setTitle("StradaOS Pro")
             .setView(sv)
-            .setPositiveButton("Tengo un código", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) { codeDialog(id); } })
-            .setNeutralButton("Archivo por USB", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) { importLicense(id); } })
-            .setNegativeButton("Cerrar", null)
-            .show();
+            .setPositiveButton("Activar con email", new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) { proEmailDialog(); } })
+            .setNegativeButton("Cerrar", null);
+        if (getPackageName().endsWith(".debug")) {
+            b.setNeutralButton("Prueba: Desbloquear Pro", new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) {
+                    prefs.edit().putBoolean("pro_debug_unlock", true).apply();
+                    Pro.clearCache();
+                    applyAccent();
+                    rebuild();
+                    toast("Modo prueba: StradaOS Pro activado");
+                }
+            });
+        }
+        b.show();
     }
 
-    private void codeDialog(final String id) {
+    private void proEmailDialog() {
         final android.widget.EditText et = field();
         et.setSingleLine(true);
-        et.setHint("STRD-XXXX-XXXX");
-        et.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-            | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        et.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        et.setHint("tu@email.com");
+        String saved = prefs.getString("pro_last_email", Updates.proKey(this));
+        et.setText(saved);
+        et.setSelection(et.getText().length());
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (20 * s);
-        box.setPadding(pad, (int) (10 * s), pad, 0);
-        box.addView(et, new LinearLayout.LayoutParams(-1, -2));
-        TextView hint = tv(I18n.t("ID de esta pantalla: {}. Necesitas internet solo esta vez.").replace("{}", Lic.shown(this)), 12, MUTED, false);
-        multiLine(hint);
-        hint.setPadding(0, (int) (8 * s), 0, 0);
-        box.addView(hint);
+        box.setPadding(pad, pad / 2, pad, 0);
+        TextView m = tv("Escribe el email con el que compraste StradaOS Pro en Whop. Te enviaremos un código de verificación de 6 dígitos a tu correo (necesitas internet solo esta vez).", 13, SOFT, false);
+        multiLine(m);
+        box.addView(m);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = (int) (12 * s);
+        box.addView(et, lp);
+        TextView idHint = tv(I18n.t("ID de esta pantalla: {}").replace("{}", Lic.shown(this)), 11, MUTED, false);
+        idHint.setPadding(0, (int) (8 * s), 0, 0);
+        box.addView(idHint);
         new TB(this, dlg())
-            .setTitle("Escribe tu código")
+            .setTitle("Activar StradaOS Pro")
             .setView(box)
-            .setPositiveButton("Desbloquear", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) { checkCode(id, et.getText().toString()); } })
+            .setPositiveButton("Enviar código OTP", new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) { requestProOtp(et.getText().toString().trim()); } })
             .setNegativeButton("Cancelar", null)
             .show();
     }
 
-    private void checkCode(final String id, String typed) {
-        final String code = Lic.normCode(typed);
-        if (code == null) { toast("El código tiene 8 letras o números después de STRD, por ejemplo STRD-7KQ2-M9XA."); return; }
-        toast("Comprobando el código…");
+    private void requestProOtp(final String email) {
+        if (Pro.normEmail(email) == null) {
+            toast("Escribe un email válido");
+            proEmailDialog();
+            return;
+        }
+        prefs.edit().putString("pro_last_email", email.trim()).apply();
+        toast("Comprobando compra en Whop y enviando código…");
         new Thread(new Runnable() { public void run() {
-            final int r = Lic.fetch(Main.this, code);
-            h.post(new Runnable() { public void run() { codeResult(id, r, Lic.lastThemes); } });
-        }}).start();
-    }
-
-    private void codeResult(final String id, int r, java.util.List<String> themes) {
-        if (r == Lic.OK) { unlocked(id, themes); return; }
-        String msg = r == Lic.NO_NET
-            ? "No hay internet. Conéctate un momento (por ejemplo, con el celular como módem) y vuelve a intentarlo, o pide el archivo de licencia y pásalo por USB."
-            : I18n.t("No encontramos ese código para esta pantalla. Revisa que esté bien escrito y que el ID que enviaste sea {}.").replace("{}", Lic.shown(this));
-        new TB(this, dlg()).setTitle("No se pudo desbloquear").setMessage(msg)
-            .setPositiveButton("Intentar de nuevo", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) { codeDialog(id); } })
-            .setNegativeButton("Cerrar", null).show();
-    }
-
-    private void importLicense(final String id) {
-        toast("Buscando la licencia en la pantalla y en las USB…");
-        new Thread(new Runnable() { public void run() {
-            final java.util.List<String> got = Lic.importUsb(Main.this);
-            h.post(new Runnable() { public void run() {
-                if (!got.isEmpty()) { unlocked(id, got); return; }
-                new TB(Main.this, dlg()).setTitle("No encontramos la licencia")
-                    .setMessage(I18n.t("Copia el archivo que te enviamos (stradaos-licencia.txt) en la raíz de una USB, conéctala y vuelve a intentarlo. Tiene que ser para el ID {}.").replace("{}", Lic.shown(Main.this)))
-                    .setPositiveButton("Intentar de nuevo", new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface d, int w) { importLicense(id); } })
-                    .setNegativeButton("Cerrar", null).show();
+            final String err = Pro.sendOtp(Main.this, email);
+            runOnUiThread(new Runnable() { public void run() {
+                if (err == null) {
+                    proOtpDialog(email.trim());
+                } else {
+                    String msg = "other_device".equals(err) ? "Tu compra ya está activada en otra pantalla. Para pasarla a esta, escríbenos a support.stradaos@gmail.com con tu email de compra."
+                        : "network".equals(err) ? "Esta pantalla no logró conectarse con stradaos.com. Revisa el internet y vuelve a intentarlo."
+                        : "inactive".equals(err) ? "Whop dice que esta compra no está activa (cancelada o reembolsada)."
+                        : "rate_limit".equals(err) ? "Espera unos segundos antes de pedir otro código."
+                        : "not_found".equals(err) ? "No hay una compra de StradaOS Pro con ese email. Revisa que sea el mismo email de tu cuenta de Whop."
+                        : "stradaos.com no pudo comprobar tu compra con Whop o enviar el código ahora mismo. Vuelve a intentarlo más tarde.";
+                    new TB(Main.this, dlg()).setTitle(licenseError(err))
+                        .setMessage(msg)
+                        .setPositiveButton("Intentar de nuevo", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int w) { proEmailDialog(); } })
+                        .setNegativeButton("Cerrar", null)
+                        .show();
+                }
             }});
         }}).start();
     }
 
-    private void unlocked(final String id, java.util.List<String> themes) {
-        final String th = themes != null && themes.contains(id) ? id : themes != null && !themes.isEmpty() ? themes.get(0) : id;
-        if (settingsView != null && settingsCat == C_STYLE) showSettings(C_STYLE);
+    private void proOtpDialog(final String email) {
+        final android.widget.EditText et = field();
+        et.setSingleLine(true);
+        et.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        et.setHint("123456");
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (20 * s);
+        box.setPadding(pad, pad / 2, pad, 0);
+        TextView m = tv(I18n.t("Enviamos un código de 6 dígitos a {}. Escríbelo abajo para activar StradaOS Pro de por vida en esta pantalla:").replace("{}", email), 13, SOFT, false);
+        multiLine(m);
+        box.addView(m);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = (int) (12 * s);
+        box.addView(et, lp);
         new TB(this, dlg())
-            .setTitle("¡Listo!")
-            .setMessage(I18n.t("{} quedó desbloqueado en esta pantalla. Gracias por apoyar StradaOS.").replace("{}", Prem.known(th) ? Prem.name(th) : th))
-            .setPositiveButton("Aplicar ahora", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) { if (Prem.known(th)) applyPremium(th); } })
-            .setNegativeButton("Después", null)
+            .setTitle("Código de verificación (OTP)")
+            .setView(box)
+            .setPositiveButton("Verificar y activar", new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) { confirmProOtp(email, et.getText().toString().trim()); } })
+            .setNeutralButton("Reenviar código", new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) { requestProOtp(email); } })
+            .setNegativeButton("Cancelar", null)
             .show();
+    }
+
+    private void confirmProOtp(final String email, final String code) {
+        if (code.replaceAll("[^0-9]", "").length() != 6) {
+            toast("El código tiene 6 números");
+            proOtpDialog(email);
+            return;
+        }
+        toast("Verificando código…");
+        new Thread(new Runnable() { public void run() {
+            final String err = Pro.verifyOtp(Main.this, email, code);
+            runOnUiThread(new Runnable() { public void run() {
+                if (err == null) {
+                    applyAccent();
+                    rebuild();
+                    new TB(Main.this, dlg())
+                        .setTitle("¡StradaOS Pro activado!")
+                        .setMessage("Todas las funciones y temas Pro quedaron desbloqueados de por vida en esta pantalla (" + Pro.email(Main.this) + "). Ya funciona sin internet.")
+                        .setPositiveButton("¡Listo!", null)
+                        .show();
+                } else {
+                    String msg = "invalid_code".equals(err) || "bad_code".equals(err) ? "El código ingresado no es correcto. Revísalo e inténtalo de nuevo."
+                        : "expired_code".equals(err) ? "El código venció. Toca «Reenviar código» para recibir uno nuevo."
+                        : "network".equals(err) ? "Esta pantalla no logró conectarse con stradaos.com. Revisa el internet y vuelve a intentarlo."
+                        : "other_device".equals(err) ? "Tu compra ya está activada en otra pantalla. Escríbenos a support.stradaos@gmail.com."
+                        : "No se pudo verificar el código. Inténtalo de nuevo.";
+                    new TB(Main.this, dlg())
+                        .setTitle("No se pudo activar")
+                        .setMessage(msg)
+                        .setPositiveButton("Intentar de nuevo", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int w) { proOtpDialog(email); } })
+                        .setNeutralButton("Reenviar código", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int w) { requestProOtp(email); } })
+                        .setNegativeButton("Cerrar", null)
+                        .show();
+                }
+            }});
+        }}).start();
     }
 
     private void runDock(int i) {
@@ -7132,6 +7184,10 @@ public class Main extends Activity {
     private YtCard webPlayer;
 
     private void openWebPlayer(YtCard.Site site) {
+        if (!Pro.isUnlocked(this)) {
+            showProDialog(site == YtCard.NETFLIX ? "Netflix" : "YouTube");
+            return;
+        }
         if (settingsView != null) closeSettings();
         closeDrawer();
         if (webPlayer != null) closeWebPlayer();
@@ -7172,8 +7228,12 @@ public class Main extends Activity {
     }
 
 
-    /** Menú del botón N: cambiar app o función, cambiar nombre, volver a lo de siempre. */
+    /** Menú del botón N: cambiar app o función, cambiar nombre, volver a lo de siempre (exclusivo de StradaOS Pro). */
     private void dockMenu(final int i, final Runnable after) {
+        if (!Pro.isUnlocked(this)) {
+            showProDialog("Personalizar barra de apps");
+            return;
+        }
         final String def = dockFn(dockDefault(i))[1];
         new TB(this, dlg())
             .setTitle("Botón " + (i + 1) + " · " + dockName(i))
@@ -7358,10 +7418,10 @@ public class Main extends Activity {
         pickFor("music_app", "Música", null);
     }
 
-    /** App de navegación elegida; si se elige integrada en el mapa, abre búsqueda/menú interno. */
+    /** App de navegación elegida; si se elige integrada en el mapa, abre búsqueda/menú interno (Pro). */
     private void openNavApp() {
         String navPref = prefs.getString("nav_app", null);
-        if (prefs.getBoolean("map_live", true) && "internal".equals(navPref)) {
+        if (Pro.isUnlocked(this) && prefs.getBoolean("map_live", true) && "internal".equals(navPref)) {
             if (Nav.active != null) openNavMenu();
             else openNavSearch();
             return;
@@ -7383,6 +7443,7 @@ public class Main extends Activity {
     }
 
     private void openNavSearch(final boolean insertActive) {
+        if (!Pro.isUnlocked(this)) { showProDialog("Navegación integrada"); return; }
         if (!prefs.getBoolean("map_live", true)) { toast("Activa el mapa en vivo en Ajustes → Mapa y clima"); return; }
         final android.app.AlertDialog[] dref = new android.app.AlertDialog[1];
         final boolean[] addStopMode = {false};
@@ -7772,6 +7833,7 @@ public class Main extends Activity {
     }
 
     private void startInternalNav(final Nav.Place dest) {
+        if (!Pro.isUnlocked(this)) { showProDialog("Navegación integrada"); return; }
         List<Nav.Place> stops = new ArrayList<Nav.Place>(pendingStops.size() + 1);
         stops.addAll(pendingStops);
         stops.add(dest);
@@ -8954,7 +9016,7 @@ public class Main extends Activity {
     }
 
     private void applyAccent() {
-        RED = prefs.getInt("accent", 0xFFFE3211);
+        RED = Pro.isUnlocked(this) ? prefs.getInt("accent", 0xFFFE3211) : 0xFFFE3211;
         redDark();
     }
 
@@ -9907,7 +9969,7 @@ public class Main extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageBitmap(asset("logo.png"));
         brand.addView(logo, new LinearLayout.LayoutParams((int) (30 * s), (int) (30 * s)));
-        TextView bt = tv("StradaOS Pro", 18, TEXT, true);
+        TextView bt = tv(Pro.isUnlocked(this) ? "StradaOS Pro" : "StradaOS", 18, TEXT, true);
         bt.setPadding((int) (10 * s), 0, 0, 0);
         brand.addView(bt);
         side.addView(brand);
@@ -10099,7 +10161,86 @@ public class Main extends Activity {
         toast(I18n.t("Tema aplicado:") + " " + I18n.t(t.name));
     }
 
+    private void proBanner(LinearLayout body) {
+        final boolean isPro = Pro.isUnlocked(this);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(round(isPro ? RED_DARK : CARD, 16));
+        int pad = (int) (16 * s);
+        card.setPadding(pad, (int) (14 * s), pad, (int) (14 * s));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2);
+        clp.bottomMargin = (int) (12 * s);
+        body.addView(card, clp);
+
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = tv(isPro ? "StradaOS Pro · Activado" : "StradaOS Free", 16, TEXT, true);
+        top.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView badge = tv(isPro ? "Lifetime" : "Gratis", 11, isPro ? 0xFFFFFFFF : RED, true);
+        badge.setBackground(round(isPro ? RED : RED_DARK, 10));
+        badge.setPadding((int) (8 * s), (int) (2 * s), (int) (8 * s), (int) (2 * s));
+        top.addView(badge);
+        card.addView(top);
+
+        String sub = isPro
+            ? I18n.t("Activado con {} · Todos los temas, OBD-II, navegación, mapas sin conexión, video y mantenimientos desbloqueados.").replace("{}", Pro.email(this))
+            : I18n.t("Desbloquea Aurora y todos los temas Pro, colores de acento, packs de íconos, escáner OBD-II, navegación integrada, mapas sin conexión, video y mantenimientos.");
+        TextView desc = tv(sub, 12, MUTED, false);
+        multiLine(desc);
+        desc.setPadding(0, (int) (6 * s), 0, 0);
+        card.addView(desc);
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        actions.setPadding(0, (int) (10 * s), 0, 0);
+        if (!isPro) {
+            TextView buy = tv("Ver StradaOS Pro", 13, 0xFFFFFFFF, true);
+            buy.setText(buy.getText() + " ");
+            buy.setBackground(round(RED, 16));
+            buy.setPadding((int) (16 * s), (int) (8 * s), (int) (16 * s), (int) (8 * s));
+            buy.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showProDialog(null); } });
+            actions.addView(buy);
+
+            TextView act = tv("Activar con email", 13, TEXT, true);
+            act.setText(act.getText() + " ");
+            act.setBackground(round(BTN, 16));
+            act.setPadding((int) (16 * s), (int) (8 * s), (int) (16 * s), (int) (8 * s));
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-2, -2);
+            alp.leftMargin = (int) (10 * s);
+            act.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { proEmailDialog(); } });
+            actions.addView(act, alp);
+        } else {
+            TextView deact = tv("Quitar activación", 12, SOFT, true);
+            deact.setText(deact.getText() + " ");
+            deact.setBackground(round(BTN, 14));
+            deact.setPadding((int) (14 * s), (int) (7 * s), (int) (14 * s), (int) (7 * s));
+            deact.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                Pro.deactivate(Main.this);
+                applyAccent();
+                rebuild();
+                showSettings(settingsCat);
+                toast("Activación quitada");
+            }});
+            actions.addView(deact);
+        }
+        if (getPackageName().endsWith(".debug")) {
+            final boolean dbg = prefs.getBoolean("pro_debug_unlock", false);
+            TextView dbgBtn = tv(dbg ? "Prueba: Volver a Free" : "Prueba: Probar Pro", 12, RED, true);
+            dbgBtn.setPadding((int) (14 * s), (int) (7 * s), (int) (8 * s), (int) (7 * s));
+            dbgBtn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                prefs.edit().putBoolean("pro_debug_unlock", !dbg).apply();
+                Pro.clearCache();
+                applyAccent();
+                rebuild();
+                showSettings(settingsCat);
+            }});
+            actions.addView(dbgBtn);
+        }
+        card.addView(actions);
+    }
+
     private void catStyle(LinearLayout body) {
+        proBanner(body);
         TextView intro = tv("Cambia el aspecto de la pantalla de inicio con un toque. Puedes seguir ajustando cada detalle en las demás secciones.", 13, MUTED, false);
         multiLine(intro);
         intro.setPadding((int) (6 * s), 0, (int) (6 * s), (int) (6 * s));
@@ -10143,6 +10284,7 @@ public class Main extends Activity {
         body.addView(tabs);
 
         // mismas reglas que la pantalla de inicio, para que la miniatura muestre lo que de verdad aparece
+        final boolean isPro = Pro.isUnlocked(this);
         boolean navShown = prefs.getInt("nav_btn_size", 0) != 3;
         String cm = prefs.getString("conn_buttons", "both");
         boolean hasPanel = !"none".equals(cm) || prefs.getBoolean("weather_on", true);
@@ -10154,6 +10296,7 @@ public class Main extends Activity {
         LinearLayout rowL = null;
         for (int i = 0; i < FREE_THEMES.length; i++) {
             final FreeTheme t = FREE_THEMES[i];
+            final boolean freeAllowed = i == 0 || isPro;
             if (i % perRow == 0) {
                 rowL = new LinearLayout(this);
                 rowL.setOrientation(LinearLayout.HORIZONTAL);
@@ -10161,7 +10304,7 @@ public class Main extends Activity {
                 rlp.bottomMargin = (int) (cellGap * s);
                 body.addView(rowL, rlp);
             }
-            boolean inUse = themeInUse(t);
+            boolean inUse = freeAllowed && themeInUse(t);
             LinearLayout cell = new LinearLayout(this);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setBackground(round(inUse ? RED_DARK : CARD, 16));
@@ -10177,17 +10320,17 @@ public class Main extends Activity {
             TextView nm = tv(t.name, portrait ? 14 : 15, TEXT, true);
             multiLine(nm);
             nameRow.addView(nm, new LinearLayout.LayoutParams(0, -2, 1));
-            if (inUse && !portrait) {
-                TextView badge = tv("En uso", 11, 0xFFFFFFFF, true);
-                badge.setBackground(round(RED, 10));
+            if ((inUse || !freeAllowed) && !portrait) {
+                TextView badge = tv(inUse ? "En uso" : "Pro", 11, inUse ? 0xFFFFFFFF : RED, true);
+                badge.setBackground(round(inUse ? RED : RED_DARK, 10));
                 badge.setPadding((int) (8 * s), (int) (2 * s), (int) (8 * s), (int) (2 * s));
                 nameRow.addView(badge);
             }
             cell.addView(nameRow);
-            if (inUse && portrait) {
+            if ((inUse || !freeAllowed) && portrait) {
                 // celda angosta: la etiqueta va debajo del nombre para que no lo corte
-                TextView badge = tv("En uso", 11, 0xFFFFFFFF, true);
-                badge.setBackground(round(RED, 10));
+                TextView badge = tv(inUse ? "En uso" : "Pro", 11, inUse ? 0xFFFFFFFF : RED, true);
+                badge.setBackground(round(inUse ? RED : RED_DARK, 10));
                 badge.setPadding((int) (8 * s), (int) (2 * s), (int) (8 * s), (int) (2 * s));
                 LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
                 blp.leftMargin = (int) (4 * s);
@@ -10204,7 +10347,7 @@ public class Main extends Activity {
             if (i % perRow != perRow - 1) clp.rightMargin = (int) (cellGap * s);
             rowL.addView(cell, clp);
             cell.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { applyFreeTheme(t); }
+                public void onClick(View v) { if (freeAllowed) applyFreeTheme(t); else showProDialog(t.name); }
             });
         }
         premiumGallery(body, portrait);
@@ -10398,11 +10541,14 @@ public class Main extends Activity {
             row(eq, "Luces del carro", "Para seguirlas, elige Apariencia → Tema → Modo → Sistema",
                 l < 0 ? I18n.t("Sin datos") : I18n.t(l == 1 ? "Encendidas" : "Apagadas"), new Runnable() { public void run() { showSettings(C_LOOK); } });
         }
-        // 2.26: escáner OBD-II (motor del PR #42 de Jaacern). Apagado por defecto: sin él, nada cambia en el inicio
+        // 2.26: escáner OBD-II (exclusivo de StradaOS Pro)
         LinearLayout ob = section(body, "Escáner OBD-II");
         row(ob, "Guía del escáner", "Qué comprar, cómo conectarlo y qué significa cada cosa · sin internet", null, obdGo("obd_guide"));
         toggle(ob, "Monitor del motor", "Con un escáner ELM327 por Wi-Fi o Bluetooth: temperatura, batería, alertas por voz y códigos de falla",
-            obdOn(), new IntCb() { public void on(int i) { if (i == 1) obdDialogs().turnOn(); else obdDialogs().turnOff(); }});
+            obdOn(), new IntCb() { public void on(int i) {
+                if (!Pro.isUnlocked(Main.this)) { showProDialog("Escáner OBD-II"); return; }
+                if (i == 1) obdDialogs().turnOn(); else obdDialogs().turnOff();
+            }});
         if (obdOn()) {
             row(ob, "Escáner OBD-II", ObdDialogs.deviceName(this) + " · " + obdStateText(), null, obdGo("obd"));
             row(ob, "Abrir el panel del vehículo", "También con la pestaña del borde o con un botón de la barra", null,
@@ -10412,8 +10558,15 @@ public class Main extends Activity {
         row(mt, "Aceite, filtros, SOAT y más", "Ahora están en su propia sección", null, new Runnable() { public void run() { showSettings(C_MAINT); } });
     }
 
-    /** Mantenimientos (2.20): el kilometraje, el aceite de siempre (sin perder lo configurado) y los demás. */
+    /** Mantenimientos (exclusivo de StradaOS Pro). */
     private void catMaint(LinearLayout body) {
+        if (!Pro.isUnlocked(this)) {
+            proBanner(body);
+            LinearLayout lk = section(body, "Mantenimientos (StradaOS Pro)");
+            row(lk, "Recordatorios de cambio de aceite y servicios", "Registra el kilometraje y recibe avisos de aceite, filtros, SOAT, llantas y más · Incluido en StradaOS Pro", "Pro",
+                new Runnable() { public void run() { showProDialog("Recordatorios de mantenimiento"); } });
+            return;
+        }
         LinearLayout k = section(body, "Kilometraje");
         if (prefs.contains("odo_base_km"))
             rowIc(k, "speed", "Kilometraje actual", "Estimado con el GPS. Corrígelo con el del tablero cuando quieras", "≈ " + fmtDist(odoKm()),
@@ -10551,7 +10704,8 @@ public class Main extends Activity {
         LinearLayout a = section(body, "Color de acento");
         LinearLayout r = rowBase(a, "Color", "Botones, anillo del reproductor, ruta y etiquetas");
         LinearLayout dots = new LinearLayout(this);
-        int cur = prefs.getInt("accent", 0xFFFE3211);
+        final boolean isPro = Pro.isUnlocked(this);
+        int cur = isPro ? prefs.getInt("accent", 0xFFFE3211) : 0xFFFE3211;
         for (int i = 0; i < ACCENT_COLORS.length; i++) {
             final int col = ACCENT_COLORS[i];
             View d = new View(this);
@@ -10564,6 +10718,7 @@ public class Main extends Activity {
             lp.leftMargin = (int) (8 * s);
             dots.addView(d, lp);
             d.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                if (!isPro && col != 0xFFFE3211) { showProDialog("Colores de acento"); return; }
                 prefs.edit().putInt("accent", col).apply(); applyAccent(); rebuild();
             }});
         }
@@ -10573,16 +10728,18 @@ public class Main extends Activity {
             prefs.edit().putInt("font_size", i).apply(); rebuild(); showSettings(settingsCat);
         }});
         LinearLayout ic = section(body, "Íconos");
-        boolean appStyle = "apps".equals(prefs.getString("dock_style", "circle"));
+        boolean appStyle = isPro && "apps".equals(prefs.getString("dock_style", "circle"));
         segmented(ic, "Íconos de la barra", "Apps: el ícono de la app que abre cada botón (radio, cámara…)", new String[]{"StradaOS", "Apps"}, appStyle ? 1 : 0, new IntCb() { public void on(int i) {
+            if (!isPro && i == 1) { showProDialog("Packs de íconos"); return; }
             prefs.edit().putString("dock_style", i == 1 ? "apps" : "circle").apply(); rebuild(); showSettings(settingsCat);
         }});
         final List<String[]> packs = IconPack.installed(this);
-        String curPack = prefs.getString("icon_pack", "");
-        String curLabel = I18n.t("Ninguno");
+        String curPack = isPro ? prefs.getString("icon_pack", "") : "";
+        String curLabel = !isPro ? "Pro" : I18n.t("Ninguno");
         for (String[] pk : packs) if (pk[0].equals(curPack)) curLabel = pk[1];
         row(ic, "Pack de íconos", packs.isEmpty() ? "Instala uno (los de Nova o ADW sirven) y elígelo aquí" : "Cambia los íconos de la barra y del cajón de apps",
             curLabel, new Runnable() { public void run() {
+                if (!isPro) { showProDialog("Packs de íconos"); return; }
                 if (packs.isEmpty()) { toast("No hay packs de íconos instalados"); return; }
                 String[] names = new String[packs.size() + 1];
                 names[0] = I18n.t("Ninguno (íconos de siempre)");
@@ -10654,16 +10811,20 @@ public class Main extends Activity {
                     prefs.edit().putString("layout_mode", lk[i]).apply(); rebuild();
                 }});
         }
+        final boolean isPro = Pro.isUnlocked(this);
         LinearLayout lay = section(body, "Tarjetas");
         segmented(lay, "Reproductor de música", "Ponlo del lado del conductor para tenerlo a la mano", new String[]{"Izquierda", "Derecha"},
             playerLeft ? 0 : 1, new IntCb() { public void on(int i) {
+                if (!isPro && i == 0) { showProDialog("Diseño personalizado"); return; }
                 // botones en el orden de la pantalla: izquierda, derecha
                 prefs.edit().putString("player_side", i == 0 ? "left" : "right").apply(); rebuild();
             }});
         toggle(lay, "Tarjeta del reproductor", "Si la ocultas, el mapa gana espacio", showPlayer, new IntCb() { public void on(int i) {
+            if (!isPro) { showProDialog("Diseño personalizado"); return; }
             prefs.edit().putBoolean("show_player", i == 1).apply(); rebuild();
         }});
         toggle(lay, "Tarjeta del vehículo", "Si la ocultas, la velocidad pasa arriba y el mapa y el reproductor ganan espacio", showCar, new IntCb() { public void on(int i) {
+            if (!isPro) { showProDialog("Diseño personalizado"); return; }
             prefs.edit().putBoolean("show_car", i == 1).apply(); rebuild();
         }});
         toggle(lay, "Velocidad y servicio", "En la tarjeta del vehículo (o arriba si la ocultas). Apágalo si tu carro o pantalla no tiene GPS: la foto ocupa ese espacio",
@@ -10672,7 +10833,8 @@ public class Main extends Activity {
             }});
         if (carSpeed && showCar) {
             segmented(lay, "Velocímetro", "En la tarjeta del vehículo. Toma el color de acento", new String[]{"Digital", "Analógico", "Mixto"},
-                prefs.getInt("speedo", 0), new IntCb() { public void on(int i) {
+                isPro ? prefs.getInt("speedo", 0) : 0, new IntCb() { public void on(int i) {
+                    if (!isPro && i > 0) { showProDialog("Velocímetro analógico y mixto"); return; }
                     prefs.edit().putInt("speedo", i).apply(); rebuild();
                 }});
         }
@@ -10790,9 +10952,12 @@ public class Main extends Activity {
 
     /** Barra de apps: cómo se ve la barra, qué abre cada botón y el cajón. */
     private void catDock(LinearLayout body) {
+        final boolean isPro = Pro.isUnlocked(this);
+        if (!isPro) proBanner(body);
         LinearLayout lay = section(body, "Diseño de la barra");
         segmented(lay, "Barra de botones", "Lateral: los botones van al costado y todo se ve más grande en pantallas bajas como 1280×480. Oculta: el botón Apps va arriba", new String[]{"Normal", "Compacta", "Lateral", "Oculta"},
             noDock ? 3 : sideDock ? 2 : compactDock ? 1 : 0, new IntCb() { public void on(int i) {
+                if (!isPro && i != 0) { showProDialog("Personalizar barra de apps"); return; }
                 prefs.edit().putString("dock_mode", i == 3 ? "none" : i == 2 ? "side" : i == 1 ? "compact" : "normal").apply(); rebuild();
             }});
         if (!noDock) {
@@ -10808,6 +10973,7 @@ public class Main extends Activity {
             }});
             final String[] counts = {"4", "5", "6", "7", "8", "9", "10"};
             choice(lay, "Cantidad de botones", "«Apps» siempre queda al final", counts, dockCount - 4, new IntCb() { public void on(int i) {
+                if (!isPro) { showProDialog("Personalizar barra de apps"); return; }
                 prefs.edit().putInt("dock_count", i + 4).apply(); rebuild(); showSettings(settingsCat);
             }});
             choice(lay, "Tamaño de los íconos", "«Muy grande» y «Enorme» también agrandan los nombres", new String[]{"Pequeño", "Normal", "Grande", "Muy grande", "Enorme"}, Math.max(0, Math.min(4, prefs.getInt("dock_icon_size", 1))), new IntCb() { public void on(int i) {
@@ -10862,9 +11028,11 @@ public class Main extends Activity {
             edit("city_manual", "Ciudad (vacío = automática por GPS)", ""));
         LinearLayout mo = section(body, "Mapa");
         LinearLayout ml = mo, nv = mo;
+        final boolean isPro = Pro.isUnlocked(this);
         final boolean vid = centerVideo();
         segmented(mo, "En la tarjeta del centro", "Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB", new String[]{"Mapa", "Mapa y video"}, vid ? 1 : 0,
             new IntCb() { public void on(int i) {
+                if (!isPro && i == 1) { showProDialog("Reproductor de video"); return; }
                 prefs.edit().putString("center_card", i == 1 ? "both" : "map").apply();
                 if (i == 1 && SDK >= 23 && checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)
                     requestPermissions(new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE}, REQ_VIDEO);
@@ -10912,7 +11080,7 @@ public class Main extends Activity {
         }});
         row(nv, "App de navegación preferida", "Se abre con el botón del mapa (Waze, Maps, OsmAnd… o integrada en el mapa)", autoLabel("nav_app", NAV_PKGS, "Toca para elegir"),
             new Runnable() { public void run() { pickFor("nav_app", "Navegación"); } });
-        final boolean navIn = "internal".equals(prefs.getString("nav_app", null));
+        final boolean navIn = isPro && "internal".equals(prefs.getString("nav_app", null));
         if (navIn) {
             toggle(nv, "Voz de navegación", "Indicaciones paso a paso habladas durante el recorrido", prefs.getBoolean("nav_voice", true), new IntCb() { public void on(int i) {
                 prefs.edit().putBoolean("nav_voice", i == 1).apply(); showSettings(settingsCat);
@@ -10949,16 +11117,17 @@ public class Main extends Activity {
         }
         LinearLayout off = section(body, "Mapa sin conexión");
         LiveMapView.loadFile(this);
-        String mf = prefs.getString("map_file", "");
+        String mf = isPro ? prefs.getString("map_file", "") : "";
         row(off, "Archivo del mapa", "Un archivo .map (p. ej. colombia.map) en la memoria de la pantalla o en una USB: el mapa se ve sin internet",
-            mf.length() == 0 ? "Ninguno" : LiveMapView.fileMap != null ? new File(mf).getName() : "Error",
-            new Runnable() { public void run() { pickMapFile(); } });
+            !isPro ? "Pro" : mf.length() == 0 ? "Ninguno" : LiveMapView.fileMap != null ? new File(mf).getName() : "Error",
+            new Runnable() { public void run() { if (!isPro) { showProDialog("Mapas sin conexión"); return; } pickMapFile(); } });
         if (mf.length() > 0) {
             row(off, LiveMapView.fileMap != null ? LiveMapView.fileMap.describe() : I18n.t("No se pudo abrir: " + LiveMapView.fileErr),
                 "Toca para dejar de usarlo o borrarlo", null, new Runnable() { public void run() { mapFileOptions(); } });
         }
-        row(off, "Descargar un mapa", "Elige tu país: se descarga gratis de OpenStreetMap (mapsforge) y se usa sin internet", null,
+        row(off, "Descargar un mapa", "Elige tu país: se descarga gratis de OpenStreetMap (mapsforge) y se usa sin internet", !isPro ? "Pro" : null,
             new Runnable() { public void run() {
+                if (!isPro) { showProDialog("Mapas sin conexión"); return; }
                 if (MapDownload.running || MapDownload.paused(Main.this)) downloadOptions(); else chooseMapToDownload("");
             }});
         dlStatusTv = tv("", 13, RED, true);
@@ -11794,25 +11963,23 @@ public class Main extends Activity {
     }
 
     private void catAbout(LinearLayout body) {
+        proBanner(body);
         LinearLayout c = section(body, "StradaOS");
-        LinearLayout r = rowBase(c, "StradaOS Pro · Auto Head Unit UI", "Gratis y de código abierto. Una nueva vida para las pantallas Android del carro.");
+        LinearLayout r = rowBase(c, (Pro.isUnlocked(this) ? "StradaOS Pro" : "StradaOS") + " · Auto Head Unit UI", "Una nueva vida para las pantallas Android del carro.");
         ImageView logo = new ImageView(this);
         logo.setImageBitmap(asset("logo.png"));
         r.addView(logo, 0, new LinearLayout.LayoutParams((int) (56 * s), (int) (56 * s)));
         ((LinearLayout.LayoutParams) r.getChildAt(1).getLayoutParams()).leftMargin = (int) (14 * s);
         row(c, "Versión", null, Updates.currentVersion(this), null);
+        row(c, "Licencia StradaOS Pro", Pro.isUnlocked(this) ? "Activada de por vida (" + Pro.email(this) + ")" : "Versión Free · Toca para activar con tu email de Whop",
+            Pro.isUnlocked(this) ? I18n.t("Activada") : I18n.t("Free"),
+            new Runnable() { public void run() { if (Pro.isUnlocked(Main.this)) licenseDialog(); else proEmailDialog(); } });
         row(c, "Android de la pantalla", "Real: " + androidName(SDK) + " · ver qué funciona aquí", android.os.Build.VERSION.RELEASE + " (API " + SDK + ")", new Runnable() { public void run() { showCompat(); } });
         row(c, "Registro de fallos", "Cierres inesperados o bloqueos de StradaOS en esta pantalla", Guard.read(this) == null ? "Sin fallos" : "Ver",
             new Runnable() { public void run() { showGuardLog(); } });
 
         LinearLayout u = section(body, "Actualizaciones");
-        final String pk = Updates.proKey(this);
-        String licState = pk.length() == 0 ? I18n.t("Sin activar")
-            : Updates.lastLicenseError == null ? I18n.t("Activada") : I18n.t(licenseError(Updates.lastLicenseError));
-        row(u, "Activar actualizaciones", pk.length() == 0 ? "Escribe el email con el que compraste en Whop para que las versiones nuevas se descarguen e instalen solas"
-                : "Las versiones nuevas se descargan e instalan desde aquí", licState,
-            new Runnable() { public void run() { licenseDialog(); } });
-        toggle(u, "Avisar de versiones nuevas", "Una vez al día, con internet. Las versiones nuevas se descargan desde tu cuenta de Whop",
+        toggle(u, "Avisar de versiones nuevas", "Una vez al día, con internet",
             prefs.getBoolean("auto_update", true), new IntCb() { public void on(int i) {
                 prefs.edit().putBoolean("auto_update", i == 1).apply(); showSettings(settingsCat); }});
         long last = prefs.getLong("upd_last", 0);
@@ -11927,61 +12094,21 @@ public class Main extends Activity {
         return "Error del servidor";
     }
 
-    /** Escribir, cambiar o quitar la clave de licencia de Whop (se comprueba y se ata a esta pantalla). */
+    /** Estado o desactivación de la licencia Pro en Acerca de. */
     private void licenseDialog() {
-        final android.widget.EditText et = field();
-        et.setSingleLine(true);
-        et.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        et.setHint("tu@email.com");
-        et.setText(Updates.proKey(this));
-        et.setSelection(et.getText().length());
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (20 * s);
-        box.setPadding(pad, pad / 2, pad, 0);
-        TextView m = tv("Escribe el email con el que compraste StradaOS Pro en Whop. Cada compra sirve para una pantalla: queda atada a esta la primera vez. Para pasarla a otra pantalla, escríbenos.", 13, SOFT, false);
-        m.setSingleLine(false);
-        box.addView(m);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = (int) (12 * s);
-        box.addView(et, lp);
-        AlertDialog.Builder b = new TB(this, dlg()).setTitle("Activar actualizaciones").setView(box)
-            .setPositiveButton("Activar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-                activateLicense(et.getText().toString().trim());
-            }})
-            .setNegativeButton("Cancelar", null);
-        if (Updates.proKey(this).length() > 0) b.setNeutralButton("Quitar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-            prefs.edit().remove("pro_key").apply();
-            Updates.lastLicenseError = null;
-            toast("Activación quitada");
-            if (settingsView != null) showSettings(settingsCat);
-        }});
-        b.show();
-    }
-
-    private void activateLicense(final String key) {
-        if (key.length() == 0) return;
-        toast("Buscando tu compra…");
-        new Thread(new Runnable() { public void run() {
-            final String err = Updates.activate(Main.this, key);
-            runOnUiThread(new Runnable() { public void run() {
-                if (err == null) {
-                    prefs.edit().putString("pro_key", key).remove("upd_skip").apply();
-                    Updates.lastLicenseError = null;
-                    toast("Actualizaciones activadas en esta pantalla");
-                    checkUpdates(true);
-                } else {
-                    new TB(Main.this, dlg()).setTitle(licenseError(err))
-                        .setMessage("other_device".equals(err) ? "Tu compra ya está activada en otra pantalla. Para pasarla a esta, escríbenos a support.stradaos@gmail.com con tu email de compra."
-                            : "network".equals(err) ? "Esta pantalla no logró conectarse con stradaos.com. Revisa el internet y vuelve a intentarlo."
-                            : "inactive".equals(err) ? "Whop dice que esta compra no está activa (cancelada, reembolsada o vencida)."
-                            : !"invalid_key".equals(err) && !"bad_request".equals(err) ? "stradaos.com no pudo comprobar tu compra con Whop ahora mismo. Vuelve a intentarlo más tarde; si sigue pasando, escríbenos a support.stradaos@gmail.com."
-                            : "No hay una compra de StradaOS Pro con ese email. Revisa que sea el mismo email de tu cuenta de Whop.")
-                        .setPositiveButton("OK", null).show();
-                }
+        if (!Pro.isUnlocked(this)) { proEmailDialog(); return; }
+        new TB(this, dlg())
+            .setTitle("StradaOS Pro · Activado")
+            .setMessage("Compra de por vida (Lifetime) activada en esta pantalla con:\n" + Pro.email(this) + "\n\nID de pantalla: " + Lic.shown(this))
+            .setPositiveButton("OK", null)
+            .setNeutralButton("Quitar activación", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                Pro.deactivate(Main.this);
+                applyAccent();
+                rebuild();
                 if (settingsView != null) showSettings(settingsCat);
-            }});
-        }}).start();
+                toast("Activación quitada");
+            }})
+            .show();
     }
 
     /** Descarga el APK y abre el instalador; si esta pantalla no puede conectarse, muestra el código QR. */
@@ -12457,13 +12584,14 @@ public class Main extends Activity {
     private void pickFor(final String key, String name, final Runnable after) {
         List<String[]> extra = new ArrayList<String[]>();
         extra.add(new String[]{"auto", "↺  Automático (por defecto)", "restart_alt"});
-        if ("nav_app".equals(key)) extra.add(new String[]{"internal", "★  En el mapa de StradaOS (integrada)", "navigation"});
+        if ("nav_app".equals(key)) extra.add(new String[]{"internal", Pro.isUnlocked(this) ? "★  En el mapa de StradaOS (integrada)" : "★  En el mapa de StradaOS (Pro)", "navigation"});
         String[] pin = "nav_app".equals(key) ? NAV_PKGS : "music_app".equals(key) ? MUSIC_PKGS : null;
         pickApp("¿Qué app abre «" + name + "»?", extra, pin, true, new TargetCb() { public void on(String target) {
             if ("auto".equals(target)) {
                 prefs.edit().remove(key).apply();
                 toast("Restablecido");
             } else if ("internal".equals(target)) {
+                if (!Pro.isUnlocked(Main.this)) { showProDialog("Navegación integrada"); return; }
                 prefs.edit().putString(key, "internal").apply();
                 toast("Guardado: Navegación en el mapa");
             } else {
@@ -13046,7 +13174,7 @@ public class Main extends Activity {
         {"obd_live", "Datos en vivo"}, {"obd_ai", "Inteligencia artificial"}, {"obd_adv", "Avanzado"},
     };
 
-    private boolean obdOn() { return prefs.getBoolean("obd_on", false); }
+    private boolean obdOn() { return Pro.isUnlocked(this) && prefs.getBoolean("obd_on", false); }
 
     private ObdDialogs obdDialogs() {
         if (obdDlg == null) obdDlg = new ObdDialogs(this, new Runnable() { public void run() { obdChanged(); } });
@@ -13095,8 +13223,9 @@ public class Main extends Activity {
         if (wasOpen) vpanel.open();
     }
 
-    /** Abre el panel del vehículo; con el monitor apagado lleva a sus ajustes. */
+    /** Abre el panel del vehículo (Pro); con el monitor apagado lleva a sus ajustes. */
     private void openVehiclePanel() {
+        if (!Pro.isUnlocked(this)) { showProDialog("Escáner OBD-II"); return; }
         if (!obdOn()) { settingsSub = null; showSettings(C_VEHICLE); toast(I18n.t("Enciende el monitor del motor en «Escáner OBD-II»")); return; }
         if (settingsView != null) closeSettings();
         closeDrawer();

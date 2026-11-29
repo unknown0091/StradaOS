@@ -36,6 +36,7 @@ public class ObdActivity extends Activity implements Obd.Listener {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (!Pro.isUnlocked(this)) { finish(); return; }
         prefs = Obd.prefs(this);
         I18n.init(this, prefs);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);

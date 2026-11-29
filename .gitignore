@@ -15,6 +15,9 @@ captures/
 *.pem
 !app/src/main/assets/roots.pem
 keystore.properties
+.dev.vars
+whop-worker/.dev.vars
+whop-worker/.wrangler/
 
 # Sistema
 .DS_Store

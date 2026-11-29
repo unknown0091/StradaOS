@@ -1,0 +1,19 @@
+name = "stradaos-pro-api"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+OTP_FROM_EMAIL = "StradaOS <noreply@stradaos.com>"
+WHOP_PRODUCT_ID = ""
+
+# Optional but recommended: create a KV namespace (`npx wrangler kv namespace create PRO_KV`)
+# and uncomment below to enforce 1-device-per-email binding & rate limiting:
+# [[kv_namespaces]]
+# binding = "PRO_KV"
+# id = "YOUR_KV_NAMESPACE_ID"
+
+# Route example if attached to stradaos.com on Cloudflare:
+# routes = [
+#   { pattern = "www.stradaos.com/api/pro/*", zone_name = "stradaos.com" },
+#   { pattern = "stradaos.com/api/pro/*", zone_name = "stradaos.com" }
+# ]

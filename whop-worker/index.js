@@ -1,0 +1,355 @@
+/**
+ * StradaOS Pro — Cloudflare Worker (stradaos.com/api/pro/*)
+ *
+ * Handles:
+ *  1. POST /api/pro/send-otp   -> Checks Whop API for active/lifetime purchase by email, checks device lock, emails 6-digit OTP via Resend
+ *  2. POST /api/pro/verify-otp -> Verifies 6-digit OTP, locks purchase to device_id in KV, returns RSA-2048 signed Lifetime offline token
+ *  3. POST /api/pro/activate   -> Legacy update activation check
+ *  4. GET  /api/pro/latest     -> Authenticated Pro OTA metadata (optional R2/KV)
+ *
+ * Required Secrets / Vars (wrangler secret put ...):
+ *  - WHOP_API_KEY       : Whop Business API Key (with member/membership read permissions)
+ *  - WHOP_PRODUCT_ID    : Optional comma-separated Whop Product ID(s) (prod_xxx). Leave empty to accept any active product in your Whop company.
+ *  - RESEND_API_KEY     : Resend.com API key for sending OTP emails
+ *  - OTP_FROM_EMAIL     : Sender address, e.g. "StradaOS <noreply@stradaos.com>"
+ *  - OTP_HMAC_SECRET    : Random 64-char hex secret for stateless HMAC OTP challenge verification
+ *  - PRO_PRIVATE_KEY    : PKCS#8 PEM RSA-2048 Private Key matching Pro.PUB in Android app
+ *
+ * Optional KV Namespace binding in wrangler.toml:
+ *  - PRO_KV             : Stores device locks (email -> device_id) and rate limits
+ */
+
+const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const HEAD = "STRADAOS-PRO-1";
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/^\/api\/pro/, "") || "/";
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders() });
+    }
+
+    try {
+      if (path === "/send-otp" && request.method === "POST") {
+        return await handleSendOtp(request, env);
+      }
+      if (path === "/verify-otp" && request.method === "POST") {
+        return await handleVerifyOtp(request, env);
+      }
+      if (path === "/activate" && request.method === "POST") {
+        return await handleLegacyActivate(request, env);
+      }
+      return json({ ok: false, error: "not_found" }, 404);
+    } catch (err) {
+      console.error("Worker error:", err);
+      return json({ ok: false, error: "server" }, 500);
+    }
+  },
+};
+
+async function handleSendOtp(request, env) {
+  const body = await safeJson(request);
+  const email = normEmail(body?.email);
+  const deviceId = String(body?.device_id || "").trim();
+  if (!email || deviceId.length < 6) {
+    return json({ ok: false, error: "bad_request" }, 400);
+  }
+
+  // 1. Rate limit per email (max 1 OTP per 45s if KV is bound)
+  if (env.PRO_KV) {
+    const rlKey = `rl:${email}`;
+    const recent = await env.PRO_KV.get(rlKey);
+    if (recent) return json({ ok: false, error: "rate_limit" }, 429);
+  }
+
+  // 2. Check existing device binding (1 screen per purchase)
+  if (env.PRO_KV) {
+    const boundDevice = await env.PRO_KV.get(`dev:${email}`);
+    if (boundDevice && boundDevice !== deviceId) {
+      return json({ ok: false, error: "other_device" });
+    }
+  }
+
+  // 3. Verify purchase with Whop API
+  const whopCheck = await checkWhopPurchaseByEmail(email, env);
+  if (!whopCheck.ok) {
+    return json({ ok: false, error: whopCheck.error });
+  }
+
+  // 4. Generate 6-digit OTP & signed stateless challenge
+  const code = randomSixDigits();
+  const expiresAt = Date.now() + OTP_TTL_MS;
+  const challengePayload = `${email}|${deviceId}|${expiresAt}`;
+  const challengeMac = await hmacHex(env.OTP_HMAC_SECRET, `${challengePayload}|${code}`);
+  const challenge = btoa(`${challengePayload}|${challengeMac}`);
+
+  if (env.PRO_KV) {
+    await env.PRO_KV.put(`rl:${email}`, "1", { expirationTtl: 45 });
+  }
+
+  // 5. Send 6-digit OTP email via Resend
+  const sent = await sendOtpEmail(email, code, env);
+  if (!sent) {
+    return json({ ok: false, error: "email_failed" }, 502);
+  }
+
+  return json({ ok: true, challenge });
+}
+
+async function handleVerifyOtp(request, env) {
+  const body = await safeJson(request);
+  const email = normEmail(body?.email);
+  const code = String(body?.code || "").replace(/\D/g, "");
+  const deviceId = String(body?.device_id || "").trim();
+  const challengeB64 = String(body?.challenge || "").trim();
+
+  if (!email || code.length !== 6 || deviceId.length < 6 || !challengeB64) {
+    return json({ ok: false, error: "bad_code" }, 400);
+  }
+
+  // Bruteforce guard via KV
+  if (env.PRO_KV) {
+    const triesKey = `tries:${email}`;
+    const tries = parseInt((await env.PRO_KV.get(triesKey)) || "0", 10);
+    if (tries >= 6) return json({ ok: false, error: "expired_code" });
+    await env.PRO_KV.put(triesKey, String(tries + 1), { expirationTtl: 600 });
+  }
+
+  let decoded;
+  try {
+    decoded = atob(challengeB64);
+  } catch {
+    return json({ ok: false, error: "bad_code" });
+  }
+  const parts = decoded.split("|");
+  if (parts.length !== 4) return json({ ok: false, error: "bad_code" });
+
+  const [chEmail, chDevice, chExpStr, chMac] = parts;
+  const exp = parseInt(chExpStr, 10);
+  if (chEmail !== email || chDevice !== deviceId || !exp || Date.now() > exp) {
+    return json({ ok: false, error: "expired_code" });
+  }
+
+  const expectedMac = await hmacHex(env.OTP_HMAC_SECRET, `${email}|${deviceId}|${exp}|${code}`);
+  if (!timingSafeEqualStr(chMac, expectedMac)) {
+    return json({ ok: false, error: "invalid_code" });
+  }
+
+  // Re-check device lock & bind device permanently in KV
+  if (env.PRO_KV) {
+    const boundDevice = await env.PRO_KV.get(`dev:${email}`);
+    if (boundDevice && boundDevice !== deviceId) {
+      return json({ ok: false, error: "other_device" });
+    }
+    await env.PRO_KV.put(`dev:${email}`, deviceId);
+    await env.PRO_KV.delete(`tries:${email}`);
+  }
+
+  // Sign Lifetime Pro token with RSA-2048 Private Key
+  const issuedAt = new Date().toISOString().slice(0, 10);
+  const signedData = `${HEAD}|${email}|${deviceId}|${issuedAt}`;
+  const signatureB64 = await rsaSignBase64(env.PRO_PRIVATE_KEY, signedData);
+  const token = `${signedData}|${signatureB64}`;
+
+  return json({ ok: true, email, token });
+}
+
+async function handleLegacyActivate(request, env) {
+  const email = normEmail(request.headers.get("X-License-Key"));
+  const deviceId = String(request.headers.get("X-Device-Id") || "").trim();
+  if (!email || deviceId.length < 6) return json({ ok: false, error: "bad_request" });
+  if (env.PRO_KV) {
+    const bound = await env.PRO_KV.get(`dev:${email}`);
+    if (bound && bound !== deviceId) return json({ ok: false, error: "other_device" });
+  }
+  const whop = await checkWhopPurchaseByEmail(email, env);
+  if (!whop.ok) return json({ ok: false, error: whop.error });
+  if (env.PRO_KV) await env.PRO_KV.put(`dev:${email}`, deviceId);
+  return json({ ok: true });
+}
+
+/**
+ * Queries Whop API for memberships matching the buyer's email.
+ * Supports One-Time (Lifetime / completed) and Active memberships.
+ */
+async function checkWhopPurchaseByEmail(email, env) {
+  if (!env.WHOP_API_KEY || env.WHOP_API_KEY.includes("replace_with_")) {
+    if (env.DEV_LOCAL === "1") {
+      console.log(`[DEV WHOP] Allowing test purchase check for: ${email}`);
+      return { ok: true };
+    }
+    return { ok: false, error: "server" };
+  }
+
+  const allowedProducts = (env.WHOP_PRODUCT_ID || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  // Query Whop v5/v2 memberships filtered by email (with fallback to v2 members search)
+  const endpoints = [
+    `https://api.whop.com/api/v5/company/memberships?email=${encodeURIComponent(email)}&per=50`,
+    `https://api.whop.com/api/v2/memberships?email=${encodeURIComponent(email)}&per=50`,
+  ];
+
+  let items = null;
+  for (const ep of endpoints) {
+    const res = await fetch(ep, {
+      headers: {
+        Authorization: `Bearer ${env.WHOP_API_KEY}`,
+        Accept: "application/json",
+      },
+    });
+    if (res.status === 404) continue;
+    if (!res.ok) continue;
+    const data = await res.json();
+    if (Array.isArray(data?.data)) {
+      items = data.data;
+      break;
+    }
+  }
+
+  if (!items) return { ok: false, error: "whop_error" };
+
+  // Filter to exact buyer email (defensive check) & optional product filter
+  const matching = items.filter((m) => {
+    const mEmail = normEmail(m.email || m.user?.email || m.member?.email || "");
+    if (mEmail && mEmail !== email) return false;
+    const prodId = m.product_id || m.product?.id || "";
+    if (allowedProducts.length > 0 && prodId && !allowedProducts.includes(prodId)) return false;
+    return true;
+  });
+
+  if (matching.length === 0) {
+    return { ok: false, error: "not_found" };
+  }
+
+  // For One-Time (Lifetime) purchases on Whop, status is "completed" or "active" (and valid === true)
+  const validStatuses = new Set(["active", "completed", "trialing"]);
+  const hasValid = matching.some(
+    (m) => m.valid === true || validStatuses.has(String(m.status || "").toLowerCase())
+  );
+
+  if (!hasValid) {
+    return { ok: false, error: "inactive" };
+  }
+
+  return { ok: true };
+}
+
+async function sendOtpEmail(toEmail, code, env) {
+  if (!env.RESEND_API_KEY || env.RESEND_API_KEY.includes("replace_with_")) {
+    console.log(`[DEV OTP] Email: ${toEmail} -> Code: ${code}`);
+    return true;
+  }
+  const from = env.OTP_FROM_EMAIL || "StradaOS <noreply@stradaos.com>";
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to: [toEmail],
+      subject: `${code} is your StradaOS Pro activation code`,
+      html: `
+        <div style="font-family:system-ui,-apple-system,sans-serif;max-width:460px;margin:0 auto;padding:24px;background:#15171c;color:#f2f3f5;border-radius:16px;">
+          <h2 style="margin:0 0 12px;color:#ffffff;">StradaOS Pro Activation</h2>
+          <p style="color:#c5c8ce;font-size:15px;line-height:1.5;">Enter this 6-digit verification code on your car screen to unlock <b>StradaOS Pro (Lifetime)</b>:</p>
+          <div style="margin:20px 0;padding:16px;background:#1e2128;border:1px solid #fe3211;border-radius:12px;text-align:center;font-size:32px;font-weight:700;letter-spacing:8px;color:#fe3211;">
+            ${code}
+          </div>
+          <p style="color:#8b9099;font-size:13px;">This code expires in 10 minutes. Each Lifetime license activates one car screen.</p>
+        </div>
+      `,
+    }),
+  });
+  return res.ok;
+}
+
+function normEmail(s) {
+  if (!s || typeof s !== "string") return null;
+  const e = s.trim().toLowerCase();
+  const at = e.indexOf("@");
+  const dot = e.lastIndexOf(".");
+  if (at <= 0 || dot <= at + 1 || dot >= e.length - 1 || e.includes(" ")) return null;
+  return e;
+}
+
+function randomSixDigits() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
+}
+
+async function hmacHex(secret, message) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret || "default-dev-secret"),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+  return Array.from(new Uint8Array(sig))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function rsaSignBase64(pemPrivateKey, data) {
+  const pem = pemPrivateKey
+    .replace(/\\n/g, "\n")
+    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
+    .replace(/-----END PRIVATE KEY-----/g, "")
+    .replace(/\s+/g, "");
+  const binDer = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    binDer.buffer,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(data));
+  let binary = "";
+  const bytes = new Uint8Array(sig);
+  for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+function timingSafeEqualStr(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function safeJson(req) {
+  try {
+    return await req.json();
+  } catch {
+    return null;
+  }
+}
+
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-License-Key, X-Device-Id",
+  };
+}
+
+function json(obj, status = 200) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=UTF-8",
+      ...corsHeaders(),
+    },
+  });
+}

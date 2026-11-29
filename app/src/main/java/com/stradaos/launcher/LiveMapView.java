@@ -72,9 +72,9 @@ public class LiveMapView extends View {
     static OfflineMap fileMap;
     static String fileErr;
 
-    /** Abre (o cierra) el mapa sin conexión según el ajuste «map_file». */
+    /** Abre (o cierra) el mapa sin conexión según el ajuste «map_file» (solo StradaOS Pro). */
     static void loadFile(Context c) {
-        String p = c.getSharedPreferences("launcher", 0).getString("map_file", "");
+        String p = Pro.isUnlocked(c) ? c.getSharedPreferences("launcher", 0).getString("map_file", "") : "";
         if (p.length() == 0) {
             if (fileMap != null) { fileMap.close(); mem.evictAll(); }
             fileMap = null; fileErr = null;
