@@ -32,6 +32,12 @@ export default {
     }
 
     try {
+      if (url.pathname === "/pro/version.json" && (request.method === "GET" || request.method === "HEAD")) {
+        return await handleVersionJson(request, env);
+      }
+      if (path === "/download-apk" && (request.method === "GET" || request.method === "HEAD")) {
+        return await handleDownloadApk(request, env);
+      }
       if (path === "/send-otp" && request.method === "POST") {
         return await handleSendOtp(request, env);
       }
@@ -368,9 +374,66 @@ async function safeJson(req) {
 function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-License-Key, X-Device-Id",
   };
+}
+
+async function handleVersionJson(request, env) {
+  let meta = null;
+  if (env.PRO_KV) {
+    meta = await env.PRO_KV.get("release:meta", "json");
+  }
+  if (!meta) {
+    meta = {
+      version: "2.40.0",
+      notes:
+        "Nuevos temas Premium Cards (2.39) y Sport Cockpit (2.40), más descarga directa desde la pantalla.\n\n[](#lang-en)\nNew themes Premium Cards (2.39) and Sport Cockpit (2.40), plus 1-click in-app updates.",
+      download_url: "https://www.stradaos.com/api/pro/download-apk",
+      apk_url: "https://www.stradaos.com/api/pro/download-apk",
+    };
+  }
+  const body = JSON.stringify(meta, null, 2);
+  return new Response(request.method === "HEAD" ? null : body, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/json; charset=UTF-8",
+      "Cache-Control": "public, max-age=60",
+      ...corsHeaders(),
+    },
+  });
+}
+
+async function handleDownloadApk(request, env) {
+  if (!env.PRO_KV) {
+    return json({ ok: false, error: "kv_not_configured" }, 500);
+  }
+  const meta = (await env.PRO_KV.get("release:meta", "json")) || { version: "2.40.0" };
+  const filename = `StradaOS-Pro-${meta.version || "latest"}.apk`;
+  if (request.method === "HEAD") {
+    const headers = {
+      "Content-Type": "application/vnd.android.package-archive",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "public, max-age=300",
+      ...corsHeaders(),
+    };
+    if (meta.size) headers["Content-Length"] = String(meta.size);
+    return new Response(null, { status: 200, headers });
+  }
+  const apkBuf = await env.PRO_KV.get("release:apk", "arrayBuffer");
+  if (!apkBuf) {
+    return Response.redirect("https://www.stradaos.com/update", 302);
+  }
+  return new Response(apkBuf, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/vnd.android.package-archive",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Content-Length": String(apkBuf.byteLength),
+      "Cache-Control": "public, max-age=300",
+      ...corsHeaders(),
+    },
+  });
 }
 
 function json(obj, status = 200) {

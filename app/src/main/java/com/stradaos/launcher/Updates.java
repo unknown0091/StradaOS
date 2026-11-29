@@ -234,7 +234,7 @@ public class Updates {
         }).start();
     }
 
-    /** stradaos.com/pro/version.json: {"version", "notes", "download_url"}. Sin APK: se descarga desde Whop. */
+    /** stradaos.com/pro/version.json: {"version", "notes", "download_url", "apk_url", "size", "sha256"}. */
     private static Release fromProJson(String url) throws Exception {
         JSONObject o = new JSONObject(new String(Net.get(url, 10000), "UTF-8"));
         Release r = new Release();
@@ -243,8 +243,37 @@ public class Updates {
         String d = o.optString("download_url", "");
         // solo páginas de stradaos.com o whop.com (y solo si llegó por una fuente cifrada)
         r.pageUrl = url.startsWith("https://") && trustedPage(d) ? d : PRO_UPDATE_PAGE;
-        r.apkUrl = null;
+        r.size = o.optLong("size", 0);
+        r.sha256 = o.optString("sha256", "");
+        String apk = o.optString("apk_url", "");
+        if (url.startsWith("https://") && trustedApk(apk)) {
+            r.apkUrl = apk;
+        } else if (url.startsWith("http://") && r.sha256.length() == 64 && apk.startsWith("https://www.stradaos.com/")) {
+            // Android 4.x sin TLS moderno: solo se acepta si trae SHA-256 y además verifyApk comprueba la firma RSA
+            r.apkUrl = "http://" + apk.substring(8);
+        } else {
+            r.apkUrl = null;
+        }
         return r;
+    }
+
+    static boolean trustedApk(String u) {
+        return u != null && (u.startsWith("https://www.stradaos.com/") || u.startsWith("https://stradaos.com/")
+                || u.startsWith("http://www.stradaos.com/"));
+    }
+
+    /** Descarga directa del APK anunciado en version.json; comprueba tamaño y SHA-256 antes de verifyApk. */
+    public static byte[] downloadApk(Release r) throws Exception {
+        byte[] d = Net.get(r.apkUrl, 120000);
+        if (r.size > 0 && d.length != r.size) throw new Exception("tamaño distinto");
+        if (r.sha256 != null && r.sha256.length() == 64) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] h = md.digest(d);
+            StringBuilder sb = new StringBuilder();
+            for (byte b : h) sb.append(String.format(java.util.Locale.US, "%02x", b & 0xff));
+            if (!sb.toString().equalsIgnoreCase(r.sha256)) throw new Exception("SHA-256 distinto");
+        }
+        return d;
     }
 
     static boolean trustedPage(String u) {

@@ -6,7 +6,11 @@ routes = [
   { pattern = "www.stradaos.com/api/pro/send-otp", zone_name = "stradaos.com" },
   { pattern = "stradaos.com/api/pro/send-otp", zone_name = "stradaos.com" },
   { pattern = "www.stradaos.com/api/pro/verify-otp", zone_name = "stradaos.com" },
-  { pattern = "stradaos.com/api/pro/verify-otp", zone_name = "stradaos.com" }
+  { pattern = "stradaos.com/api/pro/verify-otp", zone_name = "stradaos.com" },
+  { pattern = "www.stradaos.com/api/pro/download-apk", zone_name = "stradaos.com" },
+  { pattern = "stradaos.com/api/pro/download-apk", zone_name = "stradaos.com" },
+  { pattern = "www.stradaos.com/pro/version.json", zone_name = "stradaos.com" },
+  { pattern = "stradaos.com/pro/version.json", zone_name = "stradaos.com" }
 ]
 
 [[kv_namespaces]]

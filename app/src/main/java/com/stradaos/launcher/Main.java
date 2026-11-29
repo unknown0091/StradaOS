@@ -13729,6 +13729,7 @@ public class Main extends Activity {
             try {
                 byte[] data;
                 if (r.apkUrl != null && r.apkUrl.equals(Updates.proApi(Main.this) + "/apk")) data = Updates.proDownload(Main.this, r);   // Pro con clave
+                else if (Updates.trustedApk(r.apkUrl)) data = Updates.downloadApk(r);
                 else if (r.apkUrl != null && r.apkUrl.startsWith(Updates.APK_PREFIX)) data = Net.get(r.apkUrl, 60000);
                 else throw new Exception("origen no permitido");
                 File dir = getExternalFilesDir(null);
