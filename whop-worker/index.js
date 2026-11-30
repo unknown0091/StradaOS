@@ -92,7 +92,11 @@ async function handleSendOtp(request, env) {
   const challenge = btoa(`${challengePayload}|${challengeMac}`);
 
   if (env.PRO_KV) {
-    await env.PRO_KV.put(`rl:${email}`, "1", { expirationTtl: 45 });
+    try {
+      await env.PRO_KV.put(`rl:${email}`, "1", { expirationTtl: 60 });
+    } catch (e) {
+      console.warn("Rate-limit KV write skipped:", e);
+    }
   }
 
   // 5. Send 6-digit OTP email via Resend
@@ -223,30 +227,24 @@ async function checkWhopPurchaseByEmail(email, env) {
     new Set(matchingMembers.map((m) => m.user?.id || m.buyer_account_id).filter(Boolean))
   );
 
-  // Step 2: Fetch memberships for matched user_id(s) (and filter to WHOP_PRODUCT_ID if configured)
+  // Step 2: Fetch memberships for matched user_id(s) via exact Whop v1 `user_id` filter
   const memberships = [];
   for (const uid of userIds) {
-    let url = `https://api.whop.com/api/v1/memberships?first=50&user_ids=${encodeURIComponent(uid)}`;
-    if (allowedProducts.length === 1) {
-      url += `&product_ids=${encodeURIComponent(allowedProducts[0])}`;
-    }
+    const url = `https://api.whop.com/api/v1/memberships?first=50&user_id=${encodeURIComponent(uid)}`;
     const memRes = await fetch(url, { headers });
     if (!memRes.ok) return { ok: false, error: "whop_error" };
     const memJson = await memRes.json();
     if (Array.isArray(memJson?.data)) memberships.push(...memJson.data);
   }
 
-  // Fallback if a member record had no user.id attached
-  if (userIds.length === 0 && memberIds.size > 0) {
-    let url = `https://api.whop.com/api/v1/memberships?first=50`;
-    if (allowedProducts.length === 1) {
-      url += `&product_ids=${encodeURIComponent(allowedProducts[0])}`;
-    }
-    const memRes = await fetch(url, { headers });
-    if (memRes.ok) {
-      const memJson = await memRes.json();
-      if (Array.isArray(memJson?.data)) {
-        memberships.push(...memJson.data.filter((m) => memberIds.has(m.member_id)));
+  // Fallback by `member_id` if a member record had no user.id attached or returned empty
+  if (memberships.length === 0 && memberIds.size > 0) {
+    for (const mid of memberIds) {
+      const url = `https://api.whop.com/api/v1/memberships?first=50&member_id=${encodeURIComponent(mid)}`;
+      const memRes = await fetch(url, { headers });
+      if (memRes.ok) {
+        const memJson = await memRes.json();
+        if (Array.isArray(memJson?.data)) memberships.push(...memJson.data);
       }
     }
   }
