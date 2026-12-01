@@ -478,6 +478,163 @@ final class CelebrationStageViews {
         }
     }
 
+    // ---------------------------------------------------------------- Proposal: two rings that come together
+
+    /**
+     * A gold band and a rose-gold engagement ring (with diamond). They float apart while the question is
+     * asked and glide together into an interlocked pair when {@link #join()} is called.
+     */
+    static final class RingsUnionView extends View implements Live {
+        private final Paint ringP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint hiP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path d = new Path();
+        private final RectF oval = new RectF();
+        private LinearGradient goldG, roseG;
+        private android.graphics.RadialGradient glowG;
+        private final float dp;
+        private boolean live = true;
+        private boolean joined;
+        private long joinStart;
+
+        RingsUnionView(Context ctx) {
+            super(ctx);
+            dp = ctx.getResources().getDisplayMetrics().density;
+            ringP.setStyle(Paint.Style.STROKE);
+            hiP.setStyle(Paint.Style.STROKE);
+            hiP.setStrokeCap(Paint.Cap.ROUND);
+            hiP.setColor(0x99FFFFFF);
+        }
+
+        void join() {
+            if (joined) return;
+            joined = true;
+            joinStart = SystemClock.uptimeMillis();
+            postInvalidateOnAnimation();
+        }
+
+        @Override public void setLive(boolean on) {
+            live = on;
+            if (on) postInvalidateOnAnimation();
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            live = false;
+            super.onDetachedFromWindow();
+        }
+
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            super.onSizeChanged(w, h, ow, oh);
+            goldG = new LinearGradient(0, 0, 0, h, new int[]{0xFFFFF3C4, 0xFFFFD54F, 0xFFB8790F}, null, Shader.TileMode.CLAMP);
+            roseG = new LinearGradient(0, 0, 0, h, new int[]{0xFFFFE4DC, 0xFFF4A99B, 0xFFB76E5B}, null, Shader.TileMode.CLAMP);
+            float r = Math.min(h * 0.34f, w * 0.17f);
+            glowG = new android.graphics.RadialGradient(w / 2f, h * 0.58f, Math.max(1f, r * 1.9f),
+                new int[]{0x59FFD54F, 0x26FF80AB, 0x00FF80AB}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+        }
+
+        private static float easeOutBack(float t) {
+            float c1 = 1.70158f, c3 = c1 + 1f;
+            float x = t - 1f;
+            return 1f + c3 * x * x * x + c1 * x * x;
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0 || goldG == null) return;
+            long now = SystemClock.uptimeMillis();
+            float t = (now % 100000L) / 1000f;
+            float r = Math.min(h * 0.34f, w * 0.17f);
+            float sw = r * 0.22f;
+            float cy = h * 0.58f, cx = w / 2f;
+
+            float jt = joined ? Math.min(1f, (now - joinStart) / 1100f) : 0f;
+            float j = joined ? easeOutBack(jt) : 0f;
+            float apart = r * 2.5f, together = r * 0.62f;
+            float half = (apart + (together - apart) * j) / 2f;
+            float bob = (1f - Math.min(1f, j)) * (float) Math.sin(t * 2.0f) * r * 0.12f;
+            float ax = cx - half, bx = cx + half;
+            float ay = cy + bob, by = cy - bob;
+
+            // Soft glow under the rings once they are together
+            if (joined && glowG != null) {
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(0xFFFFFFFF);
+                p.setAlpha(Math.round(255 * Math.min(1f, jt * 1.4f)));
+                p.setShader(glowG);
+                c.drawCircle(cx, cy, r * 1.9f, p);
+                p.setShader(null);
+                p.setAlpha(255);
+            }
+
+            ringP.setStrokeWidth(sw);
+            hiP.setStrokeWidth(sw * 0.28f);
+            // Gold band (left)
+            ringP.setShader(goldG);
+            c.drawCircle(ax, ay, r, ringP);
+            highlight(c, ax, ay, r);
+            // Rose-gold engagement ring (right)
+            ringP.setShader(roseG);
+            c.drawCircle(bx, by, r, ringP);
+            highlight(c, bx, by, r);
+            // Interlock illusion: redraw the gold band over the rose ring at the upper crossing
+            float dist = Math.abs(bx - ax);
+            if (dist < r * 2f) {
+                double th = Math.toDegrees(Math.acos(Math.min(1f, dist / (2f * r))));
+                ringP.setShader(goldG);
+                oval.set(ax - r, ay - r, ax + r, ay + r);
+                c.drawArc(oval, (float) (-th - 14), 28f, false, ringP);
+            }
+            ringP.setShader(null);
+
+            // Diamond on top of the rose ring
+            float dx = bx, dyTop = by - r - sw * 0.2f, ds = r * 0.34f;
+            d.reset();
+            d.moveTo(dx - ds, dyTop - ds * 0.55f);
+            d.lineTo(dx - ds * 0.55f, dyTop - ds * 1.05f);
+            d.lineTo(dx + ds * 0.55f, dyTop - ds * 1.05f);
+            d.lineTo(dx + ds, dyTop - ds * 0.55f);
+            d.lineTo(dx, dyTop + ds * 0.35f);
+            d.close();
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xFFE8F6FF);
+            c.drawPath(d, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1f, ds * 0.09f));
+            p.setColor(0xFF9FC9E8);
+            c.drawPath(d, p);
+            c.drawLine(dx - ds, dyTop - ds * 0.55f, dx + ds, dyTop - ds * 0.55f, p);
+
+            // Twinkling glints
+            float g = 0.5f + 0.5f * (float) Math.sin(t * 3.4f);
+            sparkle(c, dx + ds * 1.1f, dyTop - ds * 1.2f, ds * (0.35f + 0.35f * g), (int) (255 * g));
+            if (joined) {
+                float g2 = 0.5f + 0.5f * (float) Math.sin(t * 2.7f + 1.7f);
+                sparkle(c, ax - r * 0.95f, ay - r * 0.85f, r * 0.20f * (0.5f + g2), (int) (255 * g2));
+                sparkle(c, cx + r * 0.2f, cy + r * 1.25f, r * 0.16f * (0.5f + g), (int) (200 * g));
+            }
+            if (live) postInvalidateOnAnimation();
+        }
+
+        private void highlight(Canvas c, float x, float y, float r) {
+            oval.set(x - r, y - r, x + r, y + r);
+            c.drawArc(oval, 200f, 55f, false, hiP);
+        }
+
+        private void sparkle(Canvas c, float x, float y, float s, int a) {
+            if (a <= 0 || s <= 0) return;
+            p.setStyle(Paint.Style.FILL);
+            p.setColor((Math.max(0, Math.min(255, a)) << 24) | 0xFFFFFF);
+            d.reset();
+            d.moveTo(x, y - s);
+            d.quadTo(x, y, x + s, y);
+            d.quadTo(x, y, x, y + s);
+            d.quadTo(x, y, x - s, y);
+            d.quadTo(x, y, x, y - s);
+            d.close();
+            c.drawPath(d, p);
+        }
+    }
+
     // ---------------------------------------------------------------- Anniversary rings icon
 
     static final class RingsIconView extends View implements Live {

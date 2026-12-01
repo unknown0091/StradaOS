@@ -125,14 +125,19 @@ public final class CelebrationSafety {
 
         GradientDrawable gd = new GradientDrawable(
             GradientDrawable.Orientation.LEFT_RIGHT,
-            m.isBirthday() ? new int[]{0xE67A121A, 0xE642090E} : new int[]{0xE66A0F2D, 0xE6380818});
+            m.isBirthday() ? new int[]{0xE67A121A, 0xE642090E}
+                : m.isProposal() ? new int[]{0xE63A1450, 0xE6180826}
+                : new int[]{0xE66A0F2D, 0xE6380818});
         gd.setCornerRadius(18 * s);
         gd.setStroke(Math.max(1, Math.round(1.5f * s)), 0xAAFFD54F);
         pill.setBackground(gd);
         int ph = Math.round(18 * s), pv = Math.round(8 * s);
         pill.setPadding(ph, pv, ph, pv);
 
-        String greeting = m.isBirthday() ? I18n.t("¡Feliz cumpleaños!") : I18n.t("¡Feliz aniversario!");
+        // A proposal must stay a surprise: never reveal the question in the moving banner
+        String greeting = m.isBirthday() ? I18n.t("¡Feliz cumpleaños!")
+            : m.isProposal() ? "💍 " + I18n.t("Una sorpresa especial te espera")
+            : I18n.t("¡Feliz aniversario!");
         String who = (m.personName != null && m.personName.trim().length() > 0)
             ? greeting + " · " + m.personName.trim()
             : greeting;

@@ -17,6 +17,7 @@ import java.util.Random;
  * Smooth, GPU-friendly 60fps Canvas particle & stage animation view for Celebration Studio.
  * Birthday: spotlight rays, fluttering bunting garland, bokeh, balloons/confetti and multi-burst fireworks.
  * Anniversary: warm halo, flowing gold light ribbons, swaying rose petals, hearts and gold dust.
+ * Proposal: starry midnight sky with shooting stars, floating hearts and heart-shaped fireworks on "Yes".
  * Pre-allocates all particle arrays and Paint/Path objects so no allocations occur per frame.
  */
 public final class CelebrationAnimationView extends View {
@@ -28,8 +29,10 @@ public final class CelebrationAnimationView extends View {
     private static final int BOKEH = 16;
     private static final int PENNANTS = 22;
     private static final int RAYS = 13;
+    private static final int STARS = 70;
 
     private final boolean birthday;
+    private final boolean proposal;
     private final String theme;
     private final float dp;
 
@@ -77,13 +80,25 @@ public final class CelebrationAnimationView extends View {
     private LinearGradient ribbonGrad;
     private int lastW, lastH;
 
+    // Proposal starfield + shooting star
+    private final float[] sx = new float[STARS];
+    private final float[] sy = new float[STARS];
+    private final float[] sr = new float[STARS];
+    private final float[] sph = new float[STARS];
+    private float shootX, shootY, shootVx, shootVy, shootLife;
+    private long nextShootMs;
+
     private static final int[] PENNANT_COLS = {0xFFFE3211, 0xFFFFD54F, 0xFFFFFFFF, 0xFFFF6E40};
 
     public CelebrationAnimationView(Context ctx, boolean birthday, String theme) {
+        this(ctx, birthday ? CelebrationModel.TYPE_BIRTHDAY : CelebrationModel.TYPE_ANNIVERSARY, theme);
+    }
+
+    public CelebrationAnimationView(Context ctx, String type, String theme) {
         super(ctx);
-        this.birthday = birthday;
-        this.theme = theme != null ? theme : CelebrationModel.defaultThemeFor(
-            birthday ? CelebrationModel.TYPE_BIRTHDAY : CelebrationModel.TYPE_ANNIVERSARY);
+        this.proposal = CelebrationModel.TYPE_PROPOSAL.equals(type);
+        this.birthday = !proposal && !CelebrationModel.TYPE_ANNIVERSARY.equals(type);
+        this.theme = theme != null ? theme : CelebrationModel.defaultThemeFor(type);
         this.dp = ctx.getResources().getDisplayMetrics().density;
         strokePaint.setStyle(Paint.Style.STROKE);
         strokePaint.setStrokeCap(Paint.Cap.ROUND);
@@ -119,6 +134,10 @@ public final class CelebrationAnimationView extends View {
             if (pKind[i] == 1) {
                 py[i] = -rng.nextFloat() * h * 0.7f - pSize[i];
                 px[i] = rng.nextFloat() * w;
+            } else if (proposal && pKind[i] == 0) {
+                // A swarm of hearts rising from the bottom of the screen
+                py[i] = h + rng.nextFloat() * h * 0.6f;
+                px[i] = rng.nextFloat() * w;
             }
         }
         if (!running) start();
@@ -137,7 +156,21 @@ public final class CelebrationAnimationView extends View {
         seeded = true;
         float big = Math.max(w, h);
 
-        if (birthday) {
+        if (proposal) {
+            bgGrad = new RadialGradient(w * 0.5f, h * 0.40f, big * 0.80f,
+                new int[]{0xFF2E0F3E, 0xFF14061F, 0xFF05020B},
+                new float[]{0f, 0.50f, 1f}, Shader.TileMode.CLAMP);
+            glowGrad = new RadialGradient(w * 0.5f, h * 0.36f, big * 0.36f,
+                new int[]{0x33FF80AB, 0x14B388FF, 0x00000000},
+                new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP);
+            for (int i = 0; i < STARS; i++) {
+                sx[i] = rng.nextFloat() * w;
+                sy[i] = rng.nextFloat() * h * 0.92f;
+                sr[i] = (0.6f + rng.nextFloat() * 1.5f) * dp;
+                sph[i] = rng.nextFloat() * 6.28f;
+            }
+            nextShootMs = SystemClock.uptimeMillis() + 1800L;
+        } else if (birthday) {
             bgGrad = new RadialGradient(w * 0.70f, h * 0.40f, big * 0.95f,
                 new int[]{0xFF3A0A1C, 0xFF1A0614, 0xFF08020C},
                 new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP);
@@ -163,6 +196,7 @@ public final class CelebrationAnimationView extends View {
 
         int[] bokehCols = birthday
             ? new int[]{0x2EFFD54F, 0x29FE3211, 0x24FF80AB}
+            : proposal ? new int[]{0x1FFF80AB, 0x1FB388FF, 0x1AFFD54F}
             : new int[]{0x26FFD54F, 0x29E91E63, 0x1FF8BBD0};
         for (int i = 0; i < BOKEH; i++) {
             bx[i] = rng.nextFloat() * w;
@@ -178,6 +212,7 @@ public final class CelebrationAnimationView extends View {
         boolean fireworksFocus = CelebrationModel.THEME_BDAY_FIREWORKS.equals(theme);
         boolean confettiFocus = CelebrationModel.THEME_BDAY_CONFETTI.equals(theme);
         boolean goldenFocus = CelebrationModel.THEME_ANNIV_GOLDEN.equals(theme);
+        boolean starsFocus = CelebrationModel.THEME_PROP_STARS.equals(theme);
 
         for (int i = 0; i < MAX_PARTICLES; i++) {
             px[i] = rng.nextFloat() * w;
@@ -202,6 +237,24 @@ public final class CelebrationAnimationView extends View {
                     pvx[i] = (rng.nextFloat() - 0.5f) * 26f * dp;
                 }
                 pColor[i] = bdayCols[i % bdayCols.length];
+            } else if (proposal) {
+                if (i < (starsFocus ? 18 : 12)) {
+                    pKind[i] = 0; // Floating heart
+                    pSize[i] = (7f + rng.nextFloat() * 10f) * dp;
+                    pvy[i] = -(14f + rng.nextFloat() * 22f) * dp;
+                    pvx[i] = (rng.nextFloat() - 0.5f) * 12f * dp;
+                } else if (!starsFocus && i < 44) {
+                    pKind[i] = 1; // Drifting rose petal
+                    pSize[i] = (6f + rng.nextFloat() * 6f) * dp;
+                    pvy[i] = (16f + rng.nextFloat() * 22f) * dp;
+                    pvx[i] = (8f + rng.nextFloat() * 14f) * dp;
+                } else {
+                    pKind[i] = 2; // Soft gold & pink stardust
+                    pSize[i] = (1.4f + rng.nextFloat() * 2.6f) * dp;
+                    pvy[i] = -(6f + rng.nextFloat() * 12f) * dp;
+                    pvx[i] = (rng.nextFloat() - 0.5f) * 8f * dp;
+                }
+                pColor[i] = new int[]{0xFFFF4D8D, 0xFFFF80AB, 0xFFFFD54F, 0xFFF8BBD0, 0xFFE91E63}[i % 5];
             } else {
                 if (!goldenFocus && i < 12) {
                     pKind[i] = 0; // Floating heart
@@ -229,11 +282,27 @@ public final class CelebrationAnimationView extends View {
         nextGroup = (nextGroup + 1) % BURST_GROUPS;
         float cx = (0.10f + rng.nextFloat() * 0.80f) * w;
         float cy = (0.12f + rng.nextFloat() * 0.40f) * h;
-        int[] cols = {0xFFFFD54F, 0xFFFE3211, 0xFFFFFFFF, 0xFFFF8A65, 0xFFFF80AB};
+        int[] cols = proposal
+            ? new int[]{0xFFFF4D8D, 0xFFFF80AB, 0xFFFFD54F, 0xFFFFFFFF, 0xFFE91E63}
+            : new int[]{0xFFFFD54F, 0xFFFE3211, 0xFFFFFFFF, 0xFFFF8A65, 0xFFFF80AB};
         int baseCol = cols[rng.nextInt(cols.length)];
         float power = 0.8f + rng.nextFloat() * 0.5f;
         for (int k = 0; k < SPARKS_PER_BURST; k++) {
             int i = g * SPARKS_PER_BURST + k;
+            if (proposal) {
+                // Heart-shaped burst: sparks follow the classic heart curve
+                double t = (Math.PI * 2.0 * k) / SPARKS_PER_BURST;
+                double hx = 16 * Math.pow(Math.sin(t), 3);
+                double hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                float spd = 7.5f * dp * power;
+                fx[i] = cx;
+                fy[i] = cy;
+                fvx[i] = (float) hx * spd;
+                fvy[i] = (float) hy * spd;
+                fLife[i] = 1.25f + rng.nextFloat() * 0.25f;
+                fCol[i] = k % 4 == 0 ? 0xFFFFFFFF : baseCol;
+                continue;
+            }
             double ang = (Math.PI * 2.0 * k) / SPARKS_PER_BURST + (rng.nextDouble() - 0.5) * 0.12;
             float spd = (55f + rng.nextFloat() * 110f) * dp * power;
             fx[i] = cx;
@@ -264,7 +333,8 @@ public final class CelebrationAnimationView extends View {
         c.drawRect(0, 0, w, h, paint);
         paint.setShader(null);
 
-        if (birthday) drawSpotlightRays(c, w, h, timeSec);
+        if (proposal) drawStarfield(c, w, h, timeSec, now);
+        else if (birthday) drawSpotlightRays(c, w, h, timeSec);
         else drawLightRibbons(c, w, h, timeSec);
 
         // Slowly drifting bokeh
@@ -339,7 +409,7 @@ public final class CelebrationAnimationView extends View {
 
         // Fireworks (Birthday: Classic & Fireworks themes, and always during the candle celebration)
         boolean celebrating = now < celebrateUntilMs;
-        if (birthday && (celebrating || !CelebrationModel.THEME_BDAY_CONFETTI.equals(theme))) {
+        if (celebrating || (birthday && !CelebrationModel.THEME_BDAY_CONFETTI.equals(theme))) {
             if (running && now >= nextBurstMs) {
                 spawnFirework(w, h);
                 nextBurstMs = now + (celebrating ? 420L
@@ -351,7 +421,7 @@ public final class CelebrationAnimationView extends View {
             if (running) {
                 fx[i] += fvx[i] * dt;
                 fy[i] += fvy[i] * dt;
-                fvy[i] += 60f * dp * dt;
+                fvy[i] += (proposal ? 22f : 60f) * dp * dt;
                 fvx[i] *= 0.985f;
                 fvy[i] *= 0.985f;
                 fLife[i] -= dt;
@@ -369,6 +439,43 @@ public final class CelebrationAnimationView extends View {
 
         if (running) {
             postInvalidateOnAnimation();
+        }
+    }
+
+    private void drawStarfield(Canvas c, int w, int h, float t, long now) {
+        paint.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < STARS; i++) {
+            float tw = 0.35f + 0.65f * (float) Math.abs(Math.sin(t * (0.8f + (i % 5) * 0.3f) + sph[i]));
+            paint.setColor(((int) (230 * tw) << 24) | 0xFFF4FA);
+            c.drawCircle(sx[i], sy[i], sr[i], paint);
+            if (sr[i] > 1.6f * dp) {
+                paint.setColor(((int) (50 * tw) << 24) | 0xFFC8E6);
+                c.drawCircle(sx[i], sy[i], sr[i] * 3.2f, paint);
+            }
+        }
+        // Occasional shooting star
+        if (running && shootLife <= 0f && now >= nextShootMs) {
+            shootX = (0.15f + rng.nextFloat() * 0.6f) * w;
+            shootY = rng.nextFloat() * h * 0.25f;
+            shootVx = (260f + rng.nextFloat() * 160f) * dp;
+            shootVy = (90f + rng.nextFloat() * 60f) * dp;
+            shootLife = 1f;
+            nextShootMs = now + 3500L + rng.nextInt(4000);
+        }
+        if (shootLife > 0f) {
+            if (running) {
+                float dt = 1f / 60f;
+                shootX += shootVx * dt;
+                shootY += shootVy * dt;
+                shootLife -= dt * 1.4f;
+            }
+            int a = Math.max(0, Math.min(255, Math.round(shootLife * 255f)));
+            strokePaint.setStrokeWidth(2f * dp);
+            strokePaint.setColor((a << 24) | 0xFFFFFF);
+            c.drawLine(shootX, shootY, shootX - shootVx * 0.14f, shootY - shootVy * 0.14f, strokePaint);
+            strokePaint.setStrokeWidth(1f * dp);
+            strokePaint.setColor(((a / 3) << 24) | 0xFFB6D9);
+            c.drawLine(shootX - shootVx * 0.14f, shootY - shootVy * 0.14f, shootX - shootVx * 0.32f, shootY - shootVy * 0.32f, strokePaint);
         }
     }
 

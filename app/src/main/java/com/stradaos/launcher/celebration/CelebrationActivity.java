@@ -1,5 +1,6 @@
 package com.stradaos.launcher.celebration;
 
+import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
@@ -57,6 +58,8 @@ import java.util.Locale;
  * metallic headline and an interactive "blow the candles" moment.
  * Anniversary "Our Story": heart-shaped photo frame with travelling sparks, rose petals,
  * gold light ribbons, couple names, "together since" counters and a memory filmstrip.
+ * Propose Me: starry-night "Will you marry me?" with Yes / No; on Yes the two rings join and
+ * "I Love You" appears with heart-shaped fireworks.
  * Responsive for car head-unit landscape and portrait screens, with live motion safety handoff.
  */
 public class CelebrationActivity extends Activity implements Obd.Listener {
@@ -93,6 +96,15 @@ public class CelebrationActivity extends Activity implements Obd.Listener {
     private LinearLayout filmRow;
     private final List<Bitmap> filmBitmaps = new ArrayList<Bitmap>();
 
+    // Proposal
+    private CelebrationStageViews.RingsUnionView ringsView;
+    private LinearLayout questionGroup, yesGroup;
+    private View yesWrap;
+    private TextView noHint;
+    private View loveView;
+    private int noCount;
+    private boolean proposalAnswered;
+
     private LinearLayout dotsRow;
     private View headlineView;
     private TextView ctaText;
@@ -119,6 +131,12 @@ public class CelebrationActivity extends Activity implements Obd.Listener {
     private final Runnable relight = new Runnable() {
         @Override public void run() {
             setCandles(true);
+        }
+    };
+
+    private final Runnable proposalBurst = new Runnable() {
+        @Override public void run() {
+            if (animView != null) animView.celebrate();
         }
     };
 
@@ -171,7 +189,7 @@ public class CelebrationActivity extends Activity implements Obd.Listener {
 
         // Filter valid readable photos gracefully (skips missing/deleted files without crashing)
         validPhotos.clear();
-        for (String ref : model.photoRefs) {
+        for (String ref : model.isProposal() ? new ArrayList<String>() : model.photoRefs) {
             Bitmap test = CelebrationStorage.loadPhotoSafe(this, ref, 128);
             if (test != null) {
                 test.recycle();
@@ -316,6 +334,7 @@ public class CelebrationActivity extends Activity implements Obd.Listener {
         setStageLive(false);
         cancelCounters();
         handler.removeCallbacks(relight);
+        handler.removeCallbacks(proposalBurst);
         root.removeAllViews();
         releaseBitmaps();
         liveViews.clear();
@@ -327,12 +346,23 @@ public class CelebrationActivity extends Activity implements Obd.Listener {
         dotsRow = null;
         dealing = false;
         candlesLit = true;
+        ringsView = null;
+        questionGroup = yesGroup = null;
+        yesWrap = loveView = null;
+        noHint = null;
 
         final boolean bday = model.isBirthday();
 
         // 1. Animated backdrop (rays / bunting / fireworks or halo / ribbons / petals)
-        animView = new CelebrationAnimationView(this, bday, model.animationTheme);
+        animView = new CelebrationAnimationView(this, model.type, model.animationTheme);
         root.addView(animView, new FrameLayout.LayoutParams(-1, -1));
+
+        if (model.isProposal()) {
+            buildProposalStage(W, landscape);
+            buildTopBar();
+            buildBrandLabel(false);
+            return;
+        }
 
         // 2. Responsive stage: visual on the left (top in portrait), typography on the right (bottom)
         LinearLayout stage = new LinearLayout(this);
@@ -379,6 +409,288 @@ public class CelebrationActivity extends Activity implements Obd.Listener {
 
         if (!validPhotos.isEmpty()) showPhoto(photoIndex % validPhotos.size(), false);
         playEntrance(visual, textCol);
+    }
+
+    // ------------------------------------------------------------------ Proposal ("Propose Me")
+
+    private void buildProposalStage(int W, boolean landscape) {
+        float ts = landscape ? 1f : 0.86f;
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER);
+        col.setClipChildren(false);
+        col.setClipToPadding(false);
+        int padH = px(landscape ? 48 : 24);
+        col.setPadding(padH, px(landscape ? 50 : 70), padH, px(landscape ? 26 : 40));
+        root.addView(col, new FrameLayout.LayoutParams(-1, -1));
+        int colW = W - padH * 2;
+
+        ringsView = new CelebrationStageViews.RingsUnionView(this);
+        col.addView(ringsView, new LinearLayout.LayoutParams(px(230 * ts), px(118 * ts)));
+        liveViews.add(ringsView);
+
+        FrameLayout swap = new FrameLayout(this);
+        swap.setClipChildren(false);
+        col.addView(swap, new LinearLayout.LayoutParams(-1, -2));
+
+        String name = model.personName != null ? model.personName.trim() : "";
+
+        // ---- The question
+        questionGroup = new LinearLayout(this);
+        questionGroup.setOrientation(LinearLayout.VERTICAL);
+        questionGroup.setGravity(Gravity.CENTER_HORIZONTAL);
+        questionGroup.setClipChildren(false);
+        questionGroup.setClipToPadding(false);
+
+        TextView kicker = new TextView(this);
+        kicker.setText("✦  " + I18n.t("UNA PREGUNTA MUY ESPECIAL") + "  ✦");
+        kicker.setTextColor(GOLD);
+        kicker.setTextSize(0, px(12));
+        kicker.setTypeface(Typeface.DEFAULT_BOLD);
+        if (Build.VERSION.SDK_INT >= 21) kicker.setLetterSpacing(0.28f);
+        kicker.setSingleLine(true);
+        questionGroup.addView(kicker, wrap(px(2)));
+
+        if (name.length() > 0) {
+            TextView nameTv = new TextView(this);
+            nameTv.setTypeface(CelebrationStageViews.script());
+            nameTv.setTextColor(Color.WHITE);
+            nameTv.setShadowLayer(px(16), 0, 0, 0xD9FF80AB);
+            nameTv.setSingleLine(true);
+            nameTv.setEllipsize(TextUtils.TruncateAt.END);
+            nameTv.setPadding(px(10), 0, px(14), 0);
+            String nm = name + ",";
+            nameTv.setText(couplify(nm));
+            CelebrationStageViews.fitText(nameTv, nm, px(44 * ts), colW);
+            questionGroup.addView(nameTv, wrap(px(6)));
+        }
+
+        CelebrationStageViews.GoldTextView q = new CelebrationStageViews.GoldTextView(this,
+            new int[]{0xFFFFF6DC, 0xFFFFD54F, 0xFFC98A1B}, 0xFF4A1206, px(2), px(16), 0x59FFC850);
+        q.setTypeface(Typeface.create(Typeface.SERIF, Typeface.NORMAL));
+        String qTxt = I18n.t("¿Quieres casarte conmigo?");
+        q.setText(qTxt);
+        CelebrationStageViews.fitText(q, qTxt, px(60 * ts), colW + px(16) * 2);
+        questionGroup.addView(q, wrap(-px(10)));
+        liveViews.add(q);
+
+        TextView msg = messageText(true, landscape);
+        msg.setGravity(Gravity.CENTER_HORIZONTAL);
+        msg.setMaxLines(2);
+        questionGroup.addView(msg, wrap(px(4)));
+
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setGravity(Gravity.CENTER);
+        buttons.setClipChildren(false);
+        buttons.setClipToPadding(false);
+        buttons.setPadding(px(20), px(10), px(20), px(10));
+
+        // YES: filled, glowing and pulsing
+        FrameLayout yw = new FrameLayout(this);
+        yw.setClipChildren(false);
+        final View halo = new View(this);
+        GradientDrawable hg = new GradientDrawable();
+        hg.setColor(0x66FF4D8D);
+        hg.setCornerRadius(px(32));
+        halo.setBackground(hg);
+        yw.addView(halo, new FrameLayout.LayoutParams(-1, -1));
+        TextView yesBtn = new TextView(this);
+        yesBtn.setText("💍  " + I18n.t("Sí"));
+        yesBtn.setTextColor(Color.WHITE);
+        yesBtn.setTextSize(0, px(21));
+        yesBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        yesBtn.setGravity(Gravity.CENTER);
+        GradientDrawable yg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFFFF4D8D, 0xFFE91E63});
+        yg.setCornerRadius(px(32));
+        yg.setStroke(Math.max(2, px(2)), 0x80FFD54F);
+        yesBtn.setBackground(yg);
+        if (Build.VERSION.SDK_INT >= 21) yesBtn.setElevation(px(10));
+        yw.addView(yesBtn, new FrameLayout.LayoutParams(-1, -1));
+        yesWrap = yw;
+        ValueAnimator pulse = ValueAnimator.ofFloat(0f, 1f);
+        pulse.setDuration(1500L);
+        pulse.setRepeatCount(ValueAnimator.INFINITE);
+        pulse.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(ValueAnimator a) {
+                float f = (Float) a.getAnimatedValue();
+                halo.setScaleX(1f + 0.22f * f);
+                halo.setScaleY(1f + 0.45f * f);
+                halo.setAlpha(1f - f);
+            }
+        });
+        pulse.start();
+        counters.add(pulse);
+        yesBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { onProposalYes(); }
+        });
+        LinearLayout.LayoutParams ylp = new LinearLayout.LayoutParams(px(176), px(62));
+        buttons.addView(yw, ylp);
+
+        // NO: outline only
+        final TextView noBtn = new TextView(this);
+        noBtn.setText(I18n.t("No"));
+        noBtn.setTextColor(0xD9FFFFFF);
+        noBtn.setTextSize(0, px(19));
+        noBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        noBtn.setGravity(Gravity.CENTER);
+        GradientDrawable ng = new GradientDrawable();
+        ng.setColor(0x0FFFFFFF);
+        ng.setCornerRadius(px(32));
+        ng.setStroke(Math.max(2, px(2)), 0x8CFFFFFF);
+        noBtn.setBackground(ng);
+        noBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { onProposalNo(noBtn); }
+        });
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(px(150), px(62));
+        nlp.leftMargin = px(34);
+        buttons.addView(noBtn, nlp);
+        questionGroup.addView(buttons, wrap(px(16)));
+
+        noHint = new TextView(this);
+        noHint.setText(I18n.t("Tómate tu tiempo… 💛"));
+        noHint.setTextColor(0xFFF8BBD0);
+        noHint.setTextSize(0, px(14));
+        noHint.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC));
+        noHint.setAlpha(0f);
+        questionGroup.addView(noHint, wrap(px(2)));
+
+        FrameLayout.LayoutParams qlp = new FrameLayout.LayoutParams(-1, -2);
+        qlp.gravity = Gravity.CENTER;
+        swap.addView(questionGroup, qlp);
+
+        // ---- The answer
+        yesGroup = new LinearLayout(this);
+        yesGroup.setOrientation(LinearLayout.VERTICAL);
+        yesGroup.setGravity(Gravity.CENTER_HORIZONTAL);
+        yesGroup.setClipChildren(false);
+        yesGroup.setClipToPadding(false);
+        yesGroup.setVisibility(View.GONE);
+
+        CelebrationStageViews.GoldTextView love = new CelebrationStageViews.GoldTextView(this,
+            new int[]{0xFFFFFFFF, 0xFFFFC1D8, 0xFFFF4D8D, 0xFFD81B60}, 0xFF5A0A2A, px(3), px(24), 0x99FF4D8D);
+        love.setTypeface(CelebrationStageViews.script());
+        // Extra side room: script capitals swash beyond their advance width
+        love.setPadding(love.getPaddingLeft() + px(28), love.getPaddingTop(), love.getPaddingRight() + px(28), love.getPaddingBottom());
+        String loveTxt = I18n.t("Te amo");
+        love.setText(loveTxt);
+        CelebrationStageViews.fitText(love, loveTxt, px(112 * ts), colW + px(52) * 2);
+        yesGroup.addView(love, wrap(-px(8)));
+        liveViews.add(love);
+        loveView = love;
+
+        TextView sub = new TextView(this);
+        String subTxt = name.length() > 0
+            ? I18n.t("El para siempre empieza hoy, " + name)
+            : I18n.t("El para siempre empieza hoy");
+        sub.setText(subTxt + "  💍");
+        sub.setTextColor(0xFFF8D7E0);
+        sub.setTextSize(0, px(21 * ts));
+        sub.setTypeface(Typeface.create(Typeface.SERIF, Typeface.ITALIC));
+        sub.setGravity(Gravity.CENTER_HORIZONTAL);
+        sub.setShadowLayer(px(10), 0, 0, 0x66FF4D8D);
+        yesGroup.addView(sub, wrap(px(2)));
+
+        FrameLayout.LayoutParams ylp2 = new FrameLayout.LayoutParams(-1, -2);
+        ylp2.gravity = Gravity.CENTER;
+        swap.addView(yesGroup, ylp2);
+
+        if (proposalAnswered) {
+            // Rebuilt after a rotation: go straight to the answer
+            questionGroup.setVisibility(View.GONE);
+            ringsView.join();
+            ringsView.setScaleX(1.15f);
+            ringsView.setScaleY(1.15f);
+            showProposalAnswer(false);
+        } else {
+            playEntrance(ringsView, questionGroup);
+            // The gentle "take your time" line only appears after "No" is tapped
+            noHint.animate().cancel();
+            noHint.setAlpha(0f);
+            noHint.setTranslationY(0f);
+        }
+    }
+
+    private void onProposalNo(View noBtn) {
+        if (proposalAnswered) return;
+        noCount++;
+        ObjectAnimator shake = ObjectAnimator.ofFloat(noBtn, "translationX", 0f, px(12), -px(10), px(8), -px(5), px(2), 0f);
+        shake.setDuration(480L);
+        shake.start();
+        if (noHint != null) {
+            noHint.animate().cancel();
+            noHint.animate().alpha(1f).setStartDelay(0L).setDuration(400L);
+        }
+        if (yesWrap != null) {
+            float sc = Math.min(1.24f, 1f + 0.08f * noCount);
+            yesWrap.animate().cancel();
+            yesWrap.animate().scaleX(sc).scaleY(sc).setStartDelay(0L).setDuration(420L)
+                .setInterpolator(new OvershootInterpolator(2f));
+        }
+    }
+
+    private void onProposalYes() {
+        if (proposalAnswered) return;
+        proposalAnswered = true;
+        if (ringsView != null) {
+            ringsView.join();
+            ringsView.animate().cancel();
+            ringsView.animate().scaleX(1.15f).scaleY(1.15f).setStartDelay(0L).setDuration(900L)
+                .setInterpolator(new OvershootInterpolator(1.4f));
+        }
+        if (animView != null) animView.celebrate();
+        handler.removeCallbacks(proposalBurst);
+        handler.postDelayed(proposalBurst, 4400L);
+        final LinearLayout qg = questionGroup;
+        if (qg == null) return;
+        qg.animate().cancel();
+        qg.animate().alpha(0f).scaleX(0.92f).scaleY(0.92f).translationY(-px(14)).setStartDelay(0L).setDuration(380L)
+            .setInterpolator(new AccelerateInterpolator())
+            .withEndAction(new Runnable() {
+                @Override public void run() {
+                    if (qg != questionGroup) return;
+                    qg.setVisibility(View.GONE);
+                    showProposalAnswer(true);
+                }
+            });
+    }
+
+    private void showProposalAnswer(boolean animate) {
+        if (yesGroup == null) return;
+        yesGroup.setVisibility(View.VISIBLE);
+        if (animate) {
+            for (int i = 0; i < yesGroup.getChildCount(); i++) {
+                View v = yesGroup.getChildAt(i);
+                v.setAlpha(0f);
+                if (i == 0) {
+                    v.setScaleX(0.5f);
+                    v.setScaleY(0.5f);
+                    v.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(60L).setDuration(950L)
+                        .setInterpolator(new OvershootInterpolator(1.6f));
+                } else {
+                    v.setTranslationY(px(16));
+                    v.animate().alpha(1f).translationY(0f).setStartDelay(650L + i * 120L).setDuration(700L)
+                        .setInterpolator(new DecelerateInterpolator(2f));
+                }
+            }
+        }
+        // "I Love You" keeps beating like a heart
+        final View lv = loveView;
+        if (lv == null) return;
+        ValueAnimator beat = ValueAnimator.ofFloat(0f, 1f);
+        beat.setDuration(1400L);
+        beat.setStartDelay(animate ? 1100L : 0L);
+        beat.setRepeatCount(ValueAnimator.INFINITE);
+        beat.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override public void onAnimationUpdate(ValueAnimator a) {
+                float ph = (Float) a.getAnimatedValue();
+                float x1 = (ph - 0.10f) / 0.07f, x2 = (ph - 0.30f) / 0.08f;
+                float b = (float) (Math.exp(-x1 * x1) + 0.6 * Math.exp(-x2 * x2));
+                lv.setScaleX(1f + 0.045f * b);
+                lv.setScaleY(1f + 0.045f * b);
+            }
+        });
+        beat.start();
+        counters.add(beat);
     }
 
     // ------------------------------------------------------------------ Birthday visual

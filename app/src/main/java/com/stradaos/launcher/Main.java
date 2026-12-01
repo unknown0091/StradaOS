@@ -804,16 +804,17 @@ public class Main extends Activity {
                     if (cm != null) CelebrationSafety.launchCelebration(Main.this, root, uiS, cm, currentKmh());
                 }
                 else if (v.startsWith("celebracion-demo:")) {
-                    // «celebracion-demo:bday» o «celebracion-demo:anniv» (opcional «:ruta1,ruta2») crea una celebración de prueba
+                    // «celebracion-demo:bday», «celebracion-demo:anniv» o «celebracion-demo:propose» (opcional «:ruta1,ruta2») crea una celebración de prueba
                     String[] parts = v.substring(17).split(":", 2);
                     String kind = parts[0];
                     CelebrationStorage.setSafetyAccepted(Main.this, true);
                     CelebrationModel cm = new CelebrationModel();
-                    cm.type = "anniv".equals(kind) ? CelebrationModel.TYPE_ANNIVERSARY : CelebrationModel.TYPE_BIRTHDAY;
-                    cm.personName = "anniv".equals(kind) ? "Alex & Sam" : "Emma";
+                    cm.type = "anniv".equals(kind) ? CelebrationModel.TYPE_ANNIVERSARY
+                        : "propose".equals(kind) ? CelebrationModel.TYPE_PROPOSAL : CelebrationModel.TYPE_BIRTHDAY;
+                    cm.personName = "anniv".equals(kind) ? "Alex & Sam" : "propose".equals(kind) ? "Sofia" : "Emma";
                     cm.customMessage = I18n.t(CelebrationModel.defaultMessageFor(cm.type));
                     cm.animationTheme = CelebrationModel.defaultThemeFor(cm.type);
-                    cm.audioRef = "anniv".equals(kind) ? "anniv_waltz" : "bday_song";
+                    cm.audioRef = CelebrationModel.defaultAudioFor(cm.type);
                     cm.audioTitle = com.stradaos.launcher.celebration.CelebrationAudioEngine.builtinTitle(cm.audioRef);
                     if (parts.length > 1 && parts[1].length() > 0) {
                         for (String p : parts[1].split(",")) {

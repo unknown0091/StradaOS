@@ -108,11 +108,11 @@ public final class CelebrationStudioUi {
 
             LinearLayout col = new LinearLayout(activity);
             col.setOrientation(LinearLayout.VERTICAL);
-            String badge = item.isBirthday() ? "🎂 " + I18n.t("Cumpleaños") : "💛 " + I18n.t("Aniversario");
+            String badge = kindLabel(item);
             String title = item.personName != null && item.personName.trim().length() > 0
                 ? item.personName.trim() + " · " + badge : badge;
             col.addView(tv(title, 15, Main.TEXT, true, s));
-            String sub = item.photoRefs.size() + " " + I18n.t("fotos") + " · " + displayAudioLabel(item);
+            String sub = (item.isProposal() ? "" : item.photoRefs.size() + " " + I18n.t("fotos") + " · ") + displayAudioLabel(item);
             col.addView(tv(sub, 12, Main.MUTED, false, s));
             row.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
 
@@ -259,12 +259,12 @@ public final class CelebrationStudioUi {
 
                 LinearLayout info = new LinearLayout(activity);
                 info.setOrientation(LinearLayout.VERTICAL);
-                String kind = item.isBirthday() ? "🎂 " + I18n.t("Cumpleaños") : "💛 " + I18n.t("Aniversario");
+                String kind = kindLabel(item);
                 String head = (item.personName != null && item.personName.trim().length() > 0)
                     ? item.personName.trim() + "  ·  " + kind : kind;
                 info.addView(tv(head, 16, Main.TEXT, true, s));
-                String meta = item.photoRefs.size() + " " + I18n.t("fotos")
-                    + " · " + displayThemeLabel(item.animationTheme)
+                String meta = (item.isProposal() ? "" : item.photoRefs.size() + " " + I18n.t("fotos") + " · ")
+                    + displayThemeLabel(item.animationTheme)
                     + " · " + displayAudioLabel(item)
                     + " · " + df.format(new Date(item.createdAt));
                 info.addView(tv(meta, 12, Main.MUTED, false, s));
@@ -324,56 +324,40 @@ public final class CelebrationStudioUi {
         LinearLayout form = cardBox(s);
         form.addView(tv(I18n.t("Configurar celebración"), 18, Main.TEXT, true, s));
 
-        // A. Celebration Type (Birthday vs Anniversary)
+        // A. Celebration Type (Birthday / Anniversary / Propose Me)
         form.addView(fieldLabel(I18n.t("Tipo de celebración"), s));
         LinearLayout typeRow = new LinearLayout(activity);
         final boolean isBday = draft.isBirthday();
-        TextView bBtn = chipBtn("🎂  " + I18n.t("Cumpleaños"),
-            isBday ? Main.RED : Main.BTN, isBday ? Color.WHITE : Main.TEXT, s);
-        TextView aBtn = chipBtn("💛  " + I18n.t("Aniversario"),
-            !isBday ? Main.RED : Main.BTN, !isBday ? Color.WHITE : Main.TEXT, s);
-        bBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                if (!draft.isBirthday()) {
-                    draft.type = CelebrationModel.TYPE_BIRTHDAY;
-                    draft.animationTheme = CelebrationModel.THEME_BDAY_CLASSIC;
-                    if (CelebrationModel.AUDIO_BUILTIN.equals(draft.audioType)) {
-                        draft.audioRef = "bday_song";
-                        draft.audioTitle = CelebrationAudioEngine.builtinTitle(draft.audioRef);
-                    }
-                    host.refreshSettingsPage();
-                }
-            }
-        });
-        aBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                if (draft.isBirthday()) {
-                    draft.type = CelebrationModel.TYPE_ANNIVERSARY;
-                    draft.animationTheme = CelebrationModel.THEME_ANNIV_HEARTS;
-                    if (CelebrationModel.AUDIO_BUILTIN.equals(draft.audioType)) {
-                        draft.audioRef = "anniv_waltz";
-                        draft.audioTitle = CelebrationAudioEngine.builtinTitle(draft.audioRef);
-                    }
-                    host.refreshSettingsPage();
-                }
-            }
-        });
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, Math.round(40 * s), 1f);
-        tlp.rightMargin = Math.round(8 * s);
-        typeRow.addView(bBtn, tlp);
-        typeRow.addView(aBtn, new LinearLayout.LayoutParams(0, Math.round(40 * s), 1f));
+        final boolean isProp = draft.isProposal();
+        String[][] kinds = {
+            {CelebrationModel.TYPE_BIRTHDAY, "🎂  " + I18n.t("Cumpleaños")},
+            {CelebrationModel.TYPE_ANNIVERSARY, "💛  " + I18n.t("Aniversario")},
+            {CelebrationModel.TYPE_PROPOSAL, "💍  " + I18n.t("Propuesta")},
+        };
+        for (int i = 0; i < kinds.length; i++) {
+            final String kt = kinds[i][0];
+            boolean on = kt.equals(CelebrationModel.parseType(draft.type));
+            TextView kb = chipBtn(kinds[i][1], on ? Main.RED : Main.BTN, on ? Color.WHITE : Main.TEXT, s);
+            kb.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { switchDraftType(kt); }
+            });
+            LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(0, Math.round(40 * s), 1f);
+            if (i < kinds.length - 1) klp.rightMargin = Math.round(8 * s);
+            typeRow.addView(kb, klp);
+        }
         form.addView(typeRow);
 
         // B. Person's Name
-        form.addView(fieldLabel(I18n.t("Nombre de la persona o pareja"), s));
-        final EditText nameEt = styledEdit(draft.personName, I18n.t("Ej. Sofía / Carlos y Ana"), false, s);
+        form.addView(fieldLabel(isProp ? I18n.t("Nombre de tu pareja") : I18n.t("Nombre de la persona o pareja"), s));
+        final EditText nameEt = styledEdit(draft.personName,
+            isProp ? I18n.t("Ej. Sofía") : I18n.t("Ej. Sofía / Carlos y Ana"), false, s);
         nameEt.addTextChangedListener(new SimpleWatcher() {
             @Override public void onText(String txt) { draft.personName = txt; }
         });
         form.addView(nameEt, new LinearLayout.LayoutParams(-1, -2));
 
         // B2. Anniversary "together since" date (optional) - powers the years / days counters
-        if (!isBday) {
+        if (draft.isAnniversary()) {
             form.addView(fieldLabel(I18n.t("Juntos desde (opcional)"), s));
             LinearLayout dateRow = new LinearLayout(activity);
             dateRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -401,66 +385,68 @@ public final class CelebrationStudioUi {
             form.addView(dateRow);
         }
 
-        // C. Photos Upload (Single or Multiple)
-        form.addView(fieldLabel(I18n.t("Fotos de la celebración") + " (" + draft.photoRefs.size() + ")", s));
-        HorizontalScrollView photoScroll = new HorizontalScrollView(activity);
-        photoScroll.setHorizontalScrollBarEnabled(false);
-        LinearLayout strip = new LinearLayout(activity);
-        strip.setGravity(Gravity.CENTER_VERTICAL);
+        // C. Photos Upload (Single or Multiple) - not used by the full-screen proposal
+        if (!isProp) {
+            form.addView(fieldLabel(I18n.t("Fotos de la celebración") + " (" + draft.photoRefs.size() + ")", s));
+            HorizontalScrollView photoScroll = new HorizontalScrollView(activity);
+            photoScroll.setHorizontalScrollBarEnabled(false);
+            LinearLayout strip = new LinearLayout(activity);
+            strip.setGravity(Gravity.CENTER_VERTICAL);
 
-        // "+ Add Photos" tile
-        TextView addPhotoTile = chipBtn("+ " + I18n.t("Subir fotos"), Main.BTN, Main.TEXT, s);
-        addPhotoTile.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                openPhotoPicker();
-            }
-        });
-        LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(-2, Math.round(72 * s));
-        addLp.rightMargin = Math.round(10 * s);
-        strip.addView(addPhotoTile, addLp);
-
-        for (int i = 0; i < draft.photoRefs.size(); i++) {
-            final int idx = i;
-            String ref = draft.photoRefs.get(i);
-            FrameLayout thumbBox = new FrameLayout(activity);
-            thumbBox.setBackground(round(Main.INNER, 10 * s));
-            Bitmap thumb = CelebrationStorage.loadPhotoSafe(activity, ref, 180);
-            if (thumb != null) {
-                ImageView iv = new ImageView(activity);
-                iv.setImageBitmap(CarPhoto.cardCrop(thumb, Math.round(92 * s), Math.round(72 * s), 10 * s));
-                thumb.recycle();
-                thumbBox.addView(iv, new FrameLayout.LayoutParams(-1, -1));
-            } else {
-                TextView miss = tv(I18n.t("No disponible"), 10, Main.MUTED, false, s);
-                miss.setGravity(Gravity.CENTER);
-                thumbBox.addView(miss, new FrameLayout.LayoutParams(-1, -1));
-            }
-            TextView rm = new TextView(activity);
-            rm.setText("✕");
-            rm.setTextColor(Color.WHITE);
-            rm.setTextSize(0, 11 * s);
-            rm.setGravity(Gravity.CENTER);
-            rm.setBackground(round(0xCC000000, 10 * s));
-            rm.setOnClickListener(new View.OnClickListener() {
+            // "+ Add Photos" tile
+            TextView addPhotoTile = chipBtn("+ " + I18n.t("Subir fotos"), Main.BTN, Main.TEXT, s);
+            addPhotoTile.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    if (idx >= 0 && idx < draft.photoRefs.size()) {
-                        draft.photoRefs.remove(idx);
-                        host.refreshSettingsPage();
-                    }
+                    openPhotoPicker();
                 }
             });
-            FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(Math.round(22 * s), Math.round(22 * s));
-            rlp.gravity = Gravity.TOP | Gravity.RIGHT;
-            rlp.topMargin = Math.round(3 * s);
-            rlp.rightMargin = Math.round(3 * s);
-            thumbBox.addView(rm, rlp);
+            LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(-2, Math.round(72 * s));
+            addLp.rightMargin = Math.round(10 * s);
+            strip.addView(addPhotoTile, addLp);
 
-            LinearLayout.LayoutParams thLp = new LinearLayout.LayoutParams(Math.round(92 * s), Math.round(72 * s));
-            thLp.rightMargin = Math.round(8 * s);
-            strip.addView(thumbBox, thLp);
+            for (int i = 0; i < draft.photoRefs.size(); i++) {
+                final int idx = i;
+                String ref = draft.photoRefs.get(i);
+                FrameLayout thumbBox = new FrameLayout(activity);
+                thumbBox.setBackground(round(Main.INNER, 10 * s));
+                Bitmap thumb = CelebrationStorage.loadPhotoSafe(activity, ref, 180);
+                if (thumb != null) {
+                    ImageView iv = new ImageView(activity);
+                    iv.setImageBitmap(CarPhoto.cardCrop(thumb, Math.round(92 * s), Math.round(72 * s), 10 * s));
+                    thumb.recycle();
+                    thumbBox.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+                } else {
+                    TextView miss = tv(I18n.t("No disponible"), 10, Main.MUTED, false, s);
+                    miss.setGravity(Gravity.CENTER);
+                    thumbBox.addView(miss, new FrameLayout.LayoutParams(-1, -1));
+                }
+                TextView rm = new TextView(activity);
+                rm.setText("✕");
+                rm.setTextColor(Color.WHITE);
+                rm.setTextSize(0, 11 * s);
+                rm.setGravity(Gravity.CENTER);
+                rm.setBackground(round(0xCC000000, 10 * s));
+                rm.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        if (idx >= 0 && idx < draft.photoRefs.size()) {
+                            draft.photoRefs.remove(idx);
+                            host.refreshSettingsPage();
+                        }
+                    }
+                });
+                FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(Math.round(22 * s), Math.round(22 * s));
+                rlp.gravity = Gravity.TOP | Gravity.RIGHT;
+                rlp.topMargin = Math.round(3 * s);
+                rlp.rightMargin = Math.round(3 * s);
+                thumbBox.addView(rm, rlp);
+
+                LinearLayout.LayoutParams thLp = new LinearLayout.LayoutParams(Math.round(92 * s), Math.round(72 * s));
+                thLp.rightMargin = Math.round(8 * s);
+                strip.addView(thumbBox, thLp);
+            }
+            photoScroll.addView(strip);
+            form.addView(photoScroll);
         }
-        photoScroll.addView(strip);
-        form.addView(photoScroll);
 
         // D. Custom Message
         form.addView(fieldLabel(I18n.t("Mensaje personalizado"), s));
@@ -473,7 +459,12 @@ public final class CelebrationStudioUi {
 
         // E. Animation Theme Picker
         form.addView(fieldLabel(I18n.t("Tema de animación"), s));
-        final String[][] themes = isBday
+        final String[][] themes = isProp
+            ? new String[][]{
+                {CelebrationModel.THEME_PROP_STARS, I18n.t("Noche estrellada y corazones")},
+                {CelebrationModel.THEME_PROP_PETALS, I18n.t("Pétalos de rosa y luz de velas")},
+            }
+            : isBday
             ? new String[][]{
                 {CelebrationModel.THEME_BDAY_CLASSIC, I18n.t("Globos, pastel y confeti")},
                 {CelebrationModel.THEME_BDAY_FIREWORKS, I18n.t("Fuegos artificiales dorados")},
@@ -628,6 +619,28 @@ public final class CelebrationStudioUi {
         } catch (Throwable ignored) { }
     }
 
+    private static String kindLabel(CelebrationModel m) {
+        if (m.isProposal()) return "💍 " + I18n.t("Propuesta");
+        return m.isBirthday() ? "🎂 " + I18n.t("Cumpleaños") : "💛 " + I18n.t("Aniversario");
+    }
+
+    /** Changes the draft's celebration type, swapping theme, built-in song and an untouched default message. */
+    private void switchDraftType(String newType) {
+        if (draft == null || newType.equals(CelebrationModel.parseType(draft.type))) return;
+        String oldType = draft.type;
+        String msg = draft.customMessage != null ? draft.customMessage.trim() : "";
+        boolean defaultMsg = msg.length() == 0 || CelebrationModel.isDefaultMessage(msg)
+            || msg.equals(I18n.t(CelebrationModel.defaultMessageFor(oldType)).trim());
+        draft.type = newType;
+        draft.animationTheme = CelebrationModel.defaultThemeFor(newType);
+        if (CelebrationModel.AUDIO_BUILTIN.equals(draft.audioType)) {
+            draft.audioRef = CelebrationModel.defaultAudioFor(newType);
+            draft.audioTitle = CelebrationAudioEngine.builtinTitle(draft.audioRef);
+        }
+        if (defaultMsg) draft.customMessage = I18n.t(CelebrationModel.defaultMessageFor(newType));
+        host.refreshSettingsPage();
+    }
+
     private void pickBuiltinTrackDialog() {
         final String[] labels = new String[CelebrationAudioEngine.BUILTIN_TRACKS.length + 1];
         for (int i = 0; i < CelebrationAudioEngine.BUILTIN_TRACKS.length; i++) {
@@ -758,6 +771,8 @@ public final class CelebrationStudioUi {
     }
 
     private String displayThemeLabel(String id) {
+        if (CelebrationModel.THEME_PROP_STARS.equals(id)) return I18n.t("Noche estrellada y corazones");
+        if (CelebrationModel.THEME_PROP_PETALS.equals(id)) return I18n.t("Pétalos de rosa y luz de velas");
         if (CelebrationModel.THEME_BDAY_FIREWORKS.equals(id)) return I18n.t("Fuegos artificiales dorados");
         if (CelebrationModel.THEME_BDAY_CONFETTI.equals(id)) return I18n.t("Lluvia de confeti brillante");
         if (CelebrationModel.THEME_ANNIV_HEARTS.equals(id)) return I18n.t("Corazones y pétalos de rosa");

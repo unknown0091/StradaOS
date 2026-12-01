@@ -14,6 +14,8 @@ public final class CelebrationModel {
 
     public static final String TYPE_BIRTHDAY = "birthday";
     public static final String TYPE_ANNIVERSARY = "anniversary";
+    /** "Propose Me": full-screen "Will you marry me?" with Yes / No and an "I Love You" reveal. */
+    public static final String TYPE_PROPOSAL = "proposal";
 
     public static final String AUDIO_BUILTIN = "builtin";
     public static final String AUDIO_LOCAL = "local";
@@ -28,6 +30,10 @@ public final class CelebrationModel {
     public static final String THEME_ANNIV_HEARTS = "anniv_hearts_petals";
     public static final String THEME_ANNIV_GOLDEN = "anniv_golden_glow";
     public static final String THEME_ANNIV_ROMANTIC = "anniv_rose_slideshow";
+
+    // Proposal animation themes
+    public static final String THEME_PROP_STARS = "prop_starry_night";
+    public static final String THEME_PROP_PETALS = "prop_rose_candle";
 
     public String id;
     public String type = TYPE_BIRTHDAY;
@@ -48,7 +54,29 @@ public final class CelebrationModel {
     }
 
     public boolean isBirthday() {
-        return !TYPE_ANNIVERSARY.equals(type);
+        return !TYPE_ANNIVERSARY.equals(type) && !TYPE_PROPOSAL.equals(type);
+    }
+
+    public boolean isAnniversary() {
+        return TYPE_ANNIVERSARY.equals(type);
+    }
+
+    public boolean isProposal() {
+        return TYPE_PROPOSAL.equals(type);
+    }
+
+    /** Normalizes a stored type string (unknown values fall back to birthday, as before). */
+    public static String parseType(String t) {
+        if (TYPE_ANNIVERSARY.equals(t)) return TYPE_ANNIVERSARY;
+        if (TYPE_PROPOSAL.equals(t)) return TYPE_PROPOSAL;
+        return TYPE_BIRTHDAY;
+    }
+
+    /** Built-in song used by default for each celebration type. */
+    public static String defaultAudioFor(String type) {
+        if (TYPE_ANNIVERSARY.equals(type)) return "anniv_waltz";
+        if (TYPE_PROPOSAL.equals(type)) return "anniv_serenade";
+        return "bday_song";
     }
 
     public CelebrationModel copy() {
@@ -91,7 +119,7 @@ public final class CelebrationModel {
         if (o == null) return null;
         CelebrationModel m = new CelebrationModel();
         m.id = o.optString("id", m.id);
-        m.type = TYPE_ANNIVERSARY.equals(o.optString("type")) ? TYPE_ANNIVERSARY : TYPE_BIRTHDAY;
+        m.type = parseType(o.optString("type"));
         m.personName = o.optString("personName", "");
         JSONArray arr = o.optJSONArray("photoRefs");
         if (arr != null) {
@@ -102,7 +130,7 @@ public final class CelebrationModel {
         }
         m.customMessage = o.optString("customMessage", "");
         m.audioType = o.optString("audioType", AUDIO_BUILTIN);
-        m.audioRef = o.optString("audioRef", m.isBirthday() ? "bday_song" : "anniv_waltz");
+        m.audioRef = o.optString("audioRef", defaultAudioFor(m.type));
         m.audioTitle = o.optString("audioTitle", "");
         m.animationTheme = o.optString("animationTheme", defaultThemeFor(m.type));
         m.createdAt = o.optLong("createdAt", System.currentTimeMillis());
@@ -111,10 +139,13 @@ public final class CelebrationModel {
     }
 
     public static String defaultThemeFor(String type) {
-        return TYPE_ANNIVERSARY.equals(type) ? THEME_ANNIV_HEARTS : THEME_BDAY_CLASSIC;
+        if (TYPE_ANNIVERSARY.equals(type)) return THEME_ANNIV_HEARTS;
+        if (TYPE_PROPOSAL.equals(type)) return THEME_PROP_STARS;
+        return THEME_BDAY_CLASSIC;
     }
 
     public static String defaultMessageFor(String type) {
+        if (TYPE_PROPOSAL.equals(type)) return "Cada camino que he recorrido me ha llevado a ti.";
         return TYPE_ANNIVERSARY.equals(type)
             ? "Cada kilómetro juntos es mi viaje favorito. ¡Feliz aniversario!"
             : "¡Te deseamos alegría, sonrisas y kilómetros inolvidables por delante!";
@@ -123,6 +154,7 @@ public final class CelebrationModel {
     public static boolean isDefaultMessage(String s) {
         if (s == null) return false;
         String t = s.trim();
-        return t.equals(defaultMessageFor(TYPE_BIRTHDAY)) || t.equals(defaultMessageFor(TYPE_ANNIVERSARY));
+        return t.equals(defaultMessageFor(TYPE_BIRTHDAY)) || t.equals(defaultMessageFor(TYPE_ANNIVERSARY))
+            || t.equals(defaultMessageFor(TYPE_PROPOSAL));
     }
 }

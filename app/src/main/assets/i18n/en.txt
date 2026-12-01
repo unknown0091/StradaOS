@@ -2164,3 +2164,16 @@ Elegir fecha	Pick a date
 Quitar fecha	Clear date
 CELEBRACIÓN	CELEBRATION
 Cumpleaños feliz (melodía tradicional)	Happy Birthday (traditional melody)
+Propuesta	Propose Me
+¿Quieres casarte conmigo?	Will you marry me?
+Te amo	I Love You
+UNA PREGUNTA MUY ESPECIAL	A VERY SPECIAL QUESTION
+El para siempre empieza hoy	Forever starts today
+El para siempre empieza hoy, {}	Forever starts today, {}
+Tómate tu tiempo… 💛	Take your time… 💛
+Cada camino que he recorrido me ha llevado a ti.	Every road I have ever taken has led me to you.
+Nombre de tu pareja	Your partner's name
+Ej. Sofía	e.g. Emma
+Noche estrellada y corazones	Starry night & hearts
+Pétalos de rosa y luz de velas	Rose petals & candlelight
+Una sorpresa especial te espera	A special surprise is waiting for you
