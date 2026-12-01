@@ -6,6 +6,7 @@
  *  2. POST /api/pro/verify-otp -> Verifies 6-digit OTP, locks purchase to device_id in KV, returns RSA-2048 signed Lifetime offline token
  *  3. POST /api/pro/activate   -> Legacy update activation check
  *  4. GET  /api/pro/latest     -> Authenticated Pro OTA metadata (optional R2/KV)
+ *  5. GET  /api/pro/admin      -> Admin page to move a purchase to another screen (see admin.js)
  *
  * Required Secrets / Vars (wrangler secret put ...):
  *  - WHOP_API_KEY       : Whop Business API Key (with member/membership read permissions)
@@ -14,10 +15,13 @@
  *  - OTP_FROM_EMAIL     : Sender address, e.g. "StradaOS <noreply@stradaos.com>"
  *  - OTP_HMAC_SECRET    : Random 64-char hex secret for stateless HMAC OTP challenge verification
  *  - PRO_PRIVATE_KEY    : PKCS#8 PEM RSA-2048 Private Key matching Pro.PUB in Android app
+ *  - ADMIN_SECRET       : Optional, 24+ random chars. Unlocks the admin page; without it the admin is off.
  *
  * Optional KV Namespace binding in wrangler.toml:
  *  - PRO_KV             : Stores device locks (email -> device_id) and rate limits
  */
+
+import { handleAdmin } from "./admin.js";
 
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const HEAD = "STRADAOS-PRO-1";
@@ -43,6 +47,9 @@ export default {
       }
       if (path === "/verify-otp" && request.method === "POST") {
         return await handleVerifyOtp(request, env);
+      }
+      if (path === "/admin" || path.startsWith("/admin/")) {
+        return await handleAdmin(request, env, path, { normEmail, checkWhop: checkWhopPurchaseByEmail });
       }
       if (path === "/activate" && request.method === "POST") {
         return await handleLegacyActivate(request, env);
