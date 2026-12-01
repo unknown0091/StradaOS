@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
     <uses-permission android:name="android.permission.BLUETOOTH"/>
     <!-- 2.17: íconos de Wi-Fi y Bluetooth en la barra de arriba (ver el estado y encenderlos o apagarlos) -->
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/>
@@ -49,6 +50,9 @@
             </intent-filter>
         </activity>
         <activity android:name="com.stradaos.launcher.ObdActivity" android:label="@string/obd_label"
+            android:excludeFromRecents="true" android:screenOrientation="unspecified"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"/>
+        <activity android:name="com.stradaos.launcher.celebration.CelebrationActivity" android:label="Celebration Studio"
             android:excludeFromRecents="true" android:screenOrientation="unspecified"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"/>
         <service android:name="com.stradaos.launcher.ObdService" android:exported="false"/>

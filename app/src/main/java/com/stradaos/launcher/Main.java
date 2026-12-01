@@ -59,21 +59,30 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 
+import com.stradaos.launcher.celebration.CelebrationActivity;
+import com.stradaos.launcher.celebration.CelebrationModel;
+import com.stradaos.launcher.celebration.CelebrationSafety;
+import com.stradaos.launcher.celebration.CelebrationStorage;
+import com.stradaos.launcher.celebration.CelebrationStudioUi;
+
 public class Main extends Activity {
 
-    static int RED = 0xFFFE3211;   // color de acento (configurable)
-    static int BG = 0xFF15171C;
-    static int CARD = 0xFF1E2128;
-    static int INNER = 0xFF262A33;
-    static int BTN = 0xFF2A2E37;
-    static int DOCK = 0xFF0D0E11;
-    static int TEXT = 0xFFF2F3F5;
-    static int MUTED = 0xFF8B9099;
-    static int SOFT = 0xFFC5C8CE;
-    static int CIRCLE = 0xFF23262E;
-    static int ICON = 0xFFFFFFFF;
-    static boolean LIGHT;
-    static int RED_DARK = 0xFF2A1416;
+    private static volatile Main activeInstance;
+    private CelebrationStudioUi celebrationUi;
+
+    public static int RED = 0xFFFE3211;   // color de acento (configurable)
+    public static int BG = 0xFF15171C;
+    public static int CARD = 0xFF1E2128;
+    public static int INNER = 0xFF262A33;
+    public static int BTN = 0xFF2A2E37;
+    public static int DOCK = 0xFF0D0E11;
+    public static int TEXT = 0xFFF2F3F5;
+    public static int MUTED = 0xFF8B9099;
+    public static int SOFT = 0xFFC5C8CE;
+    public static int CIRCLE = 0xFF23262E;
+    public static int ICON = 0xFFFFFFFF;
+    public static boolean LIGHT;
+    public static int RED_DARK = 0xFF2A1416;
 
     static final String PKG_HUR = "com.andrerinas.headunitrevived";
     static final String PKG_WEB = "org.bromite.bromite";
@@ -194,6 +203,7 @@ public class Main extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        activeInstance = this;
         Guard.install(this);
         Guard.startWatchdog();
         requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -208,6 +218,7 @@ public class Main extends Activity {
             prefs.edit().putBoolean("setup_done", true).apply();
         migrateOrSetup();
         testHook(getIntent());
+        celebrationHandoff(getIntent(), 1500);
         applyTheme();
         applyAccent();
         // escáner OBD-II: si está encendido y elegido, el monitor arranca con StradaOS (alertas aunque no se mire)
@@ -482,6 +493,9 @@ public class Main extends Activity {
         try { lm.removeUpdates(odoListener); } catch (Throwable ignored) { }
         odoRunning = false;
         if (odoPending > 0) prefs.edit().putFloat("odo_gps_m", prefs.getFloat("odo_gps_m", 0) + odoPending).apply();
+        CelebrationSafety.dismissBanner();
+        if (celebrationUi != null) celebrationUi.stopAudioPreview();
+        if (activeInstance == this) activeInstance = null;
         Nav.shutdownTts();
         Guard.stopWatchdog();
         super.onDestroy();
@@ -490,6 +504,7 @@ public class Main extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        activeInstance = this;
         if (videoCard != null) videoCard.onResume();
         if (ytCard != null) ytCard.onResume();
         if (webPlayer != null) webPlayer.onResume();
@@ -666,6 +681,8 @@ public class Main extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        CelebrationSafety.dismissBanner();
+        if (celebrationUi != null) celebrationUi.stopAudioPreview();
         if (videoCard != null) videoCard.onPause();
         if (ytCard != null) ytCard.onPause();
         if (webPlayer != null) webPlayer.onPause();
@@ -699,8 +716,22 @@ public class Main extends Activity {
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         closeDrawer();
+        if (celebrationHandoff(i, 0)) return;
         if (i != null && i.getBooleanExtra("vehiculo", false)) h.post(new Runnable() { public void run() { openVehiclePanel(); } });
         testHook(i);
+    }
+
+    /** Celebration Studio: el carro empezó a moverse con la celebración abierta → solo el aviso breve, sin pantalla completa. */
+    private boolean celebrationHandoff(Intent i, long delayMs) {
+        if (i == null || !CelebrationActivity.ACTION_MOVING_HANDOFF.equals(i.getAction())) return false;
+        final String cid = i.getStringExtra(CelebrationActivity.EXTRA_ID);
+        i.setAction(null);   // no repetir el aviso si la actividad se vuelve a crear
+        h.postDelayed(new Runnable() { public void run() {
+            if (root == null) return;
+            CelebrationModel m = CelebrationStorage.getById(Main.this, cid);
+            if (m != null) CelebrationSafety.showLowDistractionMovingBanner(Main.this, root, uiS > 0 ? uiS : 1f, m);
+        }}, delayMs);
+        return true;
     }
 
     /**
@@ -767,6 +798,34 @@ public class Main extends Activity {
                 else if (v.startsWith("pro-api:")) prefs.edit().putString("pro_api_test", v.substring(8)).apply();
                 else if (v.startsWith("pro-test:")) { prefs.edit().putBoolean("pro_debug_unlock", v.endsWith("1")).apply(); applyAccent(); rebuild(); }
                 else if ("pro-activar".equals(v)) proEmailDialog();
+                else if ("celebracion-abrir".equals(v)) openCelebrationShortcut();
+                else if (v.startsWith("celebracion-id:")) {
+                    CelebrationModel cm = CelebrationStorage.getById(Main.this, v.substring(15));
+                    if (cm != null) CelebrationSafety.launchCelebration(Main.this, root, uiS, cm, currentKmh());
+                }
+                else if (v.startsWith("celebracion-demo:")) {
+                    // «celebracion-demo:bday» o «celebracion-demo:anniv» (opcional «:ruta1,ruta2») crea una celebración de prueba
+                    String[] parts = v.substring(17).split(":", 2);
+                    String kind = parts[0];
+                    CelebrationStorage.setSafetyAccepted(Main.this, true);
+                    CelebrationModel cm = new CelebrationModel();
+                    cm.type = "anniv".equals(kind) ? CelebrationModel.TYPE_ANNIVERSARY : CelebrationModel.TYPE_BIRTHDAY;
+                    cm.personName = "anniv".equals(kind) ? "Alex & Sam" : "Emma";
+                    cm.customMessage = I18n.t(CelebrationModel.defaultMessageFor(cm.type));
+                    cm.animationTheme = CelebrationModel.defaultThemeFor(cm.type);
+                    cm.audioRef = "anniv".equals(kind) ? "anniv_waltz" : "bday_song";
+                    cm.audioTitle = com.stradaos.launcher.celebration.CelebrationAudioEngine.builtinTitle(cm.audioRef);
+                    if (parts.length > 1 && parts[1].length() > 0) {
+                        for (String p : parts[1].split(",")) {
+                            if (p.trim().length() > 0) cm.photoRefs.add(p.trim());
+                        }
+                    }
+                    CelebrationStorage.save(Main.this, cm);
+                }
+                else if ("celebracion-limpiar".equals(v)) {
+                    for (CelebrationModel cm : CelebrationStorage.loadAll(Main.this)) CelebrationStorage.delete(Main.this, cm.id);
+                    CelebrationStorage.setSafetyAccepted(Main.this, false);
+                }
                 // «upd-url:http://10.0.2.2:8000/version.json» prueba el aviso de versión nueva; «upd-url:» vuelve a stradaos.com
                 else if (v.startsWith("upd-url:")) { prefs.edit().putString("upd_test_url", v.substring(8)).remove("upd_skip").apply(); checkUpdates(true); }
                 else if ("web:youtube".equals(v)) openWebPlayer(YtCard.YOUTUBE);
@@ -2908,6 +2967,11 @@ public class Main extends Activity {
      * Velocidad de ahora para la tarjeta de video y el regreso de «Explorar»: la del GPS (de hace menos de 5 s) o la
      * del escáner, la mayor. NaN si no hay ninguna (el video lo cuenta como en movimiento).
      */
+    public static float liveSpeedKmh() {
+        Main m = activeInstance;
+        return m != null ? m.currentKmh() : Float.NaN;
+    }
+
     private float currentKmh() {
         if (testKmhOn) return testKmh;
         long now = SystemClock.elapsedRealtime();
@@ -4070,6 +4134,7 @@ public class Main extends Activity {
         {"carplay", "CarPlay", "phone_iphone"}, {"web", "Navegador web", "public"}, {"files", "Archivos", "folder"},
         {"nav_home", "Ir a Casa", "location_on"}, {"nav_work", "Ir a Trabajo", "directions_car"},
         {"obd", "Vehículo (OBD-II)", "car_repair"},
+        {"celebration", "Celebration", "celebration"},
         {"youtube", "YouTube", "smart_display"}, {"netflix", "Netflix", "movie"},
         {"settings", "Ajustes", "settings"}, {"apps", "Apps", "apps"},
     };
@@ -8735,6 +8800,7 @@ public class Main extends Activity {
         else if ("nav_home".equals(id)) navigateSavedSlot("nav_home", "Casa");
         else if ("nav_work".equals(id)) navigateSavedSlot("nav_work", "Trabajo");
         else if ("obd".equals(id)) openVehiclePanel();
+        else if ("celebration".equals(id)) openCelebrationShortcut();
         else if ("youtube".equals(id)) openWebPlayer(YtCard.YOUTUBE);
         else if ("netflix".equals(id)) openWebPlayer(YtCard.NETFLIX);
         else openDrawer();
@@ -10832,6 +10898,7 @@ public class Main extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (celebrationUi != null && celebrationUi.handleActivityResult(req, res, data)) return;
         if (req == REQ_HOME) { homeResult(); return; }
         if (req == REQ_BACKUP_CREATE || req == REQ_BACKUP_OPEN) {
             if (res == RESULT_OK && data != null && data.getData() != null) backupDocument(data.getData(), req == REQ_BACKUP_CREATE);
@@ -11191,10 +11258,72 @@ public class Main extends Activity {
 
     /** Datos del carro en la barra de arriba, a la izquierda de los íconos de Wi-Fi y Bluetooth. */
     private void addCarData(LinearLayout bar) {
+        addCelebrationShortcut(bar);
         carDataTv = tv("", 15, TEXT, true);
         carDataTv.setPadding(0, 0, (int) (12 * s), 0);
         bar.addView(carDataTv);
         updateCarData();
+    }
+
+    private CelebrationStudioUi celebrationStudio() {
+        if (celebrationUi == null) {
+            celebrationUi = new CelebrationStudioUi(this, new CelebrationStudioUi.Host() {
+                public float currentSpeedKmh() { return currentKmh(); }
+                public ViewGroup rootOverlayContainer() { return root; }
+                public void refreshSettingsPage() { if (settingsView != null && settingsCat >= 0) showSettings(settingsCat); }
+                public void rebuildHome() { rebuild(); }
+                public void openStudioSettings() { showSettings(C_CELEBRATION); }
+            });
+        }
+        return celebrationUi;
+    }
+
+    private void openCelebrationShortcut() {
+        if (!Pro.isUnlocked(this)) {
+            showProDialog("Celebration Studio");
+            return;
+        }
+        celebrationStudio().onHomeShortcutTapped(uiS);
+    }
+
+    private void addCelebrationShortcut(LinearLayout bar) {
+        if (bar == null || !CelebrationStorage.isHomeShortcutEnabled(this)) return;
+        LinearLayout pill = new LinearLayout(this);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable gd = new GradientDrawable();
+        int bgCol = premium && Prem.faroFam() ? Faro.tile(LIGHT) : premium ? Prem.pill(LIGHT) : CARD;
+        gd.setColor(bgCol);
+        gd.setCornerRadius(14 * s);
+        gd.setStroke(Math.max(1, (int) s), LIGHT ? 0x18000000 : 0x24FFFFFF);
+        pill.setBackground(gd);
+        int ph = (int) ((vertical ? 8 : 10) * s), pv = (int) (5 * s);
+        pill.setPadding(ph, pv, ph, pv);
+
+        ImageView ic = icon("celebration", 16);
+        ic.setColorFilter(RED);
+        pill.addView(ic, new LinearLayout.LayoutParams((int) (16 * s), (int) (16 * s)));
+
+        if (!vertical) {
+            TextView lbl = tv("Celebration", 12, TEXT, true);
+            lbl.setPadding((int) (6 * s), 0, (int) (2 * s), 0);
+            lbl.setSingleLine(true);
+            pill.addView(lbl);
+        }
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.rightMargin = (int) (10 * s);
+        bar.addView(pill, lp);
+
+        pill.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { openCelebrationShortcut(); }
+        });
+        pill.setOnLongClickListener(new View.OnLongClickListener() {
+            public boolean onLongClick(View v) {
+                if (!Pro.isUnlocked(Main.this)) { showProDialog("Celebration Studio"); return true; }
+                showSettings(C_CELEBRATION);
+                return true;
+            }
+        });
     }
 
     /** «13,9 V · 17 °C»: lo que esté activado y haya llegado, o "" sin datos. */
@@ -11484,12 +11613,12 @@ public class Main extends Activity {
 
     // 2.20: Ajustes reordenados (Andrés): cada opción en el apartado donde uno la busca
     static final String[] CAT_NAMES = {"Volver al inicio", "Tu vehículo", "Mantenimientos", "Pantalla de inicio", "Barra de apps", "Apariencia",
-        "Conexión", "Mapa y clima", "Música", "Sistema", "Acerca de", "Personalización"};
-    static final String[] CAT_ICONS = {"arrow_back", "directions_car", "car_repair", "dehaze", "apps", "palette", "usb", "map", "music_note", "tune", "info", "star"};
+        "Conexión", "Mapa y clima", "Música", "Sistema", "Acerca de", "Personalización", "Celebration Studio"};
+    static final String[] CAT_ICONS = {"arrow_back", "directions_car", "car_repair", "dehaze", "apps", "palette", "usb", "map", "music_note", "tune", "info", "star", "celebration"};
     static final int C_VEHICLE = 1, C_MAINT = 2, C_HOME = 3, C_DOCK = 4, C_LOOK = 5, C_CONN = 6, C_MAP = 7, C_MUSIC = 8, C_SYS = 9, C_ABOUT = 10,
-        C_STYLE = 11;
+        C_STYLE = 11, C_CELEBRATION = 12;
     /** Orden en pantalla (los números de categoría no cambian: los usan los ganchos de prueba «ajustes:N»). */
-    static final int[] CAT_ORDER = {0, C_STYLE, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    static final int[] CAT_ORDER = {0, C_STYLE, C_CELEBRATION, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
 
     private android.widget.ScrollView settingsScroll;
     private int settingsScrollCat = -1;
@@ -11497,6 +11626,7 @@ public class Main extends Activity {
     private int settingsPendingY = -1;   // posición por restaurar en una página que aún no se ha acomodado
 
     private void closeSettings() {
+        if (celebrationUi != null) celebrationUi.stopAudioPreview();
         settingsCat = -1;
         settingsSub = null;
         Obd.removeListener(obdSettingsL);
@@ -11632,7 +11762,20 @@ public class Main extends Activity {
             case C_SYS: catSystem(body); break;
             case C_ABOUT: catAbout(body); break;
             case C_STYLE: catStyle(body); break;
+            case C_CELEBRATION: catCelebration(body); break;
         }
+    }
+
+    private void catCelebration(LinearLayout body) {
+        if (!Pro.isUnlocked(this)) {
+            LinearLayout locked = section(body, "StradaOS Pro");
+            row(locked, "Celebration Studio",
+                "Crea celebraciones de cumpleaños y aniversario con fotos, música y animaciones. Exclusivo de StradaOS Pro.",
+                I18n.t("Desbloquear Pro"),
+                new Runnable() { public void run() { showProDialog("Celebration Studio"); } });
+            return;
+        }
+        celebrationStudio().renderSettings(body, s);
     }
 
     /** Ajustes en vertical: las categorías van arriba, en una fila que se desliza, con la elegida a la vista. */

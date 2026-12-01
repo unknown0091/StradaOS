@@ -2072,3 +2072,95 @@ Próximos mantenimientos	Upcoming maintenance
 Los mantenimientos van del otro lado.	Maintenance goes on the other side.
 A un costado o abajo de todo.	On one side or along the bottom.
 Está oculta en Barra de apps → Diseño de la barra.	It's hidden in App bar → Bar layout.
+
+# 2.41: Celebration Studio
+Celebration Studio	Celebration Studio
+Celebration	Celebration
+Crea celebraciones de cumpleaños y aniversario con fotos, música y animaciones. Exclusivo de StradaOS Pro.	Create birthday and anniversary celebrations with photos, music and animations. Exclusive to StradaOS Pro.
+AVISO DE SEGURIDAD VIAL	DRIVING SAFETY NOTICE
+Las animaciones a pantalla completa, las presentaciones de fotos y el audio festivo pueden distraer al conductor.\n\n• Usa la experiencia completa de Celebration Studio únicamente con el vehículo estacionado de forma segura.\n• Cuando el vehículo esté en movimiento, StradaOS bloqueará la pantalla completa y mostrará solo un aviso breve y no interactivo sin cubrir el mapa, la velocidad ni las alertas.\n• Aceptar este aviso no sustituye tu responsabilidad de conducir con atención en todo momento.	Full-screen animations, photo slideshows, and festive audio can distract the driver.\n\n• Use the full Celebration Studio experience only when the vehicle is safely parked.\n• While the vehicle is moving, StradaOS blocks full-screen playback and shows only a brief, non-interactive banner without obscuring maps, speed, or alerts.\n• Acknowledging this notice does not replace your responsibility to drive attentively at all times.
+Celebration Studio · Seguridad al conducir	Celebration Studio · Driving Safety
+Entiendo y acepto	I understand and accept
+¡Feliz cumpleaños!	Happy Birthday!
+¡Feliz aniversario!	Happy Anniversary!
+Modo conducción segura · Estaciona para ver la celebración completa	Safe driving mode · Park safely to view the full celebration
+CELEBRACIÓN ESPECIAL	SPECIAL CELEBRATION
+MOMENTO ESPECIAL	SPECIAL MOMENT
+Sonido: No	Sound: Off
+Sonido: Sí	Sound: On
+Cumpleaños	Birthday
+Aniversario	Anniversary
+fotos	photos
+Editar	Edit
+Elegir celebración	Choose celebration
+Nueva celebración	New celebration
+Aviso de seguridad vial obligatorio	Mandatory driving safety notice
+Las animaciones a pantalla completa, las fotos y el audio de Celebration Studio están diseñados para usarse con el vehículo estacionado.\n\n• En movimiento, StradaOS nunca cubre el mapa, la velocidad ni las alertas del vehículo (solo muestra un aviso breve no interactivo).\n• Debes leer y aceptar el aviso de seguridad antes de activar Celebration Studio.	Celebration Studio's full-screen animations, photos, and audio are designed to be used while safely parked.\n\n• While moving, StradaOS never obscures navigation, speed, or vehicle alerts (showing only a brief non-interactive notice).\n• You must review and accept the safety notice before enabling Celebration Studio.
+Revisar y aceptar aviso de seguridad	Review & accept safety notice
+Acceso directo «Celebration» en el inicio	"Celebration" shortcut on Home screen
+Botón rápido en la barra superior (también puedes asignarlo a cualquier botón de la barra inferior).	Quick button on the top bar (you can also assign it to any button on the bottom app bar).
+Activado	Enabled
+Oculto	Hidden
+CELEBRACIONES GUARDADAS	SAVED CELEBRATIONS
+Aún no has creado ninguna celebración	No celebrations created yet
+Crea una celebración de Cumpleaños o Aniversario con fotos, mensaje personalizado, música y animaciones para lanzarla con un toque.	Create a Birthday or Anniversary celebration with photos, a custom message, music, and animations to launch with one tap.
+Iniciar	Launch
+Eliminar	Delete
+Configurar celebración	Configure celebration
+Tipo de celebración	Celebration type
+Nombre de la persona o pareja	Person's or couple's name
+Ej. Sofía / Carlos y Ana	e.g. Emma / Alex & Sam
+Fotos de la celebración	Celebration photos
+Subir fotos	Upload photos
+No disponible	Unavailable
+Mensaje personalizado	Custom message
+Tema de animación	Animation theme
+Globos, pastel y confeti	Balloons, cake & confetti
+Fuegos artificiales dorados	Golden fireworks
+Lluvia de confeti brillante	Sparkling confetti shower
+Corazones y pétalos de rosa	Hearts & rose petals
+Partículas doradas románticas	Romantic golden particles
+Transición suave con rosas	Romantic rose transitions
+Música de celebración	Celebration music
+Seleccionada	Selected
+Canciones integradas	Built-in songs
+Elegir archivo de audio	Choose audio file
+Vista previa	Preview
+Guardar celebración	Save celebration
+Escribe el nombre para la celebración	Please enter a name for the celebration
+Celebración guardada	Celebration saved
+Silencio (sin música)	Silent (no music)
+Elegir canción integrada	Choose built-in song
+Silencio	Silent
+No se encontró galería de imágenes	No image picker found
+No se encontró selector de archivos	No file picker found
+No se pudo cargar la imagen	Couldn't load image
+No se pudo cargar el archivo de audio	Couldn't load audio file
+Eliminar celebración	Delete celebration
+¿Eliminar esta celebración guardada?	Delete this saved celebration?
+Audio local	Local audio
+Melodía festiva de cumpleaños	Festive Birthday Chimes
+Fanfarria brillante de alegría	Sparkling Joy Fanfare
+Vals dorado romántico	Romantic Golden Waltz
+Serenata de rosas y estrellas	Starlight Rose Serenade
+¡Te deseamos alegría, sonrisas y kilómetros inolvidables por delante!	Wishing you joy, laughter, and unforgettable miles ahead!
+Cada kilómetro juntos es mi viaje favorito. ¡Feliz aniversario!	Every mile together is my favorite journey. Happy Anniversary!
+HOY TODO ES PARA TI	TODAY IS ALL ABOUT YOU
+FELIZ	HAPPY
+CUMPLEAÑOS	BIRTHDAY
+Feliz	Happy
+ANIVERSARIO	ANNIVERSARY
+POR SIEMPRE JUNTOS	FOREVER & ALWAYS
+AÑO	YEAR
+AÑOS	YEARS
+MES	MONTH
+MESES	MONTHS
+DÍAS	DAYS
+VIAJES	DRIVES
+Toca para apagar las velas	Tap to blow the candles
+¡Pide un deseo!	Make a wish!
+Juntos desde (opcional)	Together since (optional)
+Elegir fecha	Pick a date
+Quitar fecha	Clear date
+CELEBRACIÓN	CELEBRATION
+Cumpleaños feliz (melodía tradicional)	Happy Birthday (traditional melody)

@@ -59,7 +59,7 @@ public class I18n {
         return "en";
     }
 
-    static void init(Context c, SharedPreferences p) {
+    public static void init(Context c, SharedPreferences p) {
         String v = pref(p);
         set(c, "auto".equals(v) ? system() : v);
     }
@@ -119,7 +119,7 @@ public class I18n {
         pats.add(p);
     }
 
-    static String t(CharSequence cs) {
+    public static String t(CharSequence cs) {
         if (cs == null) return null;
         String s = cs.toString();
         if ("es".equals(lang) || s.length() == 0) return s;

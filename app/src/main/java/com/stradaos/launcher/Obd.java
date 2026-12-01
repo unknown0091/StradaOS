@@ -287,8 +287,14 @@ public class Obd {
     /** Contexto de la app para Elm (cable USB, 2.31). */
     static Context ctx() { return app; }
 
-    static void addListener(Listener l) { synchronized (listeners) { if (!listeners.contains(l)) listeners.add(l); } }
-    static void removeListener(Listener l) { synchronized (listeners) { listeners.remove(l); } }
+    public static void addListener(Listener l) { synchronized (listeners) { if (!listeners.contains(l)) listeners.add(l); } }
+    public static void removeListener(Listener l) { synchronized (listeners) { listeners.remove(l); } }
+
+    /** Velocidad actual del escáner OBD-II en km/h si llegó en los últimos 5 s, o Float.NaN. */
+    public static float liveSpeedKmh() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        return SPEED.has() && (now - SPEED.at) < 5000L ? SPEED.value : Float.NaN;
+    }
 
     /** Hay un aviso a la pantalla esperando: con la lectura agrupada (~5 vueltas por segundo) no se encolan de más. */
     private static final java.util.concurrent.atomic.AtomicBoolean posted = new java.util.concurrent.atomic.AtomicBoolean();
