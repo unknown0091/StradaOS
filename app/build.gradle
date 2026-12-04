@@ -18,7 +18,7 @@ android {
         targetSdk 28
         versionCode 81
         versionName '2.46.0'
-        manifestPlaceholders = [appLabel: 'Rovara']
+        manifestPlaceholders = [appLabel: 'StradaOS']
     }
 
     signingConfigs {
@@ -43,7 +43,7 @@ android {
         // con la misma llave que la normal para que cada prueba nueva se instale encima de la anterior.
         debug {
             applicationIdSuffix '.debug'
-            manifestPlaceholders = [appLabel: 'Rovara']
+            manifestPlaceholders = [appLabel: 'StradaOS']
             if (ksPath) signingConfig signingConfigs.release
         }
     }
@@ -66,7 +66,7 @@ android {
 
     applicationVariants.configureEach { variant ->
         variant.outputs.configureEach {
-            outputFileName = "Rovara-Pro-${variant.versionName}.apk"
+            outputFileName = "StradaOS-${variant.versionName}.apk"
         }
     }
 }

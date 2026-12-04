@@ -1,6 +1,6 @@
 THIRD-PARTY LICENSES
 
-Rovara includes or uses the following components and data. Each
+This app includes or uses the following components and data. Each
 keeps its own copyright and license.
 
 
@@ -61,6 +61,6 @@ Album art belongs to its respective owners.
 
 Android Auto
 Uses the separate app Open Headunit (GPL-3.0), which is not included
-in Rovara: https://github.com/andreknieriem/headunit-revived
+in this app: https://github.com/andreknieriem/headunit-revived
 Android Auto is a trademark of Google LLC. CarPlay is a trademark of
 Apple Inc.

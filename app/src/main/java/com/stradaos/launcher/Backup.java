@@ -32,13 +32,13 @@ import java.util.Set;
  * configuración a otra pantalla.
  */
 public class Backup {
-    static final String PREFIX = "Rovara-backup", EXT = ".json", AUTO = "Rovara-backup-auto.json";
-    /** Copias hechas antes del cambio de nombre: se siguen encontrando y restaurando. */
-    static final String LEGACY_PREFIX = "StradaOS-backup", LEGACY_AUTO = "StradaOS-backup-auto.json", LEGACY_APP = "StradaOS", LEGACY_DIR = "StradaOS";
+    static final String PREFIX = "StradaOS-backup", EXT = ".json", AUTO = "StradaOS-backup-auto.json";
+    /** Copias hechas por la versión 2.46.0 con el nombre «Rovara»: se siguen encontrando y restaurando. */
+    static final String LEGACY_PREFIX = "Rovara-backup", LEGACY_AUTO = "Rovara-backup-auto.json", LEGACY_APP = "Rovara", LEGACY_DIR = "Rovara";
 
     static boolean isBackupName(String n) { return (n.startsWith(PREFIX) || n.startsWith(LEGACY_PREFIX)) && n.endsWith(EXT); }
     static boolean isAuto(String n) { return AUTO.equals(n) || LEGACY_AUTO.equals(n); }
-    static boolean isOurApp(String app) { return "Rovara".equals(app) || LEGACY_APP.equals(app); }
+    static boolean isOurApp(String app) { return "StradaOS".equals(app) || LEGACY_APP.equals(app); }
     static final int FORMAT = 1;
 
     /** Datos que no se copian ni se restauran: son de este equipo o de este momento (descargas, cachés, pruebas). */
@@ -69,7 +69,7 @@ public class Backup {
     static String build(Context c) throws Exception {
         SharedPreferences p = c.getSharedPreferences("launcher", 0);
         JSONObject root = new JSONObject();
-        root.put("app", "Rovara");
+        root.put("app", "StradaOS");
         root.put("format", FORMAT);
         root.put("version", Updates.currentVersion(c));
         root.put("created", System.currentTimeMillis());
@@ -139,7 +139,7 @@ public class Backup {
     /** Memoria de la pantalla (la «tarjeta SD» interna). */
     static File primary() { return Environment.getExternalStorageDirectory(); }
 
-    /** Carpetas propias de Rovara en cada memoria (Android 4.4+): se puede escribir en ellas sin permisos. */
+    /** Carpetas propias de StradaOS en cada memoria (Android 4.4+): se puede escribir en ellas sin permisos. */
     static File[] appDirs(Context c) {
         try {
             if (Build.VERSION.SDK_INT >= 19) {
@@ -206,13 +206,13 @@ public class Backup {
     }
 
     /**
-     * Guarda la copia en una memoria. Primero en la carpeta «Rovara» a la vista del usuario; si Android no deja
-     * escribir ahí (memorias extraíbles en Android 4.4 a 10), en la carpeta propia de Rovara dentro de esa memoria.
+     * Guarda la copia en una memoria. Primero en la carpeta «StradaOS» a la vista del usuario; si Android no deja
+     * escribir ahí (memorias extraíbles en Android 4.4 a 10), en la carpeta propia de StradaOS dentro de esa memoria.
      */
     static File save(Context c, File root, String name, String json) throws Exception {
         Exception first = null;
         try {
-            return writeFile(new File(root, "Rovara"), name, json);
+            return writeFile(new File(root, "StradaOS"), name, json);
         } catch (Exception e) { first = e; }
         String rp = canon(root);
         for (File d : appDirs(c)) {
@@ -274,10 +274,10 @@ public class Backup {
         roots.addAll(removable(c));
         for (File r : roots) {
             dirs.add(r);
-            dirs.add(new File(r, "Rovara"));
+            dirs.add(new File(r, "StradaOS"));
             dirs.add(new File(r, LEGACY_DIR));
             dirs.add(new File(r, "Download"));
-            dirs.add(new File(r, "Download/Rovara"));
+            dirs.add(new File(r, "Download/StradaOS"));
             dirs.add(new File(r, "Download/" + LEGACY_DIR));
         }
         for (File d : appDirs(c)) if (d != null) dirs.add(d);
@@ -327,7 +327,7 @@ public class Backup {
         if (has) dirs.add(d);
     }
 
-    /** Datos de una copia, o null si el texto no es una copia de Rovara. */
+    /** Datos de una copia, o null si el texto no es una copia de StradaOS. */
     static Info peek(String json) {
         try {
             JSONObject root = new JSONObject(json);
@@ -354,9 +354,9 @@ public class Backup {
         try {
             root = new JSONObject(json);
             pr = root.optJSONObject("prefs");
-        } catch (Throwable e) { return "Este archivo no es una copia de seguridad de Rovara"; }
-        if (!isOurApp(root.optString("app")) || pr == null) return "Este archivo no es una copia de seguridad de Rovara";
-        if (root.optInt("format", 1) > FORMAT) return "Esta copia se hizo con una versión más nueva de Rovara. Actualiza Rovara y vuelve a intentarlo";
+        } catch (Throwable e) { return "Este archivo no es una copia de seguridad de StradaOS"; }
+        if (!isOurApp(root.optString("app")) || pr == null) return "Este archivo no es una copia de seguridad de StradaOS";
+        if (root.optInt("format", 1) > FORMAT) return "Esta copia se hizo con una versión más nueva de StradaOS. Actualiza StradaOS y vuelve a intentarlo";
         try {
             SharedPreferences p = c.getSharedPreferences("launcher", 0);
             SharedPreferences.Editor e = p.edit();

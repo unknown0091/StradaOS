@@ -1,6 +1,6 @@
 <div align="center">
-<img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="Rovara">
-<h1>Rovara</h1>
+<img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="StradaOS">
+<h1>StradaOS</h1>
 <b>An independently developed and enhanced Android automotive launcher based on the StradaOS open-source project.</b>
 <br><br>
 <img src="https://img.shields.io/badge/Android-4.1%2B-3DDC84?logo=android&logoColor=white">
@@ -46,7 +46,7 @@ This is an independent community-maintained distribution. It is not an official 
 
 ## 📖 Guía de uso (Español)
 
-**Rovara** es un launcher (pantalla de inicio) **gratis, sin anuncios y de código abierto** para las pantallas Android de los carros. Se instala como una app más, **sin flashear ni tocar el sistema**, y si no te gusta la quitas y todo queda como estaba. Nació para revivir las radios que dicen *«Android 6»* pero por dentro corren Android 4.x, y también funciona en pantallas modernas.
+**StradaOS** es un launcher (pantalla de inicio) **gratis, sin anuncios y de código abierto** para las pantallas Android de los carros. Se instala como una app más, **sin flashear ni tocar el sistema**, y si no te gusta la quitas y todo queda como estaba. Nació para revivir las radios que dicen *«Android 6»* pero por dentro corren Android 4.x, y también funciona en pantallas modernas.
 
 <p align="center">
 <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/1.png" width="49%">
@@ -59,7 +59,7 @@ This is an independent community-maintained distribution. It is not an official 
 
 **En el inicio**
 - 🗺️ **Mapa en vivo y sin conexión:** descarga el mapa de tu país desde la app (gratis, de OpenStreetMap) y úsalo sin internet. La flecha se mueve suave con el GPS.
-- 🧭 **Navegación en el mapa (opcional):** busca un lugar y Rovara te guía giro a giro con voz, recalcula si te desvías y funciona sin internet con el mapa descargado (ruta aproximada). Viene apagada: el botón del mapa sigue abriendo Waze o Maps hasta que la elijas.
+- 🧭 **Navegación en el mapa (opcional):** busca un lugar y StradaOS te guía giro a giro con voz, recalcula si te desvías y funciona sin internet con el mapa descargado (ruta aproximada). Viene apagada: el botón del mapa sigue abriendo Waze o Maps hasta que la elijas.
 - 📲 **Android Auto y CarPlay** con un toque: abre la app de tu pantalla o [Open Headunit](https://github.com/andreknieriem/headunit-revived) por USB.
 - 🎵 **Tu música:** título, artista y tiempo de lo que suena por Bluetooth, con controles grandes. Con Android Auto, también la carátula.
 - ⏱️ **Velocímetro**, clima, reloj y **recordatorio de cambio de aceite**.
@@ -67,7 +67,7 @@ This is an independent community-maintained distribution. It is not an official 
 - 🔧 **Escáner OBD-II (opcional):** con un ELM327 por Bluetooth clásico, Wi-Fi o cable USB, un panel encima de cualquier tema con temperatura, batería y RPM, alertas por voz, códigos de falla explicados sin internet, gráficos en vivo, IA opcional con tu propia clave y una guía dentro de la app. Viene apagado.
 
 **Diseña tu inicio**
-- **Temas:** Clásico (con 10 colores), **Aurora** y **Cobalto** gratis, **Faro** (tu carro visto desde arriba con los faros encendidos) y **Carbono** (tarjetas limpias sobre un fondo azul noche o seda clara, con tu carro en grande en 8 colores), incluidos en Rovara Pro. Cada uno en versión oscura y clara.
+- **Temas:** Clásico (con 10 colores), **Aurora** y **Cobalto** gratis, **Faro** (tu carro visto desde arriba con los faros encendidos) y **Carbono** (tarjetas limpias sobre un fondo azul noche o seda clara, con tu carro en grande en 8 colores), incluidos en StradaOS Pro. Cada uno en versión oscura y clara.
 - Reproductor a la izquierda o a la derecha, tarjeta del vehículo visible u oculta, Android Auto y CarPlay plegables.
 - Barra de botones **normal, compacta o lateral** (con reproductor vertical para pantallas anchas como 1280×480).
 - Modo **claro, oscuro o automático** (por horario, con el amanecer y el atardecer o siguiendo al sistema).
@@ -81,9 +81,9 @@ This is an independent community-maintained distribution. It is not an official 
 
 ## 📥 Instalación
 
-1. Descarga el APK de Rovara (`Rovara-Pro-x.y.z.apk`) desde tu cuenta de Whop y cópialo a la pantalla (si usas USB, pásalo primero a la memoria interna).
+1. Descarga el APK (`StradaOS-x.y.z.apk`) desde tu cuenta de Whop y cópialo a la pantalla (si usas USB, pásalo primero a la memoria interna).
 2. Activa **Ajustes → Seguridad → Orígenes desconocidos** e instálalo.
-3. Presiona **Inicio** y elige **Rovara → Siempre**. Un asistente te guía el resto.
+3. Presiona **Inicio** y elige **StradaOS → Siempre**. Un asistente te guía el resto.
 
 **Android Auto en pantallas que no lo traen:** instala [Open Headunit](https://github.com/andreknieriem/headunit-revived/releases), conecta el celular por USB y toca **Android Auto**. En *Ajustes → Música* activa la carátula de Android Auto.
 
@@ -97,8 +97,8 @@ This is an independent community-maintained distribution. It is not an official 
 
 ## ❓ Preguntas frecuentes
 
-<details><summary><b>Al encender sale el menú de fábrica, no Rovara</b></summary>
-Fija Rovara como inicio: <b>Ajustes → Sistema → Pantalla de inicio</b>. Si tu pantalla siempre vuelve a su menú al encender, activa ahí <b>«Abrir Rovara al encender»</b>.
+<details><summary><b>Al encender sale el menú de fábrica, no StradaOS</b></summary>
+Fija StradaOS como inicio: <b>Ajustes → Sistema → Pantalla de inicio</b>. Si tu pantalla siempre vuelve a su menú al encender, activa ahí <b>«Abrir StradaOS al encender»</b>.
 </details>
 
 <details><summary><b>¿Por qué no sale la carátula con música por Bluetooth?</b></summary>
@@ -113,7 +113,7 @@ Sal de la app Bluetooth con <b>Inicio</b>, no con Atrás. Revisa <b>Ajustes → 
 El mapa en vivo necesita internet; con el mapa sin conexión no. Si dice «Sin señal GPS», revisa que la antena GPS de la radio esté conectada. Deja presionado el mapa para ver el diagnóstico.
 </details>
 
-<details><summary><b>¿Cómo dejo de usar Rovara?</b></summary>
+<details><summary><b>¿Cómo dejo de usar StradaOS?</b></summary>
 En <b>Ajustes → Sistema</b> puedes volver al menú de fábrica o desinstalarlo. Si la pantalla quedara en negro, reiníciala (botón <b>RES</b> o apaga y enciende el carro).
 </details>
 
@@ -136,18 +136,18 @@ Gracias a cada persona que aportó código, traducciones o pruebas al proyecto o
 
 [GNU GPL v3.0](LICENSE). Mapas © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), OpenTopoMap y Esri; mapa sin conexión con un lector adaptado de [mapsforge](https://github.com/mapsforge/mapsforge) (LGPL-3.0) y mapas de [download.mapsforge.org](https://download.mapsforge.org/). Clima: [Open-Meteo](https://open-meteo.com). Android Auto con [Open Headunit](https://github.com/andreknieriem/headunit-revived) (GPL-3.0). QR de [Project Nayuki](https://github.com/nayuki/QR-Code-generator) (MIT). Íconos [Material Symbols](https://fonts.google.com/icons) (Apache 2.0).
 
-Rovara es un fork independiente de StradaOS, no afiliado a sus desarrolladores originales, a Google, a Apple ni a ningún fabricante. *Android Auto* es marca de Google LLC y *CarPlay* de Apple Inc. No lo manipules mientras conduces.
+Esta es una distribución independiente y modificada de StradaOS, no afiliada a sus desarrolladores originales, a Google, a Apple ni a ningún fabricante. *Android Auto* es marca de Google LLC y *CarPlay* de Apple Inc. No lo manipules mientras conduces.
 
 ---
 
 ### English
 
-**Rovara** is a free, ad-free, open-source launcher for Android car head units (Android 4.1+, about 1.5 MB). It installs like any app, without flashing. Live and **offline maps** (download your country from the app) with optional turn-by-turn navigation, themes (Classic, Aurora, Cobalto, Faro and Carbono), an optional OBD-II scanner panel with voice alerts and trouble codes, Android Auto and CarPlay buttons, a media card for Bluetooth and Android Auto, speedometer, weather, oil change reminder, a customizable layout (player left or right, compact or side bar), light/dark themes, portrait layout, settings backup to USB and 11 languages.
+**StradaOS** is a free, ad-free, open-source launcher for Android car head units (Android 4.1+, about 1.5 MB). It installs like any app, without flashing. Live and **offline maps** (download your country from the app) with optional turn-by-turn navigation, themes (Classic, Aurora, Cobalto, Faro and Carbono), an optional OBD-II scanner panel with voice alerts and trouble codes, Android Auto and CarPlay buttons, a media card for Bluetooth and Android Auto, speedometer, weather, oil change reminder, a customizable layout (player left or right, compact or side bar), light/dark themes, portrait layout, settings backup to USB and 11 languages.
 
-*Rovara is an independent, unofficial fork of [StradaOS](https://github.com/lordnordic-debug/StradaOS) (GPL-3.0). It is not affiliated with or endorsed by the original StradaOS developers.*
+*This is an independent, unofficial modified distribution of [StradaOS](https://github.com/lordnordic-debug/StradaOS) (GPL-3.0). It is not affiliated with or endorsed by the original StradaOS developers.*
 
 ### Português
 
-O **Rovara** é um launcher grátis, sem anúncios e de código aberto para centrais Android de carro (Android 4.1+). Mapa ao vivo e **offline** com navegação guiada, temas, scanner OBD-II opcional, Android Auto e CarPlay, música, velocímetro, clima e um início que você personaliza.
+O **StradaOS** é um launcher grátis, sem anúncios e de código aberto para centrais Android de carro (Android 4.1+). Mapa ao vivo e **offline** com navegação guiada, temas, scanner OBD-II opcional, Android Auto e CarPlay, música, velocímetro, clima e um início que você personaliza.
 
-*O Rovara é um fork independente e não oficial do [StradaOS](https://github.com/lordnordic-debug/StradaOS) (GPL-3.0), sem vínculo com os desenvolvedores originais.*
+*Esta é uma distribuição modificada, independente e não oficial do [StradaOS](https://github.com/lordnordic-debug/StradaOS) (GPL-3.0), sem vínculo com os desenvolvedores originais.*
