@@ -4,7 +4,7 @@
  * Handles:
  *  1. POST /api/pro/send-otp   -> Checks Whop API for active/lifetime purchase by email, checks device lock, emails 6-digit OTP via Resend
  *  2. POST /api/pro/verify-otp -> Verifies 6-digit OTP, locks purchase to device_id in KV, returns RSA-2048 signed Lifetime offline token
- *  3. POST /api/pro/activate   -> Legacy update activation check
+ *  3. POST /api/pro/activate   -> Retired (410). It bound a purchase to a device with only the email, no OTP.
  *  4. GET  /api/pro/latest     -> Authenticated Pro OTA metadata (optional R2/KV)
  *  5. GET  /api/pro/admin      -> Admin page to move a purchase to another screen (see admin.js)
  *
@@ -13,7 +13,8 @@
  *  - WHOP_PRODUCT_ID    : Optional comma-separated Whop Product ID(s) (prod_xxx). Leave empty to accept any active product in your Whop company.
  *  - RESEND_API_KEY     : Resend.com API key for sending OTP emails
  *  - OTP_FROM_EMAIL     : Sender address, e.g. "Rovara <noreply@stradaos.com>"
- *  - OTP_HMAC_SECRET    : Random 64-char hex secret for stateless HMAC OTP challenge verification
+ *  - OTP_HMAC_SECRET    : Random 64-char hex secret for stateless HMAC OTP challenge verification.
+ *                        Required: without it (or shorter than 32 chars) send-otp / verify-otp answer "server".
  *  - PRO_PRIVATE_KEY    : PKCS#8 PEM RSA-2048 Private Key matching Pro.PUB in Android app
  *  - ADMIN_SECRET       : Optional, 24+ random chars. Unlocks the admin page; without it the admin is off.
  *
@@ -51,8 +52,10 @@ export default {
       if (path === "/admin" || path.startsWith("/admin/")) {
         return await handleAdmin(request, env, path, { normEmail, checkWhop: checkWhopPurchaseByEmail });
       }
-      if (path === "/activate" && request.method === "POST") {
-        return await handleLegacyActivate(request, env);
+      if (path === "/activate") {
+        // retirado: ataba la compra a una pantalla solo con el email (sin código), así que cualquiera que
+        // conociera el email de un comprador podía bloquearle su compra. La app ya no lo usa.
+        return json({ ok: false, error: "gone" }, 410);
       }
       return json({ ok: false, error: "not_found" }, 404);
     } catch (err) {
@@ -63,6 +66,7 @@ export default {
 };
 
 async function handleSendOtp(request, env) {
+  const secret = otpSecret(env);
   const body = await safeJson(request);
   const email = normEmail(body?.email);
   const deviceId = String(body?.device_id || "").trim();
@@ -95,7 +99,7 @@ async function handleSendOtp(request, env) {
   const code = randomSixDigits();
   const expiresAt = Date.now() + OTP_TTL_MS;
   const challengePayload = `${email}|${deviceId}|${expiresAt}`;
-  const challengeMac = await hmacHex(env.OTP_HMAC_SECRET, `${challengePayload}|${code}`);
+  const challengeMac = await hmacHex(secret, `${challengePayload}|${code}`);
   const challenge = btoa(`${challengePayload}|${challengeMac}`);
 
   if (env.PRO_KV) {
@@ -116,6 +120,7 @@ async function handleSendOtp(request, env) {
 }
 
 async function handleVerifyOtp(request, env) {
+  const secret = otpSecret(env);
   const body = await safeJson(request);
   const email = normEmail(body?.email);
   const code = String(body?.code || "").replace(/\D/g, "");
@@ -149,7 +154,7 @@ async function handleVerifyOtp(request, env) {
     return json({ ok: false, error: "expired_code" });
   }
 
-  const expectedMac = await hmacHex(env.OTP_HMAC_SECRET, `${email}|${deviceId}|${exp}|${code}`);
+  const expectedMac = await hmacHex(secret, `${email}|${deviceId}|${exp}|${code}`);
   if (!timingSafeEqualStr(chMac, expectedMac)) {
     return json({ ok: false, error: "invalid_code" });
   }
@@ -171,20 +176,6 @@ async function handleVerifyOtp(request, env) {
   const token = `${signedData}|${signatureB64}`;
 
   return json({ ok: true, email, token });
-}
-
-async function handleLegacyActivate(request, env) {
-  const email = normEmail(request.headers.get("X-License-Key"));
-  const deviceId = String(request.headers.get("X-Device-Id") || "").trim();
-  if (!email || deviceId.length < 6) return json({ ok: false, error: "bad_request" });
-  if (env.PRO_KV) {
-    const bound = await env.PRO_KV.get(`dev:${email}`);
-    if (bound && bound !== deviceId) return json({ ok: false, error: "other_device" });
-  }
-  const whop = await checkWhopPurchaseByEmail(email, env);
-  if (!whop.ok) return json({ ok: false, error: whop.error });
-  if (env.PRO_KV) await env.PRO_KV.put(`dev:${email}`, deviceId);
-  return json({ ok: true });
 }
 
 /**
@@ -325,11 +316,24 @@ function randomSixDigits() {
   return String(100000 + (arr[0] % 900000));
 }
 
+/**
+ * OTP_HMAC_SECRET, or an error if it is missing / a placeholder / too short. The source code is public, so a
+ * built-in fallback would let anyone forge an OTP challenge and get a Pro token for any email. Only the local
+ * dev server (DEV_LOCAL=1) gets a fixed test secret.
+ */
+function otpSecret(env) {
+  const s = env.OTP_HMAC_SECRET || "";
+  if (s.length >= 32 && !s.includes("replace_with_")) return s;
+  if (env.DEV_LOCAL === "1") return "local-dev-only-otp-secret-not-for-production";
+  throw new Error("OTP_HMAC_SECRET is not set (32+ random characters required)");
+}
+
 async function hmacHex(secret, message) {
+  if (!secret) throw new Error("hmacHex: empty secret");
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
-    enc.encode(secret || "default-dev-secret"),
+    enc.encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"]
