@@ -1,5 +1,5 @@
 /**
- * StradaOS Pro — Cloudflare Worker (stradaos.com/api/pro/*)
+ * Rovara Pro — Cloudflare Worker (stradaos.com/api/pro/*)
  *
  * Handles:
  *  1. POST /api/pro/send-otp   -> Checks Whop API for active/lifetime purchase by email, checks device lock, emails 6-digit OTP via Resend
@@ -12,7 +12,7 @@
  *  - WHOP_API_KEY       : Whop Business API Key (with member/membership read permissions)
  *  - WHOP_PRODUCT_ID    : Optional comma-separated Whop Product ID(s) (prod_xxx). Leave empty to accept any active product in your Whop company.
  *  - RESEND_API_KEY     : Resend.com API key for sending OTP emails
- *  - OTP_FROM_EMAIL     : Sender address, e.g. "StradaOS <noreply@stradaos.com>"
+ *  - OTP_FROM_EMAIL     : Sender address, e.g. "Rovara <noreply@stradaos.com>"
  *  - OTP_HMAC_SECRET    : Random 64-char hex secret for stateless HMAC OTP challenge verification
  *  - PRO_PRIVATE_KEY    : PKCS#8 PEM RSA-2048 Private Key matching Pro.PUB in Android app
  *  - ADMIN_SECRET       : Optional, 24+ random chars. Unlocks the admin page; without it the admin is off.
@@ -284,7 +284,7 @@ async function sendOtpEmail(toEmail, code, env) {
     console.log(`[DEV OTP] Email: ${toEmail} -> Code: ${code}`);
     return true;
   }
-  const from = env.OTP_FROM_EMAIL || "StradaOS <noreply@stradaos.com>";
+  const from = env.OTP_FROM_EMAIL || "Rovara <noreply@stradaos.com>";
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -294,11 +294,11 @@ async function sendOtpEmail(toEmail, code, env) {
     body: JSON.stringify({
       from,
       to: [toEmail],
-      subject: `${code} is your StradaOS Pro activation code`,
+      subject: `${code} is your Rovara Pro activation code`,
       html: `
         <div style="font-family:system-ui,-apple-system,sans-serif;max-width:460px;margin:0 auto;padding:24px;background:#15171c;color:#f2f3f5;border-radius:16px;">
-          <h2 style="margin:0 0 12px;color:#ffffff;">StradaOS Pro Activation</h2>
-          <p style="color:#c5c8ce;font-size:15px;line-height:1.5;">Enter this 6-digit verification code on your car screen to unlock <b>StradaOS Pro (Lifetime)</b>:</p>
+          <h2 style="margin:0 0 12px;color:#ffffff;">Rovara Pro Activation</h2>
+          <p style="color:#c5c8ce;font-size:15px;line-height:1.5;">Enter this 6-digit verification code on your car screen to unlock <b>Rovara Pro (Lifetime)</b>:</p>
           <div style="margin:20px 0;padding:16px;background:#1e2128;border:1px solid #fe3211;border-radius:12px;text-align:center;font-size:32px;font-weight:700;letter-spacing:8px;color:#fe3211;">
             ${code}
           </div>
@@ -414,7 +414,7 @@ async function handleDownloadApk(request, env) {
     return json({ ok: false, error: "kv_not_configured" }, 500);
   }
   const meta = (await env.PRO_KV.get("release:meta", "json")) || { version: "2.40.0" };
-  const filename = `StradaOS-Pro-${meta.version || "latest"}.apk`;
+  const filename = `Rovara-Pro-${meta.version || "latest"}.apk`;
   if (request.method === "HEAD") {
     const headers = {
       "Content-Type": "application/vnd.android.package-archive",

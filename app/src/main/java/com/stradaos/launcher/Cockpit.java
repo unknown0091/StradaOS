@@ -308,7 +308,7 @@ final class Cockpit {
         }
     }
 
-    /** El logo oficial recortado en círculo (el disco negro con su aro rojo) con un resplandor del acento detrás. */
+    /** El logo de la app recortado en círculo con un resplandor del acento detrás. */
     static final class Logo extends View {
         private final Paint g = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint a = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -331,8 +331,8 @@ final class Cockpit {
                 new int[]{Aurora.a(accent, light ? 0.45f : 0.65f), Aurora.a(accent, light ? 0.18f : 0.28f), Aurora.a(accent, 0f)},
                 new float[]{0f, 0.75f, 1f}, Shader.TileMode.CLAMP));   // desde el centro (el disco tapa lo de adentro)
             if (bmp != null) {
-                // el disco del logo ocupa ~80 % del dibujo; con 0,92 queda un aro rojo fino alrededor del negro
-                float rr = d * 0.70f, crop = bmp.getWidth() / 2f * 0.92f, sc = rr / crop;
+                // el círculo toma el ancho completo del logo para que la «R» no quede cortada en las esquinas
+                float rr = d * 0.70f, crop = bmp.getWidth() / 2f * 1.0f, sc = rr / crop;
                 m.setScale(sc, sc);
                 m.postTranslate(cx - bmp.getWidth() / 2f * sc, cy - bmp.getHeight() / 2f * sc);
                 a.getShader().setLocalMatrix(m);

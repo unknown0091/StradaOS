@@ -223,7 +223,7 @@ public class Main extends Activity {
         celebrationHandoff(getIntent(), 1500);
         applyTheme();
         applyAccent();
-        // escáner OBD-II: si está encendido y elegido, el monitor arranca con StradaOS (alertas aunque no se mire)
+        // escáner OBD-II: si está encendido y elegido, el monitor arranca con Rovara (alertas aunque no se mire)
         if (obdOn() && prefs.contains("obd_addr") && prefs.getBoolean("obd_autostart", true) && !Obd.running()) {
             try { ObdService.start(this); } catch (Throwable ignored) { }
         }
@@ -340,7 +340,7 @@ public class Main extends Activity {
     static final String[] OTHER_SOURCES = {"com.clw.fmam", "com.clw.aux", "com.clw.dvd", "com.clw.video",
         "com.autochips.dvdplayer", "com.autochips.ipodplayer", "com.android.music", "com.clw.music", "com.clw.media"};
 
-    /** Pantallas Clinkway: StradaOS pasa el sonido a Bluetooth cuando el celular empieza a sonar. */
+    /** Pantallas Clinkway: Rovara pasa el sonido a Bluetooth cuando el celular empieza a sonar. */
     private boolean btAutoOn() {
         return clwBt && prefs.getBoolean("bt_auto3", false);
     }
@@ -368,7 +368,7 @@ public class Main extends Activity {
     /** El celular empezó a sonar por Bluetooth. */
     private void onPhoneStartedBt() {
         if (!btAutoOn()) return;
-        if (SystemClock.elapsedRealtime() - startedAt < 60000) { BtBridge.log("no se cambió: StradaOS acaba de arrancar"); return; }
+        if (SystemClock.elapsedRealtime() - startedAt < 60000) { BtBridge.log("no se cambió: Rovara acaba de arrancar"); return; }
         String top = topPackage();
         if (top != null && (top.contains("btphone") || top.contains("dialer") || top.contains("incallui"))) { BtBridge.log("no se cambió: llamada en curso"); return; }
         if ("Android Auto".equals(curSource) && aaRunning()) { BtBridge.log("no se cambió: Android Auto tiene el sonido"); return; }
@@ -418,7 +418,7 @@ public class Main extends Activity {
             if (settingsView != null && hasWindowFocus()) { BtBridge.log("no se abrió la app BT: ajustes abiertos"); return; }
             lastBtOpen = now;
         }
-        // tarea a la que se vuelve después (otra app, por ejemplo Waze), o StradaOS
+        // tarea a la que se vuelve después (otra app, por ejemplo Waze), o Rovara
         int backTask = -1;
         try {
             android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
@@ -448,7 +448,7 @@ public class Main extends Activity {
             // si el usuario ya cambió de app, no lo movemos
             String now = topPackage();
             BtBridge.log("revisando la vuelta: al frente " + now + (hasWindowFocus() ? " (inicio con foco)" : ""));
-            // 2.30 (#47): en Android 5+ el sistema solo deja ver las tareas propias y topPackage() responde StradaOS aunque
+            // 2.30 (#47): en Android 5+ el sistema solo deja ver las tareas propias y topPackage() responde Rovara aunque
             // la app de música esté al frente; antes eso se leía como «el usuario abrió otra app» y nunca se volvía.
             boolean self = getPackageName().equals(now);
             if (self && hasWindowFocus()) { BtBridge.log("no se volvió: ya estás en el inicio"); return; }
@@ -463,7 +463,7 @@ public class Main extends Activity {
                 }
             } catch (Throwable ignored) { }
             BtBridge.log("vuelta al inicio");
-            // 2.30: primero se trae al frente la tarea de StradaOS (permiso REORDER_TASKS); el startActivity queda de respaldo
+            // 2.30: primero se trae al frente la tarea de Rovara (permiso REORDER_TASKS); el startActivity queda de respaldo
             try { ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).moveTaskToFront(getTaskId(), 0); }
             catch (Throwable e) { BtBridge.log("moveTaskToFront: " + e); }
             try {
@@ -511,7 +511,7 @@ public class Main extends Activity {
         if (ytCard != null) ytCard.onResume();
         if (webPlayer != null) webPlayer.onResume();
         Obd.addListener(obdWatch);
-        try { odoFromObd(); } catch (Throwable ignored) { }   // lo recorrido con el escáner mientras StradaOS estaba detrás
+        try { odoFromObd(); } catch (Throwable ignored) { }   // lo recorrido con el escáner mientras Rovara estaba detrás
         if (homeFixing && SDK < 29) h.postDelayed(new Runnable() { public void run() { homeResult(); } }, 700);
         immersive();
         if (SDK >= 23 && !askedPerms) {
@@ -534,7 +534,7 @@ public class Main extends Activity {
     }
 
     // ───────────────────────── pantalla en reposo (2.22, #27 / #28) ─────────────────────────
-    // Tras X minutos sin tocar StradaOS, la pantalla se pone negra con la hora, la fecha y la velocidad.
+    // Tras X minutos sin tocar Rovara, la pantalla se pone negra con la hora, la fecha y la velocidad.
     // Viene apagada (idle_on). Un toque la quita (ese toque no llega a lo de abajo).
 
     static final int[] IDLE_MIN = {1, 2, 5, 10, 15, 30};
@@ -742,7 +742,7 @@ public class Main extends Activity {
      * VALOR: saltar (omite el asistente), inicio, ajustes:N, fyt-demo:139,1170 (datos del carro de prueba), boton:N (menú del botón N), elegir:N (lista de apps del botón N),
      * cajon (todas las apps), musica (lista de música preferida), asistente, demo-barra (cambia los botones 3 y 4), idioma:es|en|pt|auto,
      * ultimo-aceite / ultimo-alto / unidad-aceite (recordatorio de aceite), ocultas / ocultar-demo / ocultar-limpiar (apps ocultas),
-     * salir-fabrica (abre el launcher de fábrica), desactivar (apaga StradaOS; solo lo usa salida.yml),
+     * salir-fabrica (abre el launcher de fábrica), desactivar (apaga Rovara; solo lo usa salida.yml),
      * diseno:izq|der|sinauto|conauto|normal|compacta|lateral|plegar|base (diseño del inicio), sim:5 (1280x480).
      */
     private void testHook(Intent i) {
@@ -780,7 +780,7 @@ public class Main extends Activity {
                     // 2.35 r7: la ventana de «Nueva versión» con notas en español e inglés (sale la del idioma elegido)
                     Updates.Release r = new Updates.Release();
                     r.version = "9.9.9";
-                    r.notes = "# StradaOS 9.9.9\n\n- **Prueba.** Notas en español.\n\n[](#lang-en)\n# StradaOS 9.9.9 (English)\n\n- **Test.** Notes in English.\n\n---\n**Cómo instalar:** …";
+                    r.notes = "# Rovara 9.9.9\n\n- **Prueba.** Notas en español.\n\n[](#lang-en)\n# Rovara 9.9.9 (English)\n\n- **Test.** Notes in English.\n\n---\n**Cómo instalar:** …";
                     updateDialog(r);
                 }
                 else if ("obd-elegir".equals(v)) obdDialogs().pickAdapter();
@@ -861,7 +861,7 @@ public class Main extends Activity {
                 else if ("ocultas".equals(v)) manageHidden(null);
                 else if ("salir-fabrica".equals(v)) openFactoryLauncher();
                 else if (v.startsWith("aa-simular:")) {
-                    // simula Android Auto conectado (solo StradaOS Prueba, se pierde al cerrar la app)
+                    // simula Android Auto conectado (solo Rovara Prueba, se pierde al cerrar la app)
                     aaSim = v.endsWith("1");
                     aaCheckedAt = 0;
                 }
@@ -870,7 +870,7 @@ public class Main extends Activity {
                     // (con coma: «|» lo corta la consola del equipo)
                     String[] a = v.substring(7).split(",");
                     NowPlaying.Track t = new NowPlaying.Track();
-                    t.origin = "rcc"; t.title = a[0].replace('_', ' '); t.artist = "StradaOS"; t.source = "Android Auto";
+                    t.origin = "rcc"; t.title = a[0].replace('_', ' '); t.artist = "Rovara"; t.source = "Android Auto";
                     t.durationMs = a.length > 1 ? Long.parseLong(a[1]) * 1000 : -1; t.playing = true;
                     showTrack(t);
                 }
@@ -904,8 +904,8 @@ public class Main extends Activity {
                     long ps = Long.parseLong(a[1]), ds = Long.parseLong(a[2]);
                     String prog = String.format(Locale.US, "%02d:%02d / %02d:%02d", ps / 60, ps % 60, ds / 60, ds % 60);
                     java.util.List<String> tx = new java.util.ArrayList<String>();
-                    tx.add(a[0].replace('_', ' ')); tx.add("StradaOS"); tx.add(prog);
-                    NotifArt.lastTitle = tx.get(0); NotifArt.lastArtist = "StradaOS";
+                    tx.add(a[0].replace('_', ' ')); tx.add("Rovara"); tx.add(prog);
+                    NotifArt.lastTitle = tx.get(0); NotifArt.lastArtist = "Rovara";
                     NotifArt.lastPosMs = ps * 1000; NotifArt.lastDurMs = ds * 1000; NotifArt.lastPlaying = Boolean.TRUE;
                     NotifArt.lastTexts = tx; NotifArt.lastAt = SystemClock.elapsedRealtime();
                     applyAaNotif(curArt, tx);
@@ -913,7 +913,7 @@ public class Main extends Activity {
                 else if ("pista-demo".equals(v) || v.startsWith("pista-demo:")) {
                     // canción de ejemplo con duración y posición, para ver la línea de tiempo en las capturas
                     // («pista-demo:Night_Drive» cambia el título; «_» = espacio)
-                    curTitle = v.length() > 11 ? v.substring(11).replace('_', ' ') : "Canción de prueba"; curArtist = "StradaOS"; curSource = "Bluetooth";
+                    curTitle = v.length() > 11 ? v.substring(11).replace('_', ' ') : "Canción de prueba"; curArtist = "Rovara"; curSource = "Bluetooth";
                     durMs = 215000; posBaseMs = 68000; posBaseAt = SystemClock.elapsedRealtime(); posKnown = true; playingState = false;
                     // carátula de ejemplo (degradado con una nota), sin portadas reales
                     int az = 400;
@@ -1202,7 +1202,7 @@ public class Main extends Activity {
                     // ida y vuelta: se guarda una copia, se cambian datos, se restaura y deben volver los de antes
                     prefs.edit().putString("car_name", "Carro de prueba").putFloat("odo_base_km", 12345.5f).putInt("accent", 0xFF2D7FF9).apply();
                     String json = Backup.build(Main.this);
-                    File f = Backup.save(Main.this, Backup.primary(), "StradaOS-backup-prueba.json", json);
+                    File f = Backup.save(Main.this, Backup.primary(), "Rovara-backup-prueba.json", json);
                     prefs.edit().putString("car_name", "Otro").putFloat("odo_base_km", 1f).remove("accent").putString("maint", "[]").apply();
                     String err = Backup.apply(Main.this, new String(Backup.readAll(new java.io.FileInputStream(f)), "UTF-8"));
                     boolean ok = err == null && "Carro de prueba".equals(prefs.getString("car_name", "")) && prefs.getFloat("odo_base_km", 0) == 12345.5f
@@ -1267,7 +1267,7 @@ public class Main extends Activity {
 
     /**
      * Protección: si el tamaño de la ventana cambia una y otra vez (barras del sistema que aparecen y desaparecen
-     * al pedir pantalla completa), StradaOS se reconstruiría sin parar. Tras 5 cambios en 6 s deja de pedir
+     * al pedir pantalla completa), Rovara se reconstruiría sin parar. Tras 5 cambios en 6 s deja de pedir
      * pantalla completa y lo anota en el registro de fallos.
      */
     private void sizeStorm(int w, int hh) {
@@ -1361,7 +1361,7 @@ public class Main extends Activity {
         }
     }
 
-    /** Bluetooth: sigue revisando aunque StradaOS esté detrás de otra app (Waze, Maps…). */
+    /** Bluetooth: sigue revisando aunque Rovara esté detrás de otra app (Waze, Maps…). */
     private final Runnable btTicker = new Runnable() {
         public void run() {
             if (bt != null) {
@@ -1484,7 +1484,7 @@ public class Main extends Activity {
         // siempre). Las pantallas tipo Tesla con barra de clima de fábrica quedan casi cuadradas: ahí se puede forzar.
         boxW = W; boxH = H;
         // 2.22: Automático pasa a vertical desde 1,05·H (antes 1,2): en pantallas un poco más altas que anchas el diseño
-        // horizontal queda chico en el medio (Jorge Morales). Quien ya tenía StradaOS con una pantalla así se queda en
+        // horizontal queda chico en el medio (Jorge Morales). Quien ya tenía Rovara con una pantalla así se queda en
         // horizontal (se guarda una sola vez); las instalaciones nuevas arrancan en vertical sin tocar Ajustes.
         if (!prefs.getBoolean("layout_mig_222", false)) {
             SharedPreferences.Editor me = prefs.edit().putBoolean("layout_mig_222", true);
@@ -2078,8 +2078,8 @@ public class Main extends Activity {
     }
 
     // ───────────────────────── recordatorio de cambio de aceite ─────────────────────────
-    // StradaOS no puede leer el odómetro del tablero, así que lo estima: el usuario escribe el kilometraje una vez
-    // y StradaOS le suma la distancia recorrida que mide el GPS. Todo se guarda en km; se muestra en km o millas.
+    // Rovara no puede leer el odómetro del tablero, así que lo estima: el usuario escribe el kilometraje una vez
+    // y Rovara le suma la distancia recorrida que mide el GPS. Todo se guarda en km; se muestra en km o millas.
 
     private TextView oilValTv, oilLblTv;
     private ImageView oilIc;
@@ -2108,7 +2108,7 @@ public class Main extends Activity {
         return I18n.integer(Math.round(toUnit(km))) + " " + unit();
     }
 
-    /** Distancia medida por el GPS (también con StradaOS detrás de otras apps). */
+    /** Distancia medida por el GPS (también con Rovara detrás de otras apps). */
     private final LocationListener odoListener = new LocationListener() {
         public void onLocationChanged(Location l) {
             try { odoStep(l); } catch (Throwable ignored) { }
@@ -2169,7 +2169,7 @@ public class Main extends Activity {
     /**
      * #52: kilometraje con el escáner OBD, sin internet. Si el auto entrega su odómetro (PID A6) se toma tal cual;
      * si no, se suma lo recorrido con la velocidad del escáner (la misma que usa el tablero, así que se aleja menos
-     * del odómetro real que el GPS). Se llama con cada lectura del escáner y al volver a StradaOS.
+     * del odómetro real que el GPS). Se llama con cada lectura del escáner y al volver a Rovara.
      */
     private void odoFromObd() {
         double m = Obd.takeDistance();
@@ -2345,7 +2345,7 @@ public class Main extends Activity {
     private void oilSetup() {
         new TB(this, dlg())
             .setTitle("Recordatorio de cambio de aceite")
-            .setMessage("StradaOS no puede leer el kilometraje del tablero del carro. Escríbelo una vez y StradaOS le irá sumando lo que recorras con el GPS, para avisarte cuando toque el cambio.\n\nDe vez en cuando puedes corregirlo con el valor real del tablero.")
+            .setMessage("Rovara no puede leer el kilometraje del tablero del carro. Escríbelo una vez y Rovara le irá sumando lo que recorras con el GPS, para avisarte cuando toque el cambio.\n\nDe vez en cuando puedes corregirlo con el valor real del tablero.")
             .setPositiveButton("Empezar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 askOilUnit(new Runnable() { public void run() {
                     askOdo(new Runnable() { public void run() {
@@ -2444,7 +2444,7 @@ public class Main extends Activity {
 
     /** Aviso en el inicio cuando toca el cambio. «Aún no» lo vuelve a mostrar tras 100 km (60 mi). */
     private android.app.Dialog oilDlg;
-    private static boolean oilLater;   // cerró el aviso sin elegir: se vuelve a mostrar la próxima vez que abra StradaOS
+    private static boolean oilLater;   // cerró el aviso sin elegir: se vuelve a mostrar la próxima vez que abra Rovara
 
     private boolean oilAlert() {
         if (oilLater || (oilDlg != null && oilDlg.isShowing())) return false;
@@ -2802,7 +2802,7 @@ public class Main extends Activity {
                 if (!prefs.contains("odo_base_km")) {
                     new TB(Main.this, dlg())
                         .setTitle("Kilometraje del tablero")
-                        .setMessage("StradaOS no puede leer el kilometraje del carro. Escríbelo una vez y StradaOS le suma lo que recorras con el GPS.")
+                        .setMessage("Rovara no puede leer el kilometraje del carro. Escríbelo una vez y Rovara le suma lo que recorras con el GPS.")
                         .setPositiveButton("Escribirlo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface dd, int ww) {
                             askOilUnit(new Runnable() { public void run() { askOdo(askKm); } });
                         }})
@@ -2927,7 +2927,7 @@ public class Main extends Activity {
     interface NumCb { void on(float v); }
 
     /**
-     * Campo de texto para las ventanas. La actividad usa un tema oscuro y las ventanas siguen el tema de StradaOS:
+     * Campo de texto para las ventanas. La actividad usa un tema oscuro y las ventanas siguen el tema de Rovara:
      * en modo claro el texto y la pista salían blancos sobre fondo blanco (visto en la 2.13 de prueba).
      */
     private android.widget.EditText field() {
@@ -3017,7 +3017,7 @@ public class Main extends Activity {
     /** Video en lugar del mapa («center_card» = «video»), o null. */
     private VideoCard videoCard;
 
-    /** Pruebas (solo StradaOS Prueba): velocidad fija para el video y el mapa («video-vel:»). */
+    /** Pruebas (solo Rovara Prueba): velocidad fija para el video y el mapa («video-vel:»). */
     private boolean testKmhOn;
     private float testKmh = Float.NaN;
 
@@ -3039,7 +3039,7 @@ public class Main extends Activity {
     }
 
     /**
-     * Tamaños del video dentro de StradaOS: 0 en su tarjeta, 1 «Solo video» (como el «Solo mapa» de Aurora, en todos los
+     * Tamaños del video dentro de Rovara: 0 en su tarjeta, 1 «Solo video» (como el «Solo mapa» de Aurora, en todos los
      * temas: ocupa el inicio entre la hora y el dock, con el fondo del tema) y 2 pantalla completa. La tarjeta se mueve a
      * una capa y vuelve a su lugar; el video sigue desde el mismo segundo.
      */
@@ -3179,7 +3179,7 @@ public class Main extends Activity {
         startCenterPager();
     }
 
-    /** «Mapa y video» en la tarjeta del centro (exclusivo de StradaOS Pro). */
+    /** «Mapa y video» en la tarjeta del centro (exclusivo de Rovara Pro). */
     private boolean centerVideo() {
         if (!Pro.isUnlocked(this)) return false;
         String cc = prefs.getString("center_card", "map");
@@ -3733,7 +3733,7 @@ public class Main extends Activity {
             } catch (Throwable ignored) { }
         }
         if (best != null) { feedMap(best); return; }
-        // #37: la pantalla no recuerda ninguna ubicación buena (o solo el 0,0): se usa la última que guardó StradaOS.
+        // #37: la pantalla no recuerda ninguna ubicación buena (o solo el 0,0): se usa la última que guardó Rovara.
         // Solo ubica el mapa; no pasa por la navegación para no recalcular con una posición vieja.
         Location sv = savedLoc();
         if (sv == null) return;
@@ -3813,7 +3813,7 @@ public class Main extends Activity {
         return "US".equals(c) || "GB".equals(c) || "LR".equals(c) || "MM".equals(c);
     }
 
-    /** 0 = bien (o buscando señal), 1 = StradaOS sin permiso de ubicación, 2 = ubicación del equipo apagada. */
+    /** 0 = bien (o buscando señal), 1 = Rovara sin permiso de ubicación, 2 = ubicación del equipo apagada. */
     private int gpsState() {
         try {
             if (SDK >= 23 && checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return 1;
@@ -3840,7 +3840,7 @@ public class Main extends Activity {
                     startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     toast("Permisos → Ubicación → Permitir");
-                } catch (Throwable e) { toast("Activa la ubicación para StradaOS en los ajustes de la pantalla"); }
+                } catch (Throwable e) { toast("Activa la ubicación para Rovara en los ajustes de la pantalla"); }
             }
             prefs.edit().putBoolean("loc_asked", true).apply();
         } else if (st == 2) {
@@ -3865,7 +3865,7 @@ public class Main extends Activity {
         String head = "Permiso de ubicación: " + (st == 1 ? "NO (toca el letrero del mapa)" : "sí")
             + "\nGPS del equipo: " + (!hasGps ? "no encontrado" : gpsOn ? "encendido" : "apagado")
             + " · ubicación por red: " + (netOn ? "encendida" : "apagada")
-            + "\nÚltima señal: " + (ago < 0 ? "ninguna desde que abrió StradaOS" : ago < 120 ? "hace " + ago + " s" : "hace " + (ago / 60) + " min")
+            + "\nÚltima señal: " + (ago < 0 ? "ninguna desde que abrió Rovara" : ago < 120 ? "hace " + ago + " s" : "hace " + (ago / 60) + " min")
             + (gpsStartAt > 0 ? "\nBuscando desde hace " + ((SystemClock.elapsedRealtime() - gpsStartAt) / 60000) + " min" : "");
         return I18n.lines(head + "\n\n" + (liveMap != null ? liveMap.diag() : "Mapa en vivo apagado"));
     }
@@ -4188,7 +4188,7 @@ public class Main extends Activity {
     // Cada botón guarda en "dock_N" una app ("app:paquete/Actividad") o una función ("fn:id"), y en "dock_N_name"
     // un nombre propio opcional. Sin nada guardado, cada botón hace lo de siempre (DOCK_DEFAULT).
 
-    // Pro: YouTube y Netflix (dentro de StradaOS) de fábrica en lugar del navegador y los archivos (pasan a los botones extra)
+    // Pro: YouTube y Netflix (dentro de Rovara) de fábrica en lugar del navegador y los archivos (pasan a los botones extra)
     static final String[] DOCK_DEFAULT = {"radio", "bt", "cam", "youtube", "netflix", "settings", "apps"};
     /** Funciones que puede tener un botón: id, nombre, ícono. */
     static final String[][] DOCK_FNS = {
@@ -4236,7 +4236,7 @@ public class Main extends Activity {
         return "web".equals(id) ? "Navegador" : dockFn(id)[1];
     }
 
-    /** Pack de íconos elegido (solo StradaOS Pro); null = íconos de siempre. */
+    /** Pack de íconos elegido (solo Rovara Pro); null = íconos de siempre. */
     private IconPack iconPack() {
         if (!Pro.isUnlocked(this)) return null;
         String p = prefs.getString("icon_pack", "");
@@ -4274,7 +4274,7 @@ public class Main extends Activity {
             return r.loadIcon(getPackageManager());
         } catch (OutOfMemoryError e) {
             // 2.31: pantallas con poca memoria y muchas apps (la regresión lo vio en Android 4.1): un ícono genérico
-            // en vez de cerrar StradaOS
+            // en vez de cerrar Rovara
             System.gc();
             try { return getResources().getDrawable(android.R.drawable.sym_def_app_icon); } catch (Throwable t) { return null; }
         }
@@ -4282,7 +4282,7 @@ public class Main extends Activity {
 
     /**
      * Con «Íconos de las apps» (2.19, Reinaldo, Lucas Cacciola): la app que abre cada función (radio, Bluetooth,
-     * cámara, archivos, navegación, música) con su propio ícono. null = se queda el ícono redondo de StradaOS.
+     * cámara, archivos, navegación, música) con su propio ícono. null = se queda el ícono redondo de Rovara.
      */
     private Drawable fnAppIcon(String id) {
         try {
@@ -4409,7 +4409,7 @@ public class Main extends Activity {
     // vehículo y clima), el mapa a lo ancho y la barra de apps tipo píldora con íconos sin círculos. «Solo mapa» oculta
     // la cabecera y el mapa crece hasta arriba. Usa los mismos campos que el inicio de siempre (timeTv, trackTv,
     // speedTv, oil…, panelWx…), así que el reloj, la música, el GPS, los mantenimientos y el clima se actualizan con el
-    // código de siempre. Sin controles de aire acondicionado: StradaOS no los maneja.
+    // código de siempre. Sin controles de aire acondicionado: Rovara no los maneja.
 
     private boolean premium, mapOnly;
     private float premHeadY = 60, premHeadH, premPillH;
@@ -4619,7 +4619,7 @@ public class Main extends Activity {
         return id != null && premiumUnlocked(id);
     }
 
-    /** Todos los temas visuales (Aurora, Cobalto, Faro, Carbono y Px) pertenecen a StradaOS Pro. */
+    /** Todos los temas visuales (Aurora, Cobalto, Faro, Carbono y Px) pertenecen a Rovara Pro. */
     private boolean premiumUnlocked(String id) {
         return Prem.known(id) && Pro.isUnlocked(this);
     }
@@ -5713,7 +5713,7 @@ public class Main extends Activity {
             li.setScaleType(ImageView.ScaleType.FIT_CENTER);
             logo.addView(li, new LinearLayout.LayoutParams((int) (22 * s), (int) (22 * s)));
             TextView lt = tv("", 15, TEXT, true);
-            lt.setText("StradaOS");
+            lt.setText("Rovara");
             lt.setPadding((int) (8 * s), 0, 0, 0);
             logo.addView(lt);
             place(board, logo, x + w / 2 - 80, y, 160, cdTopH);
@@ -8397,7 +8397,7 @@ public class Main extends Activity {
         place(board, card, x, y, w, hh);
         premHeadViews.add(card);
         float m = 14;
-        // velocímetro elegido en Pantalla de inicio: digital (número) o analógico / mixto (el aro de StradaOS)
+        // velocímetro elegido en Pantalla de inicio: digital (número) o analógico / mixto (el aro de Rovara)
         final int speedo = carSpeed && Pro.isUnlocked(this) ? prefs.getInt("speedo", 0) : 0;
         float stripH = 34, stripY = hh - stripH - 8;
         carTv = tv(prefs.getString("car_name", "Mi vehículo"), 11, MUTED, true);
@@ -8679,14 +8679,14 @@ public class Main extends Activity {
             View.OnClickListener open = new View.OnClickListener() { public void onClick(View v) { showProDialog(Prem.name(id)); } };
             btn.setOnClickListener(open);
             cell.setOnClickListener(open);
-            TextView soon = tv("Incluido en StradaOS Pro (compra única de por vida). Actívalo con tu email de Whop.", 11, MUTED, false);
+            TextView soon = tv("Incluido en Rovara Pro (compra única de por vida). Actívalo con tu email de Whop.", 11, MUTED, false);
             multiLine(soon);
             soon.setPadding(0, (int) (8 * s), 0, 0);
             info.addView(soon);
         }
     }
 
-    // ── StradaOS Pro (Whop Lifetime + Email & 6-digit OTP) ──
+    // ── Rovara Pro (Whop Lifetime + Email & 6-digit OTP) ──
 
     private void showProDialog(String feature) {
         final String url = Pro.BUY_URL;
@@ -8713,7 +8713,7 @@ public class Main extends Activity {
         multiLine(m1);
         m1.setMaxLines(10);
         col.addView(m1);
-        TextView m2 = tv(I18n.t("1. Escanea el código QR o entra a {} para comprar StradaOS Pro.").replace("{}", url.replace("https://", "")), 12, MUTED, false);
+        TextView m2 = tv(I18n.t("1. Escanea el código QR o entra a {} para comprar Rovara Pro.").replace("{}", url.replace("https://", "")), 12, MUTED, false);
         multiLine(m2);
         m2.setPadding(0, (int) (10 * s), 0, (int) (4 * s));
         col.addView(m2);
@@ -8724,7 +8724,7 @@ public class Main extends Activity {
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(box);
         AlertDialog.Builder b = new TB(this, dlg()).wide()
-            .setTitle("StradaOS Pro")
+            .setTitle("Rovara Pro")
             .setView(sv)
             .setPositiveButton("Activar con email", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) { proEmailDialog(); } })
@@ -8736,7 +8736,7 @@ public class Main extends Activity {
                     Pro.clearCache();
                     applyAccent();
                     rebuild();
-                    toast("Modo prueba: StradaOS Pro activado");
+                    toast("Modo prueba: Rovara Pro activado");
                 }
             });
         }
@@ -8755,7 +8755,7 @@ public class Main extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (20 * s);
         box.setPadding(pad, pad / 2, pad, 0);
-        TextView m = tv("Escribe el email con el que compraste StradaOS Pro en Whop. Te enviaremos un código de verificación de 6 dígitos a tu correo (necesitas internet solo esta vez).", 13, SOFT, false);
+        TextView m = tv("Escribe el email con el que compraste Rovara Pro en Whop. Te enviaremos un código de verificación de 6 dígitos a tu correo (necesitas internet solo esta vez).", 13, SOFT, false);
         multiLine(m);
         box.addView(m);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
@@ -8765,7 +8765,7 @@ public class Main extends Activity {
         idHint.setPadding(0, (int) (8 * s), 0, 0);
         box.addView(idHint);
         new TB(this, dlg())
-            .setTitle("Activar StradaOS Pro")
+            .setTitle("Activar Rovara Pro")
             .setView(box)
             .setPositiveButton("Enviar código OTP", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) { requestProOtp(et.getText().toString().trim()); } })
@@ -8791,7 +8791,7 @@ public class Main extends Activity {
                         : "network".equals(err) ? "Esta pantalla no logró conectarse con stradaos.com. Revisa el internet y vuelve a intentarlo."
                         : "inactive".equals(err) ? "Whop dice que esta compra no está activa (cancelada o reembolsada)."
                         : "rate_limit".equals(err) ? "Espera unos segundos antes de pedir otro código."
-                        : "not_found".equals(err) ? "No hay una compra de StradaOS Pro con ese email. Revisa que sea el mismo email de tu cuenta de Whop."
+                        : "not_found".equals(err) ? "No hay una compra de Rovara Pro con ese email. Revisa que sea el mismo email de tu cuenta de Whop."
                         : "stradaos.com no pudo comprobar tu compra con Whop o enviar el código ahora mismo. Vuelve a intentarlo más tarde.";
                     new TB(Main.this, dlg()).setTitle(licenseError(err))
                         .setMessage(msg)
@@ -8813,7 +8813,7 @@ public class Main extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (20 * s);
         box.setPadding(pad, pad / 2, pad, 0);
-        TextView m = tv(I18n.t("Enviamos un código de 6 dígitos a {}. Escríbelo abajo para activar StradaOS Pro de por vida en esta pantalla:").replace("{}", email), 13, SOFT, false);
+        TextView m = tv(I18n.t("Enviamos un código de 6 dígitos a {}. Escríbelo abajo para activar Rovara Pro de por vida en esta pantalla:").replace("{}", email), 13, SOFT, false);
         multiLine(m);
         box.addView(m);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
@@ -8844,7 +8844,7 @@ public class Main extends Activity {
                     applyAccent();
                     rebuild();
                     new TB(Main.this, dlg())
-                        .setTitle("¡StradaOS Pro activado!")
+                        .setTitle("¡Rovara Pro activado!")
                         .setMessage("Todas las funciones y temas Pro quedaron desbloqueados de por vida en esta pantalla (" + Pro.email(Main.this) + "). Ya funciona sin internet.")
                         .setPositiveButton("¡Listo!", null)
                         .show();
@@ -8905,7 +8905,7 @@ public class Main extends Activity {
         else openDrawer();
     }
 
-    /** YouTube o Netflix a pantalla completa dentro de StradaOS (botones «YouTube» / «Netflix» de la barra de apps). */
+    /** YouTube o Netflix a pantalla completa dentro de Rovara (botones «YouTube» / «Netflix» de la barra de apps). */
     private YtCard webPlayer;
 
     private void openWebPlayer(YtCard.Site site) {
@@ -8953,7 +8953,7 @@ public class Main extends Activity {
     }
 
 
-    /** Menú del botón N: cambiar app o función, cambiar nombre, volver a lo de siempre (exclusivo de StradaOS Pro). */
+    /** Menú del botón N: cambiar app o función, cambiar nombre, volver a lo de siempre (exclusivo de Rovara Pro). */
     private void dockMenu(final int i, final Runnable after) {
         if (!Pro.isUnlocked(this)) {
             showProDialog("Personalizar barra de apps");
@@ -8990,7 +8990,7 @@ public class Main extends Activity {
             dockChanged(after);
         }};
         final List<String[]> extra = new ArrayList<String[]>();
-        extra.add(new String[]{"fns", "★  Funciones de StradaOS (Música, Navegación, Android Auto…)", "apps"});
+        extra.add(new String[]{"fns", "★  Funciones de Rovara (Música, Navegación, Android Auto…)", "apps"});
         pickApp("¿Qué abre el botón " + (i + 1) + "?", extra, null, true, new TargetCb() { public void on(String target) {
             if (!"fns".equals(target)) { save.on(target); return; }
             List<String[]> fns = new ArrayList<String[]>();
@@ -9094,7 +9094,7 @@ public class Main extends Activity {
     /** Toca el reproductor: la app de música elegida; si no hay, la de la fuente que suena. */
     private boolean notifHint;
 
-    /** Android 5+: suena música pero StradaOS no tiene «Acceso a notificaciones», así que no puede ver la canción. */
+    /** Android 5+: suena música pero Rovara no tiene «Acceso a notificaciones», así que no puede ver la canción. */
     private boolean wantsNotifAccess() {
         if (SDK < 21 || curTitle != null || curArtist != null || prefs.getBoolean("notif_hint_off", false)) return false;
         try {
@@ -9107,7 +9107,7 @@ public class Main extends Activity {
     private void askNotifAccess() {
         new TB(this, dlg())
             .setTitle("Ver la canción de tus apps")
-            .setMessage("Para mostrar la canción, el artista y la carátula de Spotify, YouTube Music y otras apps, StradaOS necesita «Acceso a notificaciones». Solo lo usa para leer lo que suena: no guarda ni envía nada.")
+            .setMessage("Para mostrar la canción, el artista y la carátula de Spotify, YouTube Music y otras apps, Rovara necesita «Acceso a notificaciones». Solo lo usa para leer lo que suena: no guarda ni envía nada.")
             .setPositiveButton("Activar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
                 catch (Throwable e) { notifAccessAdb(); }
@@ -9832,7 +9832,7 @@ public class Main extends Activity {
     private String autoLabel(String key, String[] pkgs, String none) {
         String c = prefs.getString(key, null);
         if ("nav_app".equals(key) && "internal".equals(c)) {
-            return I18n.t("En el mapa de StradaOS");
+            return I18n.t("En el mapa de Rovara");
         }
         if (c != null) return labelOf(c);
         String p = firstInstalled(pkgs);
@@ -10001,7 +10001,7 @@ public class Main extends Activity {
     /**
      * 2.29: con el escáner OBD-II conectado, el velocímetro del inicio usa la velocidad del carro (más exacta y sin el
      * retraso del GPS, también en túneles). Sin datos frescos del escáner (menos de 3 s) vuelve solo al GPS.
-     * El auto simulado no cuenta, para no mostrar una velocidad falsa (salvo en StradaOS Prueba con «obd-vel-demo:1»).
+     * El auto simulado no cuenta, para no mostrar una velocidad falsa (salvo en Rovara Prueba con «obd-vel-demo:1»).
      * Devuelve km/h o NaN.
      */
     private float obdKmh() {
@@ -10434,9 +10434,9 @@ public class Main extends Activity {
 
     /**
      * La canción llega por otra fuente (el control remoto de Open Headunit, «rcc», o Bluetooth), que no trae el
-     * tiempo o no lo corrige al adelantar desde el celular (Andrés, 18 nov.: adelantó de 0:46 a 2:34 y StradaOS
+     * tiempo o no lo corrige al adelantar desde el celular (Andrés, 18 nov.: adelantó de 0:46 a 2:34 y Rovara
      * siguió en 1:11). La notificación de Open Headunit sí lo trae cada segundo: si se aleja más de 3 s de lo que
-     * cuenta StradaOS, manda la notificación. Con 3 s de margen no se mueve por el redondeo. Devuelve si corrigió.
+     * cuenta Rovara, manda la notificación. Con 3 s de margen no se mueve por el redondeo. Devuelve si corrigió.
      */
     private boolean aaFixPos(long now) {
         if (NotifArt.lastPosMs < 0) return false;
@@ -10464,7 +10464,7 @@ public class Main extends Activity {
                 + "\nCarátula: " + (curArt != null ? curArt.getWidth() + "x" + curArt.getHeight() : "no")
                 + "\nCarátula de internet: " + (prefs.getBoolean("cover_online", false) ? CoverFetch.lastInfo
                     + (coverArt != null ? " · en pantalla " + coverArt.getWidth() + "x" + coverArt.getHeight() : "") : "apagada")
-                + "\nTiempo en StradaOS: " + (currentPos() / 1000) + "/" + (durMs / 1000) + " s · " + posSrc
+                + "\nTiempo en Rovara: " + (currentPos() / 1000) + "/" + (durMs / 1000) + " s · " + posSrc
                 + "\nÚltimo tiempo por Bluetooth: " + (btPosMs < 0 ? "ninguno"
                     : (btPosMs / 1000) + " s, hace " + ((SystemClock.elapsedRealtime() - btPosAt) / 1000) + " s")
                 + "\n\nLector de notificaciones (accesibilidad): " + (NotifArt.running ? "ACTIVO" : "apagado")
@@ -10476,7 +10476,7 @@ public class Main extends Activity {
                     + (NotifArt.lastPlaying == null ? "estado ?" : NotifArt.lastPlaying ? "sonando" : "en pausa"))
                 + "\nOpen Headunit corriendo: " + (processRunning(PKG_HUR) ? "sí" : "no")
                 + " · celular por USB en modo Android Auto: " + (aaUsbState() == 1 ? "sí" : aaUsbState() == 0 ? "no" : "no se sabe")
-                + "\nAndroid Auto conectado (para StradaOS): " + (aaRunning() ? "sí" : "no")
+                + "\nAndroid Auto conectado (para Rovara): " + (aaRunning() ? "sí" : "no")
                 + "\nApps de Android Auto / CarPlay con notificación: " + Projection.describe(Projection.any)
                 + " · multimedia: " + Projection.describe(Projection.media)
                 + "\n▶ sin nada sonando abre tu app de música: " + (projectionActive() ? "no (Android Auto / CarPlay conectado)" : "sí")
@@ -10508,7 +10508,7 @@ public class Main extends Activity {
     private void openAccessibility() {
         try {
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            toast("Activa «Carátula de Android Auto» (StradaOS)");
+            toast("Activa «Carátula de Android Auto» (Rovara)");
         } catch (Throwable e) {
             toast("No se pudo abrir Accesibilidad");
         }
@@ -10670,7 +10670,7 @@ public class Main extends Activity {
                     public void run() {
                         new TB(Main.this, dlg())
                             .setTitle("Diagnóstico listo")
-                            .setMessage("Se guardó en:\n" + r + "\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala en un «issue» del repositorio de StradaOS en GitHub.")
+                            .setMessage("Se guardó en:\n" + r + "\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala en un «issue» del repositorio de Rovara en GitHub.")
                             .setPositiveButton("OK", null).show();
                     }
                 });
@@ -10734,7 +10734,7 @@ public class Main extends Activity {
                 public void onClick(DialogInterface d, int w) {
                     prefs.edit().putString(key, et.getText().toString().trim()).apply();
                     if ("city_manual".equals(key)) refreshWeatherNow();
-                    if ("map_url".equals(key)) toast("Se aplicará al reiniciar StradaOS");
+                    if ("map_url".equals(key)) toast("Se aplicará al reiniciar Rovara");
                     if ("tomtom_key".equals(key) || "traffic_url".equals(key)) {
                         if ("tomtom_key".equals(key) && et.getText().toString().trim().length() > 0) {
                             prefs.edit().putBoolean("map_traffic", true).apply();
@@ -10756,7 +10756,7 @@ public class Main extends Activity {
 
     // ───────────────────────── universal: asistente, color, foto, CarPlay ─────────────────────────
 
-    static final String[] ACCENT_NAMES = {"StradaOS", "Rojo", "Naranja", "Amarillo", "Verde", "Turquesa", "Azul", "Morado", "Rosa", "Plata"};
+    static final String[] ACCENT_NAMES = {"Rovara", "Rojo", "Naranja", "Amarillo", "Verde", "Turquesa", "Azul", "Morado", "Rosa", "Plata"};
     static final int[] ACCENT_COLORS = {0xFFFE3211, 0xFFE3262F, 0xFFFF7A1A, 0xFFF5B800, 0xFF2DBE6C, 0xFF14B8B0, 0xFF2F7CF6, 0xFF8E5CF7, 0xFFE8457C, 0xFF9AA3AF};
     static final String[] CARPLAY_PKGS = {"com.zjinnova.zlink", "com.zjinnova.zlink5", "com.autokit", "cn.manstep.phonemirrorBox",
             "cn.manstep.phonemirrorBox.nomap", "com.suding.speedplay", "com.tlink.carplay", "com.syu.carlink", "com.carlinkit.autokit"};
@@ -10819,7 +10819,7 @@ public class Main extends Activity {
 
     private void wizardWelcome() {
         new TB(this, dlg())
-            .setTitle("Bienvenido a StradaOS")
+            .setTitle("Bienvenido a Rovara")
             .setMessage("Vamos a dejar el launcher a tu gusto: tu nombre, tu vehículo, el color y la foto. Toma menos de un minuto y lo puedes cambiar después en el engranaje ⚙.")
             .setPositiveButton("Empezar", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) {
@@ -10850,7 +10850,7 @@ public class Main extends Activity {
 
     static final String[][] REVIEW = {{"radio", "Radio"}, {"bt", "Bluetooth"}, {"btaudio", "Música Bluetooth"}, {"cam", "Cámara"}, {"files", "Archivos"}, {"aa", "Android Auto"}};
 
-    /** Qué app abre cada botón en esta pantalla: la elegida o la que StradaOS detectó. */
+    /** Qué app abre cada botón en esta pantalla: la elegida o la que Rovara detectó. */
     private String shortcutLabel(String key) {
         String c = prefs.getString(key, null);
         if (c != null) return labelOf(c);
@@ -11835,7 +11835,7 @@ public class Main extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageBitmap(asset("logo.png"));
         brand.addView(logo, new LinearLayout.LayoutParams((int) (30 * s), (int) (30 * s)));
-        TextView bt = tv(Pro.isUnlocked(this) ? "StradaOS Pro" : "StradaOS", 18, TEXT, true);
+        TextView bt = tv(Pro.isUnlocked(this) ? "Rovara Pro" : "Rovara", 18, TEXT, true);
         bt.setPadding((int) (10 * s), 0, 0, 0);
         brand.addView(bt);
         side.addView(brand);
@@ -11918,9 +11918,9 @@ public class Main extends Activity {
 
     private void catCelebration(LinearLayout body) {
         if (!Pro.isUnlocked(this)) {
-            LinearLayout locked = section(body, "StradaOS Pro");
+            LinearLayout locked = section(body, "Rovara Pro");
             row(locked, "Celebration Studio",
-                "Crea celebraciones de cumpleaños y aniversario con fotos, música y animaciones. Exclusivo de StradaOS Pro.",
+                "Crea celebraciones de cumpleaños y aniversario con fotos, música y animaciones. Exclusivo de Rovara Pro.",
                 I18n.t("Desbloquear Pro"),
                 new Runnable() { public void run() { showProDialog("Celebration Studio"); } });
             return;
@@ -12053,7 +12053,7 @@ public class Main extends Activity {
 
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = tv(isPro ? "StradaOS Pro · Activado" : "StradaOS Free", 16, TEXT, true);
+        TextView title = tv(isPro ? "Rovara Pro · Activado" : "Rovara Free", 16, TEXT, true);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView badge = tv(isPro ? "Lifetime" : "Gratis", 11, isPro ? 0xFFFFFFFF : RED, true);
         badge.setBackground(round(isPro ? RED : RED_DARK, 10));
@@ -12073,7 +12073,7 @@ public class Main extends Activity {
         actions.setGravity(Gravity.CENTER_VERTICAL);
         actions.setPadding(0, (int) (10 * s), 0, 0);
         if (!isPro) {
-            TextView buy = tv("Ver StradaOS Pro", 13, 0xFFFFFFFF, true);
+            TextView buy = tv("Ver Rovara Pro", 13, 0xFFFFFFFF, true);
             buy.setText(buy.getText() + " ");
             buy.setBackground(round(RED, 16));
             buy.setPadding((int) (16 * s), (int) (8 * s), (int) (16 * s), (int) (8 * s));
@@ -12358,7 +12358,7 @@ public class Main extends Activity {
     /** Por qué la opción no cambia nada con el tema puesto (en español, con el nombre del tema), o null si aplica. */
     private String themeOff(String opt) {
         String id = themeId();
-        if (id == null || Px.is(id)) return null;   // temas propios de StradaOS Pro: no se atenúa nada
+        if (id == null || Px.is(id)) return null;   // temas propios de Rovara Pro: no se atenúa nada
         boolean au = Aurora.ID.equals(id), cob = Cobalto.ID.equals(id), fa = Faro.ID.equals(id), cb = Carbono.ID.equals(id),
             cd = Cards.ID.equals(id), ck = Cockpit.ID.equals(id);
         String r = null;
@@ -12515,7 +12515,7 @@ public class Main extends Activity {
             row(eq, "Luces del carro", "Para seguirlas, elige Apariencia → Tema → Modo → Sistema",
                 l < 0 ? I18n.t("Sin datos") : I18n.t(l == 1 ? "Encendidas" : "Apagadas"), new Runnable() { public void run() { showSettings(C_LOOK); } });
         }
-        // 2.26: escáner OBD-II (exclusivo de StradaOS Pro)
+        // 2.26: escáner OBD-II (exclusivo de Rovara Pro)
         LinearLayout ob = section(body, "Escáner OBD-II");
         row(ob, "Guía del escáner", "Qué comprar, cómo conectarlo y qué significa cada cosa · sin internet", null, obdGo("obd_guide"));
         toggle(ob, "Monitor del motor", "Con un escáner ELM327 por Wi-Fi o Bluetooth: temperatura, batería, alertas por voz y códigos de falla",
@@ -12532,12 +12532,12 @@ public class Main extends Activity {
         row(mt, "Aceite, filtros, SOAT y más", "Ahora están en su propia sección", null, new Runnable() { public void run() { showSettings(C_MAINT); } });
     }
 
-    /** Mantenimientos (exclusivo de StradaOS Pro). */
+    /** Mantenimientos (exclusivo de Rovara Pro). */
     private void catMaint(LinearLayout body) {
         if (!Pro.isUnlocked(this)) {
             proBanner(body);
-            LinearLayout lk = section(body, "Mantenimientos (StradaOS Pro)");
-            row(lk, "Recordatorios de cambio de aceite y servicios", "Registra el kilometraje y recibe avisos de aceite, filtros, SOAT, llantas y más · Incluido en StradaOS Pro", "Pro",
+            LinearLayout lk = section(body, "Mantenimientos (Rovara Pro)");
+            row(lk, "Recordatorios de cambio de aceite y servicios", "Registra el kilometraje y recibe avisos de aceite, filtros, SOAT, llantas y más · Incluido en Rovara Pro", "Pro",
                 new Runnable() { public void run() { showProDialog("Recordatorios de mantenimiento"); } });
             return;
         }
@@ -12546,7 +12546,7 @@ public class Main extends Activity {
             rowIc(k, "speed", "Kilometraje actual", "Estimado con el GPS. Corrígelo con el del tablero cuando quieras", "≈ " + fmtDist(odoKm()),
                 new Runnable() { public void run() { askOdo(null); } });
         else
-            rowIc(k, "speed", "Kilometraje del tablero", "Escríbelo una vez y StradaOS le suma lo que recorras con el GPS", I18n.t("Configurar"),
+            rowIc(k, "speed", "Kilometraje del tablero", "Escríbelo una vez y Rovara le suma lo que recorras con el GPS", I18n.t("Configurar"),
                 new Runnable() { public void run() { askOilUnit(new Runnable() { public void run() { askOdo(null); } }); } });
         LinearLayout o = section(body, "Cambio de aceite");
         toggle(o, "Recordatorio de cambio de aceite", "Avisa cuando toca el cambio", oilOn(), new IntCb() { public void on(int i) {
@@ -12704,7 +12704,7 @@ public class Main extends Activity {
         }});
         LinearLayout ic = section(body, "Íconos");
         boolean appStyle = isPro && "apps".equals(prefs.getString("dock_style", "circle"));
-        segmented(ic, "Íconos de la barra", "Apps: el ícono de la app que abre cada botón (radio, cámara…)", new String[]{"StradaOS", "Apps"}, appStyle ? 1 : 0, new IntCb() { public void on(int i) {
+        segmented(ic, "Íconos de la barra", "Apps: el ícono de la app que abre cada botón (radio, cámara…)", new String[]{"Rovara", "Apps"}, appStyle ? 1 : 0, new IntCb() { public void on(int i) {
             if (!isPro && i == 1) { showProDialog("Packs de íconos"); return; }
             prefs.edit().putString("dock_style", i == 1 ? "apps" : "circle").apply(); rebuild(); showSettings(settingsCat);
         }});
@@ -13058,9 +13058,9 @@ public class Main extends Activity {
                     requestPermissions(new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE}, REQ_VIDEO);
                 rebuild(); showSettings(settingsCat);
             }});
-        // YouTube y Netflix: botones de la barra de apps (Funciones de StradaOS); se ven aquí mismo, a pantalla completa
+        // YouTube y Netflix: botones de la barra de apps (Funciones de Rovara); se ven aquí mismo, a pantalla completa
         row(mo, "YouTube y Netflix", SDK < 21 ? "Necesitan Android 5 o más nuevo con el «WebView del sistema» actualizado."
-            : "Ponlos en un botón de la barra de apps (presión larga → Funciones de StradaOS): se ven aquí mismo, a pantalla completa. Los anuncios de YouTube no salen con una cuenta YouTube Premium.", null, null);
+            : "Ponlos en un botón de la barra de apps (presión larga → Funciones de Rovara): se ven aquí mismo, a pantalla completa. Los anuncios de YouTube no salen con una cuenta YouTube Premium.", null, null);
         row(mo, "Cerrar sesión de YouTube y Netflix", "Borra las cuentas y lo guardado por los sitios en la pantalla", null, new Runnable() { public void run() {
             closeWebPlayer(); YtCard.signOut(); prefs.edit().remove("yt_last").remove("nf_last").apply(); toast("Sesión cerrada");
         } });
@@ -13223,8 +13223,8 @@ public class Main extends Activity {
     private boolean askedWrite;
 
     private void chooseMapToDownload(final String folder) {
-        // Android 6–9: permiso para guardar en Download/StradaOS (se pide una sola vez). Android 10+ no lo tiene para
-        // StradaOS: el mapa va a la carpeta propia de la app, sin pedir nada.
+        // Android 6–9: permiso para guardar en Download/Rovara (se pide una sola vez). Android 10+ no lo tiene para
+        // Rovara: el mapa va a la carpeta propia de la app, sin pedir nada.
         if (folder.length() == 0 && SDK >= 23 && SDK <= 28 && !askedWrite
                 && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             askedWrite = true;
@@ -13320,13 +13320,13 @@ public class Main extends Activity {
         b.show();
     }
 
-    /** Mapa en uso: dejar de usarlo o, si lo descargó StradaOS, borrarlo. */
+    /** Mapa en uso: dejar de usarlo o, si lo descargó Rovara, borrarlo. */
     private void mapFileOptions() {
         final File f = new File(prefs.getString("map_file", ""));
         File dir = MapDownload.folder(this);
         boolean ours = f.getParentFile() != null && f.getParentFile().equals(dir);
         android.app.AlertDialog.Builder b = new TB(this, dlg()).setTitle(f.getName())
-            .setMessage(ours ? "Este mapa lo descargó StradaOS. Puedes dejar de usarlo o borrarlo para liberar espacio." : "Puedes dejar de usar este mapa (el archivo no se borra).")
+            .setMessage(ours ? "Este mapa lo descargó Rovara. Puedes dejar de usarlo o borrarlo para liberar espacio." : "Puedes dejar de usar este mapa (el archivo no se borra).")
             .setPositiveButton("Dejar de usarlo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 prefs.edit().remove("map_file").apply();
                 LiveMapView.loadFile(Main.this);
@@ -13584,7 +13584,7 @@ public class Main extends Activity {
                 prefs.edit().putBoolean("aa_off_bt", i == 1).apply(); showSettings(settingsCat);
             }});
         if (clwBt) {
-            row(b, "Escuchar el Bluetooth", "En esta pantalla, toca ▶ en el inicio: StradaOS pasa el sonido a Bluetooth (por ejemplo, si venías de la radio)", null, null);
+            row(b, "Escuchar el Bluetooth", "En esta pantalla, toca ▶ en el inicio: Rovara pasa el sonido a Bluetooth (por ejemplo, si venías de la radio)", null, null);
             toggle(b, "Pasar a Bluetooth al dar play en el celular (en prueba)", "Abre un instante «Audio Bluetooth» y vuelve. En algunas pantallas no detecta el play del celular",
                 prefs.getBoolean("bt_auto3", false), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("bt_auto3", i == 1).apply(); showSettings(settingsCat);
@@ -13642,15 +13642,15 @@ public class Main extends Activity {
         }});
         LinearLayout hm = section(body, "Al encender");
         final boolean def = isDefaultHome();
-        row(hm, "Launcher predeterminado", "La que aparece al encender y al tocar Inicio", def ? "StradaOS ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
+        row(hm, "Launcher predeterminado", "La que aparece al encender y al tocar Inicio", def ? "Rovara ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
             if (isDefaultHome()) homeHelp(); else makeDefaultHome();
         }});
-        toggle(hm, "Abrir StradaOS al encender", "Para pantallas que siempre arrancan en su menú de fábrica (Android 4 a 9)", prefs.getBoolean("boot_open", false), new IntCb() { public void on(int i) {
+        toggle(hm, "Abrir Rovara al encender", "Para pantallas que siempre arrancan en su menú de fábrica (Android 4 a 9)", prefs.getBoolean("boot_open", false), new IntCb() { public void on(int i) {
             prefs.edit().putBoolean("boot_open", i == 1).apply(); showSettings(settingsCat);
         }});
         // 2.21 (rvilonen-spec, #15): abrir una app al encender (la radio, para que empiece a sonar) y volver al inicio
         String bootApp = prefs.getString("boot_app", "");
-        row(hm, "Abrir una app al encender", "StradaOS la abre un momento al arrancar (por ejemplo la radio, para que empiece a sonar) y vuelve al inicio",
+        row(hm, "Abrir una app al encender", "Rovara la abre un momento al arrancar (por ejemplo la radio, para que empiece a sonar) y vuelve al inicio",
             bootApp.length() > 0 ? labelOf(bootApp) : I18n.t("Ninguna"), new Runnable() { public void run() {
                 List<String[]> extra = new ArrayList<String[]>();
                 extra.add(new String[]{"none", "Ninguna", null});
@@ -13666,12 +13666,12 @@ public class Main extends Activity {
                 prefs.getBoolean("boot_play", false), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("boot_play", i == 1).apply(); showSettings(settingsCat);
                 }});
-        // Salidas (issue #9): una pantalla Android 11 quedó atrapada en StradaOS tras elegirlo como launcher desde su
-        // modo fábrica (toda app, incluso la ventana de desinstalar, se abría y volvía a StradaOS).
-        LinearLayout out = section(body, "Salir de StradaOS");
-        row(out, "Abrir el launcher de fábrica", "Sale de StradaOS sin desinstalarlo", null, new Runnable() { public void run() { openFactoryLauncher(); } });
-        row(out, "Desactivar StradaOS", "Si la pantalla quedó atrapada en StradaOS: se apaga solo, sin ventanas de Android", null, new Runnable() { public void run() { confirmDisableSelf(); } });
-        row(out, "Desinstalar StradaOS", "Android pide confirmar", null, new Runnable() { public void run() { uninstallSelf(); } });
+        // Salidas (issue #9): una pantalla Android 11 quedó atrapada en Rovara tras elegirlo como launcher desde su
+        // modo fábrica (toda app, incluso la ventana de desinstalar, se abría y volvía a Rovara).
+        LinearLayout out = section(body, "Salir de Rovara");
+        row(out, "Abrir el launcher de fábrica", "Sale de Rovara sin desinstalarlo", null, new Runnable() { public void run() { openFactoryLauncher(); } });
+        row(out, "Desactivar Rovara", "Si la pantalla quedó atrapada en Rovara: se apaga solo, sin ventanas de Android", null, new Runnable() { public void run() { confirmDisableSelf(); } });
+        row(out, "Desinstalar Rovara", "Android pide confirmar", null, new Runnable() { public void run() { uninstallSelf(); } });
         LinearLayout c = section(body, "Equipo");
         row(c, "Ajustes del equipo", "Los ajustes de la pantalla (los de la marca si los tiene)", null, new Runnable() { public void run() {
             openSystemSettings();
@@ -13714,7 +13714,7 @@ public class Main extends Activity {
         final List<File> roots = new ArrayList<File>();
         final List<String> items = new ArrayList<String>();
         roots.add(Backup.primary());
-        items.add(I18n.t("Memoria de la pantalla") + "\n" + new File(Backup.primary(), "StradaOS").getAbsolutePath());
+        items.add(I18n.t("Memoria de la pantalla") + "\n" + new File(Backup.primary(), "Rovara").getAbsolutePath());
         for (File u : Backup.removable(this)) {
             roots.add(u);
             items.add(I18n.t("Memoria USB") + "  ·  " + u.getName() + "\n" + u.getAbsolutePath());
@@ -13810,15 +13810,15 @@ public class Main extends Activity {
         if (found.isEmpty() && doc == null) {
             new TB(this, dlg())
                 .setTitle("No se encontró ninguna copia")
-                .setMessage("No hay copias de StradaOS en la memoria de la pantalla ni en las USB conectadas. El archivo se llama «StradaOS-backup» y termina en .json.")
+                .setMessage("No hay copias de Rovara en la memoria de la pantalla ni en las USB conectadas. El archivo se llama «Rovara-backup» y termina en .json.")
                 .setPositiveButton("OK", null).show();
             return;
         }
         List<String> items = new ArrayList<String>();
         java.text.DateFormat df = I18n.sdf("d MMM yyyy, HH:mm");
         for (Backup.Info i : found) {
-            items.add(df.format(new Date(i.created)) + "  ·  StradaOS " + i.version
-                + (Backup.AUTO.equals(i.file.getName()) ? "  ·  " + I18n.t("automática") : "") + "\n" + i.file.getParent());
+            items.add(df.format(new Date(i.created)) + "  ·  Rovara " + i.version
+                + (Backup.isAuto(i.file.getName()) ? "  ·  " + I18n.t("automática") : "") + "\n" + i.file.getParent());
         }
         if (doc != null) items.add(I18n.t("Buscar el archivo…"));
         new TB(this, dlg()).raw().wide()
@@ -13839,14 +13839,14 @@ public class Main extends Activity {
         Backup.Info i = json == null ? null : Backup.peek(json);
         if (i == null) {
             new TB(this, dlg()).setTitle("No se pudo restaurar")
-                .setMessage("Este archivo no es una copia de seguridad de StradaOS").setPositiveButton("OK", null).show();
+                .setMessage("Este archivo no es una copia de seguridad de Rovara").setPositiveButton("OK", null).show();
             return;
         }
         String when = i.created > 0 ? I18n.sdf("d MMM yyyy, HH:mm").format(new Date(i.created)) : "—";
-        String msg = I18n.t("Copia del") + " " + when + "  ·  StradaOS " + i.version
+        String msg = I18n.t("Copia del") + " " + when + "  ·  Rovara " + i.version
             + (i.device.length() > 0 ? "\n" + I18n.t("Pantalla:") + " " + i.device : "")
             + "\n" + I18n.t("Ajustes guardados:") + " " + i.settings + (i.photo ? "  ·  " + I18n.t("con la foto del vehículo") : "")
-            + "\n\n" + I18n.t("Se reemplaza toda la configuración actual de StradaOS por la de la copia.");
+            + "\n\n" + I18n.t("Se reemplaza toda la configuración actual de Rovara por la de la copia.");
         new TB(this, dlg()).raw()
             .setTitle(I18n.t("¿Restaurar esta copia?"))
             .setMessage(msg)
@@ -13904,7 +13904,7 @@ public class Main extends Activity {
 
     /**
      * Abre la app elegida un momento y vuelve al inicio. Solo al encender la pantalla (los primeros minutos desde
-     * que arrancó Android): si StradaOS se reinicia más tarde (una actualización, un cierre) no se abre nada.
+     * que arrancó Android): si Rovara se reinicia más tarde (una actualización, un cierre) no se abre nada.
      */
     private void maybeBootApp() {
         if (bootAppDone) return;
@@ -13915,7 +13915,7 @@ public class Main extends Activity {
 
     /**
      * Muchas pantallas no se apagan del todo con el carro: se duermen. Al despertar después de un buen rato
-     * (el carro estuvo apagado) también cuenta como «encender», si StradaOS es lo que está a la vista.
+     * (el carro estuvo apagado) también cuenta como «encender», si Rovara es lo que está a la vista.
      */
     private long screenOffAt;
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
@@ -13940,7 +13940,7 @@ public class Main extends Activity {
                 String now = topPackage();
                 if (now != null && !now.equals(cn.getPackageName()) && !now.equals(getPackageName())) return;
                 if (getPackageName().equals(now) && hasWindowFocus()) return;   // ya está en el inicio
-                // 2.41: como la vuelta del Bluetooth (2.30): solo startActivity no traía StradaOS al frente (comprobado en
+                // 2.41: como la vuelta del Bluetooth (2.30): solo startActivity no traía Rovara al frente (comprobado en
                 // los emuladores 4.1, 4.2, 6 y 14: se quedaba en la app abierta). Primero la tarea propia (REORDER_TASKS).
                 try { ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).moveTaskToFront(getTaskId(), 0); }
                 catch (Throwable e) { BtBridge.log("Al encender, moveTaskToFront: " + e); }
@@ -14006,7 +14006,7 @@ public class Main extends Activity {
         compatLine(b, "Android Auto / CarPlay de la pantalla", "Si la pantalla lo trae", nativeProjectionApp() != null, nativeProjectionApp() != null ? labelOf(nativeProjectionApp()) : "no detectado");
         compatLine(b, "CarPlay", "Pantalla con CarPlay o adaptador USB", carPlayApp() != null, carPlayApp() != null ? labelOf(carPlayApp()) : "no detectado");
         compatLine(b, "Mapa en 3D (inclinado) y nombre de la calle", "Android 4.1+", true, LiveMapView.fileMap != null ? "nombre de la calle desde el mapa sin conexión" : "nombre de la calle por internet (Photon)");
-        compatLine(b, "Mapa con internet seguro (TLS 1.2)", "Android 4.1+ (StradaOS lo activa)", true, SDK < 20 ? "en Android 4.x solo algunos servidores de mapas responden" : null);
+        compatLine(b, "Mapa con internet seguro (TLS 1.2)", "Android 4.1+ (Rovara lo activa)", true, SDK < 20 ? "en Android 4.x solo algunos servidores de mapas responden" : null);
         compatLine(b, "Instalar actualizaciones desde la app", "Android 4.1+", true, SDK >= 26 ? "pide permiso «Instalar apps desconocidas»" : null);
         compatLine(b, "Íconos de Wi-Fi y Bluetooth arriba", "Android 4.1+", true, clwBt ? "Bluetooth: estado del celular desde la app de fábrica; toca para abrirla" : null);
         compatLine(b, "Tema según el modo oscuro del sistema", "Pantallas que lo cambian (p. ej. con las luces)", true,
@@ -14033,7 +14033,7 @@ public class Main extends Activity {
     private void btHelp() {
         new TB(this, dlg())
             .setTitle("Música Bluetooth")
-            .setMessage("• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a StradaOS.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.")
+            .setMessage("• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a Rovara.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.")
             .setPositiveButton("Entendido", null)
             .show();
     }
@@ -14042,7 +14042,7 @@ public class Main extends Activity {
         String t = Guard.read(this);
         if (t == null) { toast("No hay fallos registrados"); return; }
         if (t.length() > 6000) t = "…" + t.substring(t.length() - 6000);
-        // el registro es para quien desarrolla StradaOS: los avisos se guardan en español, sea cual sea el idioma elegido
+        // el registro es para quien desarrolla Rovara: los avisos se guardan en español, sea cual sea el idioma elegido
         TextView v = tv(I18n.t("Registro técnico para enviar al desarrollador (se guarda en español).") + "\n\n" + t, 12, TEXT, false);
         v.setSingleLine(false);
         v.setTextIsSelectable(true);
@@ -14058,20 +14058,57 @@ public class Main extends Activity {
             .show();
     }
 
+    /** Quién mantiene esta versión modificada (Ajustes → Acerca de → Información del software). */
+    static final String DEVELOPER = "unknown0091";
+    /** Código fuente de esta versión modificada (GPL-3.0: quien recibe el APK tiene derecho al código). */
+    static final String SOURCE_URL = "https://github.com/unknown0091/StradaOS";
+    /** Repositorio del proyecto original. */
+    static final String ORIGINAL_SOURCE_URL = "https://github.com/lordnordic-debug/StradaOS";
+
+    /** Texto de una licencia guardada en assets (licenses/…), con desplazamiento y seleccionable. */
+    private void showLicenseText(String title, String assetPath) {
+        String t;
+        try {
+            InputStream in = getAssets().open(assetPath);
+            try { t = new String(Backup.readAll(in), "UTF-8"); } finally { try { in.close(); } catch (Throwable ignored) { } }
+        } catch (Throwable e) { toast("No se pudo abrir la licencia"); return; }
+        TextView v = new TextView(this);
+        v.setText(t);
+        v.setTextColor(TEXT);
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, 11 * s * FONT);
+        v.setTypeface(android.graphics.Typeface.MONOSPACE);
+        v.setTextIsSelectable(true);
+        v.setPadding((int) (16 * s), (int) (8 * s), (int) (16 * s), (int) (8 * s));
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(v);
+        new TB(this, dlg()).setTitle(title).setView(sv).setPositiveButton("OK", null).show();
+    }
+
+    /** Lista de licencias de terceros: el resumen con sus avisos y los textos completos que exigen. */
+    private void thirdPartyLicenses() {
+        final String[] names = {I18n.t("Avisos y atribuciones"), "GNU LGPL v3.0 (mapsforge)", "Apache License 2.0 (Material Symbols)", "Mozilla Public License 2.0 (certifi)"};
+        final String[] files = {"licenses/THIRD_PARTY.txt", "licenses/LGPL-3.0.txt", "licenses/Apache-2.0.txt", "licenses/MPL-2.0.txt"};
+        new TB(this, dlg()).setTitle(I18n.t("Licencias de terceros"))
+            .setItems(names, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                showLicenseText(names[w], files[w]); } })
+            .setNegativeButton("Cerrar", null)
+            .show();
+    }
+
     private void catAbout(LinearLayout body) {
         proBanner(body);
-        LinearLayout c = section(body, "StradaOS");
-        LinearLayout r = rowBase(c, (Pro.isUnlocked(this) ? "StradaOS Pro" : "StradaOS") + " · Auto Head Unit UI", "Una nueva vida para las pantallas Android del carro.");
+        LinearLayout c = section(body, "Rovara");
+        LinearLayout r = rowBase(c, (Pro.isUnlocked(this) ? "Rovara Pro" : "Rovara") + " · Auto Head Unit UI", "Una nueva vida para las pantallas Android del carro.");
         ImageView logo = new ImageView(this);
         logo.setImageBitmap(asset("logo.png"));
         r.addView(logo, 0, new LinearLayout.LayoutParams((int) (56 * s), (int) (56 * s)));
         ((LinearLayout.LayoutParams) r.getChildAt(1).getLayoutParams()).leftMargin = (int) (14 * s);
         row(c, "Versión", null, Updates.currentVersion(this), null);
-        row(c, "Licencia StradaOS Pro", Pro.isUnlocked(this) ? "Activada de por vida (" + Pro.email(this) + ")" : "Versión Free · Toca para activar con tu email de Whop",
+        row(c, "Licencia Rovara Pro", Pro.isUnlocked(this) ? "Activada de por vida (" + Pro.email(this) + ")" : "Versión Free · Toca para activar con tu email de Whop",
             Pro.isUnlocked(this) ? I18n.t("Activada") : I18n.t("Free"),
             new Runnable() { public void run() { if (Pro.isUnlocked(Main.this)) licenseDialog(); else proEmailDialog(); } });
         row(c, "Android de la pantalla", "Real: " + androidName(SDK) + " · ver qué funciona aquí", android.os.Build.VERSION.RELEASE + " (API " + SDK + ")", new Runnable() { public void run() { showCompat(); } });
-        row(c, "Registro de fallos", "Cierres inesperados o bloqueos de StradaOS en esta pantalla", Guard.read(this) == null ? "Sin fallos" : "Ver",
+        row(c, "Registro de fallos", "Cierres inesperados o bloqueos de Rovara en esta pantalla", Guard.read(this) == null ? "Sin fallos" : "Ver",
             new Runnable() { public void run() { showGuardLog(); } });
 
         LinearLayout u = section(body, "Actualizaciones");
@@ -14083,8 +14120,32 @@ public class Main extends Activity {
                 : "Última comprobación: " + new SimpleDateFormat("yyyy-MM-dd HH:mm", ES).format(new Date(last)), null,
             new Runnable() { public void run() { checkUpdates(true); } });
 
-        LinearLayout l = section(body, "Créditos y licencias");
-        row(l, "Licencia", "GNU General Public License v3.0", null, null);
+        // Información del software: qué es Rovara, de dónde viene y quién lo modificó (GPL-3.0, sección 5a)
+        LinearLayout si = section(body, "Información del software");
+        row(si, "Producto", null, "Rovara", null);
+        row(si, "Basado en", "Proyecto de código abierto StradaOS", null, null);
+        row(si, "Licencia original", "GNU GPL v3.0", null, null);
+        row(si, "Modificado y mejorado por", DEVELOPER, null, null);
+        row(si, "Versión modificada", null, Updates.currentVersion(this), null);
+        row(si, "Proyecto original", "Rovara es un fork independiente y no oficial de StradaOS (GPL-3.0), sin relación con sus desarrolladores originales.", null, null);
+
+        // Licencias de código abierto: textos completos en assets/licenses (en inglés, como los publican sus autores)
+        LinearLayout ol = section(body, "Licencias de código abierto");
+        row(ol, "Licencia completa GNU GPL v3.0", "Texto completo de la licencia (en inglés)", I18n.t("Ver"), new Runnable() { public void run() {
+            showLicenseText("GNU GPL v3.0", "licenses/GPL-3.0.txt"); } });
+        row(ol, "Avisos de copyright", "Autores originales de StradaOS y de Rovara", I18n.t("Ver"), new Runnable() { public void run() {
+            showLicenseText(I18n.t("Avisos de copyright"), "licenses/COPYRIGHT.txt"); } });
+        row(ol, "Modificaciones de Rovara", "Qué cambió respecto a StradaOS", I18n.t("Ver"), new Runnable() { public void run() {
+            showLicenseText(I18n.t("Modificaciones de Rovara"), "licenses/MODIFICATIONS.txt"); } });
+        row(ol, "Licencias de terceros", "Bibliotecas, mapas, datos e íconos incluidos", I18n.t("Ver"), new Runnable() { public void run() {
+            thirdPartyLicenses(); } });
+        row(ol, "Código fuente original", ORIGINAL_SOURCE_URL.replace("https://", ""), null, new Runnable() { public void run() {
+            linkDialog(I18n.t("Código fuente original"), I18n.t("Repositorio de StradaOS en GitHub:"), ORIGINAL_SOURCE_URL); } });
+        row(ol, "Código fuente de Rovara", SOURCE_URL.replace("https://", ""), null, new Runnable() { public void run() {
+            linkDialog(I18n.t("Código fuente de Rovara"), I18n.t("Repositorio de Rovara en GitHub:"), SOURCE_URL); } });
+        row(ol, "Sin garantía", "Este programa se ofrece SIN NINGUNA GARANTÍA. Consulta la licencia GPL-3.0 para más detalles.", null, null);
+
+        LinearLayout l = section(body, "Créditos");
         row(l, "Mapas", "© colaboradores de OpenStreetMap, OpenTopoMap, Esri", null, null);
         row(l, "Clima", "Open-Meteo.com (CC BY 4.0)", null, null);
         row(l, "Android Auto", "Open Headunit (GPL-3.0) · Android Auto es marca de Google", null, null);
@@ -14103,7 +14164,7 @@ public class Main extends Activity {
         if (!homeAsked && prefs.getBoolean("setup_done", false) && !prefs.getBoolean("home_never", false) && askDefaultHome(null)) return;
         if (oilAlert()) return;
         if (maintAlert()) return;
-        // StradaOS Pro: una vez al día mira stradaos.com/pro/version.json (la versión de prueba no lo hace sola)
+        // Rovara Pro: una vez al día mira stradaos.com/pro/version.json (la versión de prueba no lo hace sola)
         long now = System.currentTimeMillis();
         boolean auto = prefs.getBoolean("auto_update", true) && !getPackageName().endsWith(".debug");
         if (auto && now - prefs.getLong("upd_last", 0) > 20L * 3600 * 1000) checkUpdates(false);
@@ -14154,7 +14215,7 @@ public class Main extends Activity {
         sc.addView(notes);
         box.addView(sc, new LinearLayout.LayoutParams(-1, (int) (200 * s)));
         AlertDialog.Builder b = new TB(this, dlg())
-            .setTitle("Nueva versión de StradaOS Pro")
+            .setTitle("Nueva versión de Rovara Pro")
             .setView(box);
         if (Updates.fromFdroid(this) && !prefs.getBoolean("auto_update", false)) {
             // instalada desde una tienda: se actualiza por ahí; GitHub queda como opción explícita
@@ -14162,7 +14223,7 @@ public class Main extends Activity {
                 + "\nActualiza desde " + Updates.storeName(this) + " cuando llegue. Descargar de GitHub omite la revisión de la tienda."));
             b.setPositiveButton("Entendido", null)
              .setNeutralButton("Ver en GitHub", new DialogInterface.OnClickListener() {
-                 public void onClick(DialogInterface d, int w) { linkDialog("StradaOS " + r.version, "Descarga desde GitHub:", r.pageUrl); } })
+                 public void onClick(DialogInterface d, int w) { linkDialog("Rovara " + r.version, "Descarga desde GitHub:", r.pageUrl); } })
              .show();
             return;
         }
@@ -14171,7 +14232,7 @@ public class Main extends Activity {
                 public void onClick(DialogInterface d, int w) {
                     // con clave de licencia: se descarga e instala aquí; sin clave, el APK está en Whop y la página explica los pasos
                     if (r.apkUrl != null) downloadUpdate(r);
-                    else linkDialog("StradaOS Pro " + r.version, "Descarga la nueva versión desde tu cuenta de Whop, o escribe tu email de compra en Ajustes → Acerca de para que se instale sola. Esta página explica los pasos:", r.pageUrl);
+                    else linkDialog("Rovara Pro " + r.version, "Descarga la nueva versión desde tu cuenta de Whop, o escribe tu email de compra en Ajustes → Acerca de para que se instale sola. Esta página explica los pasos:", r.pageUrl);
                 }
             })
             .setNeutralButton("Omitir esta versión", new DialogInterface.OnClickListener() {
@@ -14194,7 +14255,7 @@ public class Main extends Activity {
     private void licenseDialog() {
         if (!Pro.isUnlocked(this)) { proEmailDialog(); return; }
         new TB(this, dlg())
-            .setTitle("StradaOS Pro · Activado")
+            .setTitle("Rovara Pro · Activado")
             .setMessage("Compra de por vida (Lifetime) activada en esta pantalla con:\n" + Pro.email(this) + "\n\nID de pantalla: " + Lic.shown(this))
             .setPositiveButton("OK", null)
             .setNeutralButton("Quitar activación", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
@@ -14210,7 +14271,7 @@ public class Main extends Activity {
     /** Descarga el APK y abre el instalador; si esta pantalla no puede conectarse, muestra el código QR. */
     private void downloadUpdate(final Updates.Release r) {
         if (!unknownSourcesOk()) return;
-        final ProgressDialogLite pd = new ProgressDialogLite("Descargando StradaOS " + r.version + "…");
+        final ProgressDialogLite pd = new ProgressDialogLite("Descargando Rovara " + r.version + "…");
         new Thread(new Runnable() { public void run() {
             File out = null;
             try {
@@ -14222,13 +14283,13 @@ public class Main extends Activity {
                 File dir = getExternalFilesDir(null);
                 if (dir == null) dir = getFilesDir();
                 dir.mkdirs();
-                out = new File(dir, "StradaOS-Pro-" + r.version + ".apk");
+                out = new File(dir, "Rovara-Pro-" + r.version + ".apk");
                 java.io.FileOutputStream os = new java.io.FileOutputStream(out);
                 os.write(data);
                 os.close();
                 out.setReadable(true, false);
                 if (!verifyApk(out)) {
-                    Guard.log("Actualización rechazada: el APK descargado no es StradaOS firmado con la misma llave.");
+                    Guard.log("Actualización rechazada: el APK descargado no es Rovara firmado con la misma llave.");
                     out.delete();
                     out = null;
                 }
@@ -14236,7 +14297,7 @@ public class Main extends Activity {
             final File f = out;
             runOnUiThread(new Runnable() { public void run() {
                 pd.dismiss();
-                if (f != null) installFile(f, "StradaOS Pro " + r.version);
+                if (f != null) installFile(f, "Rovara Pro " + r.version);
                 else linkDialog("Descárgala desde tu celular", "Esta pantalla no pudo descargar el archivo. Escanea el código, descarga el APK y pásalo por USB.", r.pageUrl);
             }});
         }}).start();
@@ -14399,7 +14460,7 @@ public class Main extends Activity {
     static final String[] APP_ORDERS = {"az", "za", "used", "installed", "manual"};
     static final String[] APP_ORDER_NAMES = {"A-Z", "Z-A", "Usadas recientemente", "Instaladas recientemente", "A mano"};
 
-    /** Anota cuándo se abrió una app desde StradaOS (para «Usadas recientemente»; se guardan las últimas 60). */
+    /** Anota cuándo se abrió una app desde Rovara (para «Usadas recientemente»; se guardan las últimas 60). */
     private void markUsed(String pkg) {
         if (pkg == null) return;
         java.util.LinkedHashMap<String, Long> m = usedApps();
@@ -14524,7 +14585,7 @@ public class Main extends Activity {
     static final int REQ_HOME = 77;
     private boolean homeAsked, homeFixing;
 
-    /** Otras pantallas de inicio instaladas (el launcher de fábrica), sin StradaOS ni la de emergencia de Ajustes. */
+    /** Otras pantallas de inicio instaladas (el launcher de fábrica), sin Rovara ni la de emergencia de Ajustes. */
     private List<ResolveInfo> otherHomes() {
         List<ResolveInfo> out = new ArrayList<ResolveInfo>();
         try {
@@ -14565,19 +14626,19 @@ public class Main extends Activity {
         final List<ResolveInfo> homes = otherHomes();
         if (homes.isEmpty()) {
             // sin otra pantalla de inicio, desactivar dejaría el equipo sin inicio
-            toast("No encontré otra pantalla de inicio: StradaOS no se puede desactivar en este equipo");
+            toast("No encontré otra pantalla de inicio: Rovara no se puede desactivar en este equipo");
             return;
         }
         new TB(this, dlg())
-            .setTitle("¿Desactivar StradaOS?")
-            .setMessage("StradaOS deja de ser la pantalla de inicio, ya no se abre al encender y vuelve el launcher de fábrica. No pide confirmaciones de Android, así que sirve aunque la pantalla haya quedado atrapada.\n\nPara volver a usarlo después: desinstálalo desde los ajustes de la pantalla e instálalo de nuevo.")
+            .setTitle("¿Desactivar Rovara?")
+            .setMessage("Rovara deja de ser la pantalla de inicio, ya no se abre al encender y vuelve el launcher de fábrica. No pide confirmaciones de Android, así que sirve aunque la pantalla haya quedado atrapada.\n\nPara volver a usarlo después: desinstálalo desde los ajustes de la pantalla e instálalo de nuevo.")
             .setPositiveButton("Desactivar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { disableSelf(homes.get(0)); } })
             .setNegativeButton("Cancelar", null)
             .show();
     }
 
     /**
-     * Apaga StradaOS sin ventanas del sistema: desactiva sus componentes (una app puede hacerlo con los suyos sin
+     * Apaga Rovara sin ventanas del sistema: desactiva sus componentes (una app puede hacerlo con los suyos sin
      * permisos) para que Android y el firmware ya no puedan abrirlo, borra la elección «Siempre» y abre el de fábrica.
      */
     private void disableSelf(ResolveInfo home) {
@@ -14598,7 +14659,7 @@ public class Main extends Activity {
         } catch (Throwable e) { toast("No se pudo abrir el ajuste"); }
     }
 
-    /** true si StradaOS es la app que abre Android al encender y al tocar Inicio. */
+    /** true si Rovara es la app que abre Android al encender y al tocar Inicio. */
     private boolean isDefaultHome() {
         try {
             Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
@@ -14609,13 +14670,13 @@ public class Main extends Activity {
         }
     }
 
-    /** Aviso: StradaOS no es la pantalla de inicio (por eso al encender aparece el menú de fábrica). */
+    /** Aviso: Rovara no es la pantalla de inicio (por eso al encender aparece el menú de fábrica). */
     private boolean askDefaultHome(final Runnable after) {
         if (isDefaultHome()) return false;
         homeAsked = true;
         new TB(this, dlg())
-            .setTitle("StradaOS aún no es tu pantalla de inicio")
-            .setMessage("Por eso al encender el carro o al tocar Inicio aparece el menú de fábrica.\n\nToca «Fijar ahora», elige StradaOS y luego «Siempre».")
+            .setTitle("Rovara aún no es tu pantalla de inicio")
+            .setMessage("Por eso al encender el carro o al tocar Inicio aparece el menú de fábrica.\n\nToca «Fijar ahora», elige Rovara y luego «Siempre».")
             .setPositiveButton("Fijar ahora", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { makeDefaultHome(); if (after != null) after.run(); } })
             .setNegativeButton("Ahora no", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { if (after != null) after.run(); } })
             .setNeutralButton("No volver a preguntar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
@@ -14630,7 +14691,7 @@ public class Main extends Activity {
         if (SDK >= 29) {
             try { if (Modern.requestHomeRole(this, REQ_HOME)) return; } catch (Throwable ignored) { }
         }
-        toast("Elige StradaOS y toca «Siempre»");
+        toast("Elige Rovara y toca «Siempre»");
         PackageManager pm = getPackageManager();
         ComponentName fake = new ComponentName(this, FakeHome.class);
         try {
@@ -14648,14 +14709,14 @@ public class Main extends Activity {
     private void homeResult() {
         if (!homeFixing) return;
         homeFixing = false;
-        if (isDefaultHome()) toast("Listo: StradaOS es tu pantalla de inicio");
+        if (isDefaultHome()) toast("Listo: Rovara es tu pantalla de inicio");
         else homeHelp();
     }
 
     private void homeHelp() {
         new TB(this, dlg())
-            .setTitle("Fijar StradaOS a mano")
-            .setMessage("Algunas pantallas no muestran la lista para elegir. Prueba así:\n\n1. Toca el botón Inicio (la casita) de la pantalla. Si pregunta qué app usar, elige StradaOS → Siempre.\n2. Si no pregunta: en los ajustes de la pantalla busca Aplicaciones → Aplicaciones predeterminadas → Pantalla de inicio (o «App de inicio») y elige StradaOS.\n3. Con Android 10 o más nuevo, no lo elijas desde el modo fábrica de la pantalla («Launcher», «Interfaz» o «UI»): en algunas marcas eso deja las demás apps sin poder abrirse. En Android 4 a 9 sí puedes usar esa opción.\n\nSi tu pantalla siempre vuelve a su menú de fábrica al encender, activa «Abrir StradaOS al encender» en Ajustes → Sistema.")
+            .setTitle("Fijar Rovara a mano")
+            .setMessage("Algunas pantallas no muestran la lista para elegir. Prueba así:\n\n1. Toca el botón Inicio (la casita) de la pantalla. Si pregunta qué app usar, elige Rovara → Siempre.\n2. Si no pregunta: en los ajustes de la pantalla busca Aplicaciones → Aplicaciones predeterminadas → Pantalla de inicio (o «App de inicio») y elige Rovara.\n3. Con Android 10 o más nuevo, no lo elijas desde el modo fábrica de la pantalla («Launcher», «Interfaz» o «UI»): en algunas marcas eso deja las demás apps sin poder abrirse. En Android 4 a 9 sí puedes usar esa opción.\n\nSi tu pantalla siempre vuelve a su menú de fábrica al encender, activa «Abrir Rovara al encender» en Ajustes → Sistema.")
             .setPositiveButton("Entendido", null)
             .show();
     }
@@ -14681,7 +14742,7 @@ public class Main extends Activity {
     private void pickFor(final String key, String name, final Runnable after) {
         List<String[]> extra = new ArrayList<String[]>();
         extra.add(new String[]{"auto", "↺  Automático (por defecto)", "restart_alt"});
-        if ("nav_app".equals(key)) extra.add(new String[]{"internal", Pro.isUnlocked(this) ? "★  En el mapa de StradaOS (integrada)" : "★  En el mapa de StradaOS (Pro)", "navigation"});
+        if ("nav_app".equals(key)) extra.add(new String[]{"internal", Pro.isUnlocked(this) ? "★  En el mapa de Rovara (integrada)" : "★  En el mapa de Rovara (Pro)", "navigation"});
         String[] pin = "nav_app".equals(key) ? NAV_PKGS : "music_app".equals(key) ? MUSIC_PKGS : null;
         pickApp("¿Qué app abre «" + name + "»?", extra, pin, true, new TargetCb() { public void on(String target) {
             if ("auto".equals(target)) {
@@ -14813,7 +14874,7 @@ public class Main extends Activity {
         if (SDK >= 26) {
             try {
                 if (Modern.canInstall(this)) return true;
-                toast("Permite «Instalar apps desconocidas» para StradaOS y vuelve a tocar.");
+                toast("Permite «Instalar apps desconocidas» para Rovara y vuelve a tocar.");
                 return false;
             } catch (Throwable e) { return true; }
         }
@@ -14866,7 +14927,7 @@ public class Main extends Activity {
     }
 
     /**
-     * true si el APK es StradaOS (mismo paquete) y, cuando el equipo deja leer la firma, está firmado con la misma
+     * true si el APK es Rovara (mismo paquete) y, cuando el equipo deja leer la firma, está firmado con la misma
      * llave que la app instalada. Si la firma no se puede leer, Android igual exige la misma llave para actualizar
      * un paquete ya instalado, así que basta con que el paquete coincida.
      */
@@ -15490,7 +15551,7 @@ public class Main extends Activity {
         d.setOnDismissListener(new DialogInterface.OnDismissListener() { public void onDismiss(DialogInterface di) { work.shutdownNow(); } });
     }
 
-    /** Apps del cajón sin StradaOS (para los ganchos de prueba de íconos). */
+    /** Apps del cajón sin Rovara (para los ganchos de prueba de íconos). */
     private List<ResolveInfo> iconTestApps() {
         Intent i = new Intent(Intent.ACTION_MAIN);
         i.addCategory(Intent.CATEGORY_LAUNCHER);
@@ -15753,7 +15814,7 @@ public class Main extends Activity {
             int nc = Obd.dtcs.size();
             for (String x : Obd.pending) if (!Obd.dtcs.contains(x)) nc++;
             LinearLayout dg = section(body, "Diagnóstico");
-            row(dg, "Alertas", "Qué vigila StradaOS y cuándo avisa por voz",
+            row(dg, "Alertas", "Qué vigila Rovara y cuándo avisa por voz",
                 al.isEmpty() ? I18n.t("Todo normal") : I18n.t(al.size() == 1 ? "1 activa" : al.size() + " activas"), obdGo("obd_alerts"));
             row(dg, "Códigos de falla", "Qué significan y qué hacer; borrarlos con el motor apagado",
                 nc == 0 ? I18n.t(Obd.lastDtcCheck > 0 ? "Ninguno" : "—") : String.valueOf(nc), obdGo("obd_codes"));
@@ -15766,7 +15827,7 @@ public class Main extends Activity {
             LinearLayout c = section(body, "Escáner");
             row(c, "Escáner", "Bluetooth emparejado, Wi-Fi (IP y puerto), cable USB o un auto simulado para probar", ObdDialogs.deviceName(this),
                 new Runnable() { public void run() { d.pickAdapter(); } });
-            row(c, "Buscar escáneres Bluetooth cercanos", "Empareja el escáner sin salir de StradaOS (clave 1234 o 0000)", null,
+            row(c, "Buscar escáneres Bluetooth cercanos", "Empareja el escáner sin salir de Rovara (clave 1234 o 0000)", null,
                 new Runnable() { public void run() { d.discover(); } });
             // 2.31 (#51): escáner por cable USB (pantallas cuyo Bluetooth no ve el escáner, como muchas FYT)
             row(c, "Escáner por cable USB", "Cable ELM327 USB (chips CH340, FTDI, PL2303 o CP2102)", null,
@@ -15774,7 +15835,7 @@ public class Main extends Activity {
             liveRow(c, "Conexión", null, "status", new Runnable() { public void run() { d.reconnect(); } });
             row(c, "Reconectar", null, null, new Runnable() { public void run() { d.reconnect(); } });
             LinearLayout o = section(body, "Al encender");
-            toggle(o, "Conectar al iniciar StradaOS", "Las alertas funcionan aunque estés en otra app (con una notificación fija)",
+            toggle(o, "Conectar al iniciar Rovara", "Las alertas funcionan aunque estés en otra app (con una notificación fija)",
                 prefs.getBoolean("obd_autostart", true), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("obd_autostart", i == 1).apply(); showSettings(C_VEHICLE); }});
             LinearLayout h2 = section(body, "Ayuda");
@@ -15871,7 +15932,7 @@ public class Main extends Activity {
             final boolean multiBad = prefs.getString("obd_multi_bad", "").length() > 0
                 && prefs.getString("obd_multi_bad", "").equals(prefs.getString("obd_addr", "demo"));
             toggle(m, "Leer varios datos por consulta", multiBad
-                    ? "Tu escáner no lo entiende: StradaOS lee de a un dato. Actívalo para volver a probar"
+                    ? "Tu escáner no lo entiende: Rovara lee de a un dato. Actívalo para volver a probar"
                     : "Más rápido. Apágalo si tu escáner se desconecta a cada rato",
                 prefs.getBoolean("obd_multi", true) && !multiBad, new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("obd_multi", i == 1).remove("obd_multi_bad").apply();

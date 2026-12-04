@@ -21,7 +21,7 @@ if (!verMatch) {
   process.exit(1);
 }
 const version = verMatch[1];
-const apkPath = path.resolve(__dirname, `../app/build/outputs/apk/release/StradaOS-Pro-${version}.apk`);
+const apkPath = path.resolve(__dirname, `../app/build/outputs/apk/release/Rovara-Pro-${version}.apk`);
 if (!fs.existsSync(apkPath)) {
   console.error(`Release APK not found at: ${apkPath}`);
   process.exit(1);
@@ -32,14 +32,14 @@ const size = apkBytes.byteLength;
 const sha256 = crypto.createHash("sha256").update(apkBytes).digest("hex");
 
 const defaultNotesEs = [
-  `StradaOS Pro ${version}:`,
+  `Rovara Pro ${version}:`,
   "- Nuevo tema «Sport Cockpit» (2.40): tablero en píldora con velocímetro deportivo y mapa redondos, RPM OBD-II y barra configurable.",
   "- Nuevo tema «Premium Cards» (2.39): tres columnas con reproductor deslizable, mapa expandible y tres accesos directos.",
   "- Actualizaciones automáticas con descarga e instalación directa en un toque.",
 ].join("\n");
 
 const defaultNotesEn = [
-  `StradaOS Pro ${version}:`,
+  `Rovara Pro ${version}:`,
   "- New theme “Sport Cockpit” (2.40): pill-shaped dashboard with circular sporty speedometer & map, OBD-II RPM bar, and configurable app bar.",
   "- New theme “Premium Cards” (2.39): clean three-column cards with collapsible tall player, expandable map, and 3 app shortcuts.",
   "- Built-in 1-click in-app update download & install.",
@@ -77,7 +77,7 @@ try {
     { cwd: __dirname, stdio: "inherit", shell: process.platform === "win32" }
   );
 
-  console.log(`\nSuccessfully published StradaOS Pro v${version} OTA update!`);
+  console.log(`\nSuccessfully published Rovara Pro v${version} OTA update!`);
 } finally {
   if (fs.existsSync(tmpMetaPath)) fs.unlinkSync(tmpMetaPath);
 }

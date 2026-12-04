@@ -18,7 +18,7 @@ import java.util.Set;
 /**
  * Ícono propio de una app: en el cajón se deja presionada la app y se elige «Editar ícono». Puede ser el mismo para
  * los dos temas o uno para el tema claro y otro para el oscuro. Se guarda como PNG cuadrado en files/iconos/ y vale
- * en todo StradaOS (el cajón y los botones que abren esa app). Sin ícono propio, el del pack o el de siempre.
+ * en todo Rovara (el cajón y los botones que abren esa app). Sin ícono propio, el del pack o el de siempre.
  *
  * Archivos de una app (paquete@Actividad): «.png» = los dos temas; «.claro.png» y «.oscuro.png» = uno para cada tema
  * (puede haber solo uno: el otro tema queda con el ícono de siempre).

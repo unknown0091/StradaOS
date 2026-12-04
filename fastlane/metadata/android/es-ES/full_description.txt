@@ -1,9 +1,9 @@
-<p><b>StradaOS</b> le da una nueva vida a la pantalla Android de tu carro: reemplaza el menú genérico de fábrica por una pantalla de inicio moderna, sin flashear nada y sin tocar el sistema.</p>
+<p><b>Rovara</b> le da una nueva vida a la pantalla Android de tu carro: reemplaza el menú genérico de fábrica por una pantalla de inicio moderna, sin flashear nada y sin tocar el sistema.</p>
 <p>Está pensado para las radios que dicen «Android 6 o superior» pero por dentro corren Android 4.x, donde ya no funciona la Play Store y casi ninguna app se instala. También funciona en pantallas modernas.</p>
 <p><b>Funciones</b></p>
 <ul>
 <li>Mapa en vivo y sin conexión: descarga el mapa de tu país desde la app y úsalo sin internet.</li>
-<li>Navegación guiada opcional: busca un destino y StradaOS te guía con voz, con rutas alternas y recálculo; sin internet, con una ruta aproximada sobre el mapa descargado.</li>
+<li>Navegación guiada opcional: busca un destino y Rovara te guía con voz, con rutas alternas y recálculo; sin internet, con una ruta aproximada sobre el mapa descargado.</li>
 <li>Escáner OBD-II opcional (ELM327 por Bluetooth clásico, Wi-Fi o cable USB): panel con temperatura, batería y RPM encima de cualquier tema, alertas por voz, códigos de falla explicados, gráficos en vivo y una guía dentro de la app.</li>
 <li>Botones de Android Auto y CarPlay: abre la app de proyección de tu pantalla o Open Headunit.</li>
 <li>Tu música en el inicio: título, artista y tiempo de lo que suena por Bluetooth; con Android Auto, también la carátula.</li>
@@ -14,3 +14,4 @@
 <li>Avisos de actualización con código QR.</li>
 </ul>
 <p>Compatible desde Android 4.1. Pesa alrededor de 1,5 MB. Gratis, sin anuncios y de código abierto (GPL-3.0).</p>
+<p>Rovara es un fork independiente y no oficial del proyecto de código abierto StradaOS (GPL-3.0). No está afiliado ni respaldado por los desarrolladores originales de StradaOS.</p>

@@ -1,6 +1,8 @@
 # Privacidad
 
-StradaOS **no tiene cuentas, anuncios, rastreadores ni analíticas**, y no envía tus datos a servidores propios.
+> Rovara es un fork independiente y no oficial de [StradaOS](https://github.com/lordnordic-debug/StradaOS) (GPL-3.0). No está afiliado ni respaldado por los desarrolladores originales de StradaOS.
+
+Rovara **no tiene anuncios, rastreadores ni analíticas**. Solo se comunica con un servidor propio si activas Rovara Pro (ver abajo).
 
 ## Qué usa y para qué
 
@@ -10,6 +12,7 @@ StradaOS **no tiene cuentas, anuncios, rastreadores ni analíticas**, y no enví
 | Pista en reproducción | Mostrar la canción en el reproductor | No, salvo que actives *Ajustes → Música → Buscar carátulas en internet*: entonces, si una canción llega sin carátula, su título y artista se envían a [MusicBrainz](https://musicbrainz.org) y, si ahí no está, a iTunes (Apple) para encontrar la portada. |
 | Foto del vehículo | Mostrarla en la pantalla de inicio | No. Se procesa y se guarda en el equipo. |
 | Lista de apps instaladas | Accesos directos y cajón de apps | No. |
+| Email de compra de Rovara Pro e ID de la pantalla | Activar Rovara Pro (opcional) | Sí, solo al activar: se envían a `stradaos.com/api/pro`, que comprueba la compra en [Whop](https://whop.com) y te manda un código de 6 dígitos por email. |
 | Datos del motor (OBD-II), VIN y códigos de falla | Pantalla «Vehículo» y alertas por voz, si conectas un escáner | No, salvo que configures una IA: entonces, al explicar un código, se envían a tu proveedor (Anthropic u otro compatible con OpenAI, con tu propia API key) el código, el vehículo que escribiste y los datos del motor de ese momento. El VIN solo se envía si lo activas en *⚙ → Inteligencia artificial*. Nunca la ubicación. Las respuestas se guardan en el equipo. |
 
 ## Conexiones de red
@@ -19,12 +22,12 @@ StradaOS **no tiene cuentas, anuncios, rastreadores ni analíticas**, y no enví
 - **Mapa sin conexión:** solo si eliges *Descargar un mapa*, el archivo del país se baja de `download.mapsforge.org`. Después el mapa se dibuja en el equipo, sin conexión.
 - **IA para códigos de falla (opcional):** solo si pones tu API key en *Vehículo → ⚙ → Inteligencia artificial*: `api.anthropic.com` o la dirección que escribas.
 - **Carátulas (opcional):** solo si activas *Buscar carátulas en internet*: `musicbrainz.org` (título y artista) y `coverartarchive.org` / `archive.org` (la imagen); si ahí no está, `itunes.apple.com` (título y artista) y `mzstatic.com` (la imagen), y si tampoco, `api.deezer.com` (título y artista) y `dzcdn.net` (la imagen). Las carátulas se guardan en el equipo. En Android 4.x, si la pantalla no logra la conexión segura con esos servidores, esa consulta se repite sin cifrar (http): viajan los mismos datos, el título y el artista o la imagen.
-- **Actualizaciones:** GitHub (`api.github.com`, `raw.githubusercontent.com`) y jsDelivr, para saber si hay una versión nueva. Se puede desactivar en *Ajustes → Acerca de*.
+- **Actualizaciones:** GitHub (`api.github.com`, `raw.githubusercontent.com`) y jsDelivr, para saber si hay una versión nueva. Se puede desactivar en *Ajustes → Acerca de*. Con Rovara Pro, además `stradaos.com/pro/version.json`.
 
 ## Permisos
 
 - **Accesibilidad** («Carátula de Android Auto»): solo escucha las notificaciones de Open Headunit para leer la carátula. Es opcional.
 - **Acceso a notificaciones** (Android 5+): solo para leer la canción que suena. Es opcional.
-- **Almacenamiento:** solo para buscar o guardar el archivo del mapa sin conexión (`Download/StradaOS`). Es opcional.
+- **Almacenamiento:** solo para buscar o guardar el archivo del mapa sin conexión (`Download/Rovara`; si ya existía `Download/StradaOS` de una versión anterior, se sigue usando esa). Es opcional.
 
 El diagnóstico de *Ajustes → Sistema → Exportar diagnóstico* se guarda en la memoria del equipo y solo lo compartes tú, si quieres.

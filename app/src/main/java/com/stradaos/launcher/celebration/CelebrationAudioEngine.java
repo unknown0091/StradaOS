@@ -206,7 +206,7 @@ public final class CelebrationAudioEngine {
 
     /**
      * Each entry: {startTimeSec, durationSec, melodyFreqHz, bassOrHarmonyFreqHz}.
-     * 100% original royalty-free harmonic progressions composed for StradaOS Celebration Studio.
+     * 100% original royalty-free harmonic progressions composed for Rovara Celebration Studio.
      */
     private static double[][] notesForTrack(String id) {
         if ("bday_fanfare".equals(id)) {

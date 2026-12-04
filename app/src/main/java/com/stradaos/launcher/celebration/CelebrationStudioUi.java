@@ -36,7 +36,7 @@ import java.util.Locale;
 
 /**
  * Modular Settings & Home-Shortcut Selector UI for Celebration Studio.
- * Integrates seamlessly inside StradaOS Settings while keeping all editor state,
+ * Integrates seamlessly inside Rovara Settings while keeping all editor state,
  * photo/audio pickers, live audio preview, and multi-celebration management isolated.
  */
 public final class CelebrationStudioUi {
@@ -168,7 +168,7 @@ public final class CelebrationStudioUi {
         dlgRef[0] = b.show();
     }
 
-    /** Renders the full Celebration Studio section inside StradaOS Settings. */
+    /** Renders the full Celebration Studio section inside Rovara Settings. */
     public void renderSettings(LinearLayout body, final float s) {
         stopAudioPreview();
 
@@ -178,7 +178,7 @@ public final class CelebrationStudioUi {
             gate.addView(tv(I18n.t("Aviso de seguridad vial obligatorio"), 17, Main.TEXT, true, s));
             TextView desc = tv(I18n.t(
                 "Las animaciones a pantalla completa, las fotos y el audio de Celebration Studio están diseñados para usarse con el vehículo estacionado.\n\n"
-                + "• En movimiento, StradaOS nunca cubre el mapa, la velocidad ni las alertas del vehículo (solo muestra un aviso breve no interactivo).\n"
+                + "• En movimiento, Rovara nunca cubre el mapa, la velocidad ni las alertas del vehículo (solo muestra un aviso breve no interactivo).\n"
                 + "• Debes leer y aceptar el aviso de seguridad antes de activar Celebration Studio."
             ), 13, Main.MUTED, false, s);
             desc.setPadding(0, Math.round(8 * s), 0, Math.round(14 * s));
@@ -760,7 +760,7 @@ public final class CelebrationStudioUi {
             .show();
     }
 
-    // ── Styling helpers matching StradaOS native UI ──
+    // ── Styling helpers matching Rovara native UI ──
 
     private String displayAudioLabel(CelebrationModel m) {
         if (CelebrationModel.AUDIO_NONE.equals(m.audioType)) return I18n.t("Silencio");

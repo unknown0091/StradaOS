@@ -79,5 +79,5 @@ server.listen(PORT, "0.0.0.0", () => {
   const initEnv = loadDevVars();
   const whopLive = initEnv.WHOP_API_KEY && !initEnv.WHOP_API_KEY.includes("replace_with_");
   const resendLive = initEnv.RESEND_API_KEY && !initEnv.RESEND_API_KEY.includes("replace_with_");
-  console.log(`StradaOS Whop+OTP Worker listening on http://0.0.0.0:${PORT}/api/pro (Whop=${whopLive ? "LIVE" : "DEV"}, Email=${resendLive ? "LIVE" : "CONSOLE"})`);
+  console.log(`Rovara Whop+OTP Worker listening on http://0.0.0.0:${PORT}/api/pro (Whop=${whopLive ? "LIVE" : "DEV"}, Email=${resendLive ? "LIVE" : "CONSOLE"})`);
 });

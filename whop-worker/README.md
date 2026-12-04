@@ -1,9 +1,9 @@
-# StradaOS Pro — Whop + Email OTP Worker
+# Rovara Pro — Whop + Email OTP Worker
 
-This Cloudflare Worker powers **Email + 6-Digit OTP Lifetime Activation** for StradaOS (`https://www.stradaos.com/api/pro/*`).
+This Cloudflare Worker powers **Email + 6-Digit OTP Lifetime Activation** for Rovara (`https://www.stradaos.com/api/pro/*`).
 
 ## How It Works
-1. **`POST /api/pro/send-otp`**: Receives `{ email, device_id }` from StradaOS, verifies with the **Whop API** that `email` owns an active/completed Lifetime purchase, checks device lock in Cloudflare KV (`PRO_KV`), and sends a 6-digit OTP email via **Resend**.
+1. **`POST /api/pro/send-otp`**: Receives `{ email, device_id }` from Rovara, verifies with the **Whop API** that `email` owns an active/completed Lifetime purchase, checks device lock in Cloudflare KV (`PRO_KV`), and sends a 6-digit OTP email via **Resend**.
 2. **`POST /api/pro/verify-otp`**: Verifies the 6-digit OTP, locks the purchase to `device_id` in `PRO_KV`, and signs `"STRADAOS-PRO-1|email|deviceId|date"` with the **RSA-2048 Private Key**.
 3. **Offline Verification**: The Android app (`Pro.java`) verifies the RSA-2048 signature locally using the embedded Public Key and works **100% offline** forever in the car.
 

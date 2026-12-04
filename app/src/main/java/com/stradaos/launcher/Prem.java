@@ -20,7 +20,7 @@ final class Prem {
 
     static boolean known(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Faro.ID.equals(id) || Carbono.ID.equals(id) || Cards.ID.equals(id) || Cockpit.ID.equals(id) || Px.is(id); }
 
-    /** Todos los temas visuales son exclusivos de StradaOS Pro (Clásico es el tema gratis). */
+    /** Todos los temas visuales son exclusivos de Rovara Pro (Clásico es el tema gratis). */
     static boolean free(String id) { return false; }
     /** Cuántos temas se desbloquean con donación. Con dos o más, la app ofrece sola el paquete de 8 USD por dos temas. */
     static int paidCount() {

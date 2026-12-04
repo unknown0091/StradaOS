@@ -1,5 +1,5 @@
 /**
- * StradaOS Pro — admin page for moving a Lifetime purchase to another car screen.
+ * Rovara Pro — admin page for moving a Lifetime purchase to another car screen.
  *
  *   GET  /api/pro/admin              -> the admin page (HTML, no secrets inside)
  *   POST /api/pro/admin/api/lookup   -> { email }                      -> lock, Whop status, history
@@ -183,7 +183,7 @@ const PAGE = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>StradaOS Pro · Device transfer</title>
+<title>Rovara Pro · Device transfer</title>
 <style>
   :root { --bg:#0f1115; --card:#171a20; --line:#2a2e37; --text:#f2f3f5; --soft:#a9aeb8; --muted:#7c818c; --accent:#fe3211; --ok:#2fbf71; --warn:#f2b33d; --bad:#ff5a5a; }
   * { box-sizing: border-box; }
@@ -230,7 +230,7 @@ const PAGE = `<!doctype html>
 <main>
   <div class="top">
     <div>
-      <h1>StradaOS Pro · Device transfer</h1>
+      <h1>Rovara Pro · Device transfer</h1>
       <p class="lead">Move a Lifetime purchase to a customer's new car screen.</p>
     </div>
     <button id="logout" class="hidden" type="button">Sign out</button>
@@ -386,7 +386,7 @@ const PAGE = `<!doctype html>
       $("bind").disabled = $("release").disabled = false;
       if (!r.ok) { say($("actMsg"), errText(r), "bad"); return; }
       say($("actMsg"), action === "bind"
-        ? "Done. Tell the customer to open Settings → StradaOS Pro on screen " + r.entry.to + " and activate with " + current + "."
+        ? "Done. Tell the customer to open Settings → Rovara Pro on screen " + r.entry.to + " and activate with " + current + "."
         : "Done. Tell the customer to activate on the new screen with " + current + " (a 6-digit code goes to that inbox).", "ok");
       $("devId").value = ""; $("note").value = "";
       lookup(); recent();

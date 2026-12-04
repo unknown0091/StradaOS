@@ -70,7 +70,7 @@ public final class CelebrationSafety {
         msg.setText(I18n.t(
             "Las animaciones a pantalla completa, las presentaciones de fotos y el audio festivo pueden distraer al conductor.\n\n"
             + "• Usa la experiencia completa de Celebration Studio únicamente con el vehículo estacionado de forma segura.\n"
-            + "• Cuando el vehículo esté en movimiento, StradaOS bloqueará la pantalla completa y mostrará solo un aviso breve y no interactivo sin cubrir el mapa, la velocidad ni las alertas.\n"
+            + "• Cuando el vehículo esté en movimiento, Rovara bloqueará la pantalla completa y mostrará solo un aviso breve y no interactivo sin cubrir el mapa, la velocidad ni las alertas.\n"
             + "• Aceptar este aviso no sustituye tu responsabilidad de conducir con atención en todo momento."
         ));
         msg.setTextColor(Main.TEXT);

@@ -1,0 +1,26 @@
+ROVARA MODIFICATIONS
+
+Rovara is a modified version of StradaOS (GPL-3.0). In accordance
+with section 5(a) of the GNU GPL v3, this notice states that the
+program has been modified. Modifications were made starting
+November 2026.
+
+Main changes from StradaOS:
+
+- New name (Rovara), logo, icons and application ID
+  (com.stradaospro.launcher).
+- Rovara Pro: one-time lifetime purchase through Whop, activated
+  on the screen with the purchase email and a 6-digit code, plus
+  a server (Cloudflare Worker) to verify purchases and move them
+  to another screen.
+- Pro update notices from the Rovara Pro update feed.
+- YouTube and Netflix inside the launcher (web player), with a
+  configurable speed limit that covers the video while driving.
+- Celebration Studio: birthday, anniversary and proposal
+  celebrations with photos, music and custom messages.
+- Changes to map rendering and road name lookup.
+- Default dock items and other settings adjusted.
+- Backup and offline-map folders renamed to "Rovara", while still
+  reading files saved by StradaOS.
+
+The complete list of changes is in the source repository history.

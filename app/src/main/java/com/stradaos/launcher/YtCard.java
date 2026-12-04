@@ -22,7 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * YouTube dentro de StradaOS (Ajustes → Mapa y clima → «En la tarjeta del centro»: Mapa y YouTube / Los tres): el sitio
+ * YouTube dentro de Rovara (Ajustes → Mapa y clima → «En la tarjeta del centro»: Mapa y YouTube / Los tres): el sitio
  * móvil de YouTube en un WebView, en la tarjeta del centro, en «Solo video» o a pantalla completa, sin abrir la app de
  * YouTube. Se puede buscar, navegar e iniciar sesión; la sesión se guarda (cookies). Los anuncios son los de YouTube:
  * con una cuenta YouTube Premium no salen (si Google deja iniciar sesión en el WebView de la pantalla).
@@ -233,7 +233,7 @@ public class YtCard extends FrameLayout {
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onShowCustomView(View view, CustomViewCallback cb) {
-                // el botón de pantalla completa de YouTube: el video llena la tarjeta y StradaOS pasa a pantalla completa
+                // el botón de pantalla completa de YouTube: el video llena la tarjeta y Rovara pasa a pantalla completa
                 if (custom != null) { cb.onCustomViewHidden(); return; }
                 custom = view;
                 customCb = cb;
@@ -313,7 +313,7 @@ public class YtCard extends FrameLayout {
         }
     }
 
-    /** StradaOS pasa a segundo plano o vuelve. */
+    /** Rovara pasa a segundo plano o vuelve. */
     void onPause() {
         resumed = false;
         if (web != null) { pauseMedia(); web.onPause(); }

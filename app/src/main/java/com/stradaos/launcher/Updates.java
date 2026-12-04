@@ -11,7 +11,7 @@ import org.json.JSONObject;
  * Orden: API de GitHub → update.json del repositorio (raw) → update.json por jsDelivr (también http,
  * para pantallas con Android 4.x que no logran el cifrado de GitHub; solo si ninguna fuente cifrada respondió).
  * Seguridad: de las fuentes solo se toma el número de versión. El APK se descarga siempre de los Releases del
- * repositorio y, antes de instalarlo, se comprueba que sea StradaOS firmado con la misma llave (Main.verifyApk).
+ * repositorio y, antes de instalarlo, se comprueba que sea Rovara firmado con la misma llave (Main.verifyApk).
  */
 public class Updates {
 
@@ -25,7 +25,7 @@ public class Updates {
     static final String APK_PREFIX = REPO_URL + "/releases/download/v";
 
     /**
-     * StradaOS Pro: la versión nueva se anuncia en stradaos.com/pro/version.json. El APK no se descarga aquí: solo se
+     * Rovara Pro: la versión nueva se anuncia en stradaos.com/pro/version.json. El APK no se descarga aquí: solo se
      * vende por Whop, así que «Actualizar» abre la página de stradaos.com que explica cómo bajarlo desde la cuenta de Whop.
      * La fuente http es para Android 4.x sin el cifrado moderno (solo si ninguna fuente segura respondió).
      */

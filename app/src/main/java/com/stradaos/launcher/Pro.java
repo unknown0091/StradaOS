@@ -17,7 +17,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Locale;
 
 /**
- * StradaOS Free + Pro (Lifetime):
+ * Rovara Free + Pro (Lifetime):
  * - Comprueba la compra en Whop mediante stradaos.com/api/pro (/send-otp y /verify-otp).
  * - Envía un código OTP de 6 dígitos al email de compra en Whop.
  * - Guarda un token firmado con RSA-2048 atado al ID de esta pantalla (Lic.id), funcionando 100% sin internet después.
@@ -36,7 +36,7 @@ public final class Pro {
     private static String cachedMail = "";
     static String lastChallenge = "";
 
-    /** true si esta pantalla tiene StradaOS Pro activado (token firmado válido o modo prueba en .debug). */
+    /** true si esta pantalla tiene Rovara Pro activado (token firmado válido o modo prueba en .debug). */
     public static synchronized boolean isUnlocked(Context c) {
         SharedPreferences p = c.getSharedPreferences("launcher", 0);
         if (c.getPackageName().endsWith(".debug") && p.getBoolean("pro_debug_unlock", false)) {
