@@ -2,7 +2,7 @@
  * StradaOS Pro — admin page for moving a Lifetime purchase to another car screen.
  *
  *   GET  /api/pro/admin              -> the admin page (HTML, no secrets inside)
- *   POST /api/pro/admin/api/lookup   -> { email }                      -> lock, Whop status, history
+ *   POST /api/pro/admin/api/lookup   -> { email }                      -> lock, purchase status (Dodo Payments), history
  *   POST /api/pro/admin/api/release  -> { email, note }                -> frees the lock (next screen to activate takes it)
  *   POST /api/pro/admin/api/bind     -> { email, device_id, note }     -> moves the lock straight to one screen ID
  *   POST /api/pro/admin/api/recent   -> {}                             -> last transfers of every customer
@@ -53,17 +53,17 @@ export async function handleAdmin(request, env, path, helpers) {
       env.PRO_KV.get(`rl:${email}`),
       env.PRO_KV.get(`tries:${email}`),
     ]);
-    let whop;
+    let purchase;
     try {
-      whop = await helpers.checkWhop(email, env);
+      purchase = await helpers.checkPurchase(email, env);
     } catch (e) {
-      whop = { ok: false, error: "whop_error" };
+      purchase = { ok: false, error: "server" };
     }
     return adminJson({
       ok: true,
       email,
       device: device ? shownId(device) : null,
-      whop: whop.ok ? "ok" : whop.error || "unknown",
+      purchase: purchase.ok ? "ok" : purchase.error || "unknown",
       otpWait: !!rl,
       otpTries: parseInt(tries || "0", 10),
       history: history || [],
@@ -249,7 +249,7 @@ const PAGE = `<!doctype html>
     <section class="card">
       <h2>Find a purchase</h2>
       <div class="row">
-        <div class="grow"><label for="email">Purchase email (the one used on Whop)</label><input id="email" type="email" autocomplete="off" placeholder="customer@example.com"></div>
+        <div class="grow"><label for="email">Purchase email (the one used at checkout)</label><input id="email" type="email" autocomplete="off" placeholder="customer@example.com"></div>
         <button id="find" class="primary" type="button">Look up</button>
       </div>
       <div id="findMsg" class="msg"></div>
@@ -258,7 +258,7 @@ const PAGE = `<!doctype html>
     <section id="result" class="card hidden">
       <h2 id="rEmail"></h2>
       <dl>
-        <dt>Whop purchase</dt><dd id="rWhop"></dd>
+        <dt>Purchase</dt><dd id="rPurchase"></dd>
         <dt>Locked to screen</dt><dd id="rDevice" class="mono"></dd>
         <dt>Times moved</dt><dd id="rMoves"></dd>
         <dt>OTP state</dt><dd id="rOtp"></dd>
@@ -305,7 +305,7 @@ const PAGE = `<!doctype html>
     bad_email: "That is not a valid email.", bad_device_id: "Screen ID must be 8 characters, like ABCD-1234.",
     kv_not_configured: "PRO_KV is not bound to the worker.", network: "Network error.", server: "Server error."
   };
-  var WHOP = { ok: ["ok", "Active Lifetime purchase"], not_found: ["bad", "No purchase for this email"], inactive: ["warn", "Purchase not active (refunded / cancelled?)"], whop_error: ["warn", "Whop API error, try again"], server: ["warn", "Whop not configured"] };
+  var PURCHASE = { ok: ["ok", "Paid Lifetime purchase"], not_found: ["bad", "No purchase for this email"], inactive: ["warn", "Purchase refunded"], server: ["warn", "Dodo Payments API error or DODO_API_KEY not set"] };
 
   function call(action, body) {
     return fetch("/api/pro/admin/api/" + action, {
@@ -345,14 +345,14 @@ const PAGE = `<!doctype html>
     current = r.email;
     $("result").classList.remove("hidden");
     $("rEmail").textContent = r.email;
-    var w = WHOP[r.whop] || ["warn", r.whop];
-    $("rWhop").textContent = ""; var pill = document.createElement("span"); pill.className = "pill " + w[0]; pill.textContent = w[1]; $("rWhop").appendChild(pill);
+    var w = PURCHASE[r.purchase] || ["warn", r.purchase];
+    $("rPurchase").textContent = ""; var pill = document.createElement("span"); pill.className = "pill " + w[0]; pill.textContent = w[1]; $("rPurchase").appendChild(pill);
     $("rDevice").textContent = r.device || "Not locked (any screen can activate)";
     var moves = r.history.length;
     $("rMoves").textContent = moves ? moves + (moves === 1 ? " time" : " times") + ", last on " + when(r.history[moves - 1].at) : "Never";
     $("rOtp").textContent = (r.otpWait ? "Code sent less than a minute ago. " : "") + (r.otpTries ? r.otpTries + " wrong code tries" : (r.otpWait ? "" : "Normal"));
     var warn = [];
-    if (r.whop !== "ok") warn.push("This email has no active purchase on Whop. Check before moving it.");
+    if (r.purchase !== "ok") warn.push("This email has no paid purchase on Dodo Payments. Check before moving it.");
     if (moves >= 2) warn.push("This purchase was already moved " + moves + " times. The old screens keep Pro offline, so check your transfer policy.");
     $("rWarn").textContent = warn.join(" ");
     $("rWarn").classList.toggle("hidden", !warn.length);

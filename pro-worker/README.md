@@ -1,17 +1,17 @@
-# StradaOS Pro — Whop + Email OTP Worker
+# StradaOS Pro — Dodo Payments + Email OTP Worker
 
 This Cloudflare Worker powers **Email + 6-Digit OTP Lifetime Activation** for StradaOS (`https://www.stradaos.com/api/pro/*`).
 
 ## How It Works
-1. **`POST /api/pro/send-otp`**: Receives `{ email, device_id }` from StradaOS, verifies with the **Whop API** that `email` owns an active/completed Lifetime purchase, checks device lock in Cloudflare KV (`PRO_KV`), and sends a 6-digit OTP email via **Resend**.
+1. **`POST /api/pro/send-otp`**: Receives `{ email, device_id }` from StradaOS, verifies with the **Dodo Payments API** that `email` paid for the StradaOS Pro product (`DODO_PRODUCT_ID` in `wrangler.toml`) and the payment is not fully refunded, checks device lock in Cloudflare KV (`PRO_KV`), and sends a 6-digit OTP email via **Resend**.
 2. **`POST /api/pro/verify-otp`**: Verifies the 6-digit OTP, locks the purchase to `device_id` in `PRO_KV`, and signs `"STRADAOS-PRO-1|email|deviceId|date"` with the **RSA-2048 Private Key**.
 3. **Offline Verification**: The Android app (`Pro.java`) verifies the RSA-2048 signature locally using the embedded Public Key and works **100% offline** forever in the car.
 
 ## Local Testing (Emulator)
-1. Copy `.dev.vars.example` to `.dev.vars` and fill in `WHOP_API_KEY` (leave `RESEND_API_KEY` empty during local dev to print the 6-digit OTP right in the terminal!).
+1. Copy `.dev.vars.example` to `.dev.vars` and fill in `DODO_API_KEY` (a `dodo_test_...` key for test mode; leave it as the placeholder to accept any email locally; leave `RESEND_API_KEY` empty during local dev to print the 6-digit OTP right in the terminal!).
 2. Start the local worker:
    ```bash
-   cd whop-worker
+   cd pro-worker
    npx wrangler dev --port 8787
    ```
 3. Point the debug app on `emulator-5554` to your PC's local worker (`10.0.2.2`):
@@ -27,7 +27,7 @@ This Cloudflare Worker powers **Email + 6-Digit OTP Lifetime Activation** for St
    Paste the `id` into `wrangler.toml`.
 2. Upload your secrets (copy `PRO_PRIVATE_KEY` and `OTP_HMAC_SECRET` from `.dev.vars.example`):
    ```bash
-   npx wrangler secret put WHOP_API_KEY
+   npx wrangler secret put DODO_API_KEY      # dodo_test_... for test mode, dodo_live_... for real sales
    npx wrangler secret put RESEND_API_KEY
    npx wrangler secret put OTP_HMAC_SECRET
    npx wrangler secret put PRO_PRIVATE_KEY
@@ -36,6 +36,15 @@ This Cloudflare Worker powers **Email + 6-Digit OTP Lifetime Activation** for St
    ```bash
    npx wrangler deploy
    ```
+
+## Dodo Payments
+
+- Buyers pay on the checkout link (live: `https://checkout.dodopayments.com/buy/pdt_0NteLNzv3sdrw5RRsf9ja?quantity=1`).
+- `dodo.js` finds the purchase by email: `GET /customers?email=`, then `GET /payments?customer_id=&status=succeeded`, then
+  `GET /payments/<id>` to check `product_cart` contains `DODO_PRODUCT_ID` and `refund_status` is not `"full"`.
+- The API address follows the key: `dodo_test_...` -> `test.dodopayments.com`, `dodo_live_...` -> `live.dodopayments.com`.
+- Going live: create the product in live mode, put its `pdt_...` in `DODO_PRODUCT_ID`, set a `dodo_live_...` key as
+  `DODO_API_KEY`, and use the live checkout link (`https://checkout.dodopayments.com/buy/<pdt_...>?quantity=1`).
 
 ## Moving a purchase to another screen (admin page)
 Each Lifetime purchase is locked to one screen (`dev:<email>` in `PRO_KV`). To move it:

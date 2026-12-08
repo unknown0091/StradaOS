@@ -2,15 +2,15 @@
  * StradaOS Pro — Cloudflare Worker (stradaos.com/api/pro/*)
  *
  * Handles:
- *  1. POST /api/pro/send-otp   -> Checks Whop API for active/lifetime purchase by email, checks device lock, emails 6-digit OTP via Resend
+ *  1. POST /api/pro/send-otp   -> Checks Dodo Payments for a paid StradaOS Pro purchase by email, checks device lock, emails 6-digit OTP via Resend
  *  2. POST /api/pro/verify-otp -> Verifies 6-digit OTP, locks purchase to device_id in KV, returns RSA-2048 signed Lifetime offline token
  *  3. POST /api/pro/activate   -> Retired (410). It bound a purchase to a device with only the email, no OTP.
  *  4. GET  /api/pro/latest     -> Authenticated Pro OTA metadata (optional R2/KV)
  *  5. GET  /api/pro/admin      -> Admin page to move a purchase to another screen (see admin.js)
  *
  * Required Secrets / Vars (wrangler secret put ...):
- *  - WHOP_API_KEY       : Whop Business API Key (with member/membership read permissions)
- *  - WHOP_PRODUCT_ID    : Optional comma-separated Whop Product ID(s) (prod_xxx). Leave empty to accept any active product in your Whop company.
+ *  - DODO_API_KEY       : Dodo Payments API key (dodo_test_... or dodo_live_...). See dodo.js.
+ *  - DODO_PRODUCT_ID    : Var in wrangler.toml: product ID(s) (pdt_...) that unlock Pro.
  *  - RESEND_API_KEY     : Resend.com API key for sending OTP emails
  *  - OTP_FROM_EMAIL     : Sender address, e.g. "StradaOS <noreply@stradaos.com>"
  *  - OTP_HMAC_SECRET    : Random 64-char hex secret for stateless HMAC OTP challenge verification.
@@ -23,6 +23,7 @@
  */
 
 import { handleAdmin } from "./admin.js";
+import { checkDodoPurchaseByEmail } from "./dodo.js";
 
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const HEAD = "STRADAOS-PRO-1";
@@ -50,7 +51,7 @@ export default {
         return await handleVerifyOtp(request, env);
       }
       if (path === "/admin" || path.startsWith("/admin/")) {
-        return await handleAdmin(request, env, path, { normEmail, checkWhop: checkWhopPurchaseByEmail });
+        return await handleAdmin(request, env, path, { normEmail, checkPurchase: checkDodoPurchaseByEmail });
       }
       if (path === "/activate") {
         // retirado: ataba la compra a una pantalla solo con el email (sin código), así que cualquiera que
@@ -89,10 +90,10 @@ async function handleSendOtp(request, env) {
     }
   }
 
-  // 3. Verify purchase with Whop API
-  const whopCheck = await checkWhopPurchaseByEmail(email, env);
-  if (!whopCheck.ok) {
-    return json({ ok: false, error: whopCheck.error });
+  // 3. Verify the purchase with Dodo Payments
+  const purchase = await checkDodoPurchaseByEmail(email, env);
+  if (!purchase.ok) {
+    return json({ ok: false, error: purchase.error });
   }
 
   // 4. Generate 6-digit OTP & signed stateless challenge
@@ -178,97 +179,6 @@ async function handleVerifyOtp(request, env) {
   return json({ ok: true, email, token });
 }
 
-/**
- * Queries Whop v1 REST API (`api.whop.com/api/v1`) for memberships matching the buyer's email.
- * Supports One-Time (Lifetime / status="completed") and Active memberships.
- */
-async function checkWhopPurchaseByEmail(email, env) {
-  if (!env.WHOP_API_KEY || env.WHOP_API_KEY.includes("replace_with_")) {
-    if (env.DEV_LOCAL === "1") {
-      console.log(`[DEV WHOP] Allowing test purchase check for: ${email}`);
-      return { ok: true };
-    }
-    return { ok: false, error: "server" };
-  }
-
-  const headers = {
-    Authorization: `Bearer ${env.WHOP_API_KEY}`,
-    Accept: "application/json",
-  };
-
-  const allowedProducts = (env.WHOP_PRODUCT_ID || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  // Step 1: Look up member(s) by email via Whop v1 Members API
-  const mbrRes = await fetch(
-    `https://api.whop.com/api/v1/members?first=25&query=${encodeURIComponent(email)}`,
-    { headers }
-  );
-  if (!mbrRes.ok) {
-    return { ok: false, error: "whop_error" };
-  }
-  const mbrJson = await mbrRes.json();
-  const allMembers = Array.isArray(mbrJson?.data) ? mbrJson.data : [];
-  const matchingMembers = allMembers.filter((m) => {
-    const mEmail = normEmail(m.email || m.user?.email || "");
-    return mEmail === email;
-  });
-
-  if (matchingMembers.length === 0) {
-    return { ok: false, error: "not_found" };
-  }
-
-  const memberIds = new Set(matchingMembers.map((m) => m.id).filter(Boolean));
-  const userIds = Array.from(
-    new Set(matchingMembers.map((m) => m.user?.id || m.buyer_account_id).filter(Boolean))
-  );
-
-  // Step 2: Fetch memberships for matched user_id(s) via exact Whop v1 `user_id` filter
-  const memberships = [];
-  for (const uid of userIds) {
-    const url = `https://api.whop.com/api/v1/memberships?first=50&user_id=${encodeURIComponent(uid)}`;
-    const memRes = await fetch(url, { headers });
-    if (!memRes.ok) return { ok: false, error: "whop_error" };
-    const memJson = await memRes.json();
-    if (Array.isArray(memJson?.data)) memberships.push(...memJson.data);
-  }
-
-  // Fallback by `member_id` if a member record had no user.id attached or returned empty
-  if (memberships.length === 0 && memberIds.size > 0) {
-    for (const mid of memberIds) {
-      const url = `https://api.whop.com/api/v1/memberships?first=50&member_id=${encodeURIComponent(mid)}`;
-      const memRes = await fetch(url, { headers });
-      if (memRes.ok) {
-        const memJson = await memRes.json();
-        if (Array.isArray(memJson?.data)) memberships.push(...memJson.data);
-      }
-    }
-  }
-
-  const productMatched = memberships.filter((m) => {
-    const prodId = m.product_id || m.product?.id || "";
-    if (allowedProducts.length > 0 && prodId && !allowedProducts.includes(prodId)) return false;
-    return userIds.includes(m.user_id) || memberIds.has(m.member_id);
-  });
-
-  if (productMatched.length === 0) {
-    return { ok: false, error: "not_found" };
-  }
-
-  // Whop One-Time (Lifetime) purchases have status === "completed"; subscriptions have "active" / "trialing"
-  const validStatuses = new Set(["completed", "active", "trialing"]);
-  const hasValid = productMatched.some((m) =>
-    validStatuses.has(String(m.status || "").toLowerCase())
-  );
-
-  if (!hasValid) {
-    return { ok: false, error: "inactive" };
-  }
-
-  return { ok: true };
-}
 
 async function sendOtpEmail(toEmail, code, env) {
   if (!env.RESEND_API_KEY || env.RESEND_API_KEY.includes("replace_with_")) {

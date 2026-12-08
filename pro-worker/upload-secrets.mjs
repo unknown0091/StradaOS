@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const varsPath = path.join(__dirname, ".dev.vars");
 
 if (!fs.existsSync(varsPath)) {
-  console.error("Error: .dev.vars file not found in whop-worker/");
+  console.error("Error: .dev.vars file not found in pro-worker/");
   process.exit(1);
 }
 
@@ -25,10 +25,10 @@ for (const rawLine of fs.readFileSync(varsPath, "utf8").split(/\r?\n/)) {
   secrets[k] = v;
 }
 
-const required = ["WHOP_API_KEY", "RESEND_API_KEY", "OTP_HMAC_SECRET", "PRO_PRIVATE_KEY"];
+const required = ["DODO_API_KEY", "RESEND_API_KEY", "OTP_HMAC_SECRET", "PRO_PRIVATE_KEY"];
 for (const k of required) {
   if (!secrets[k] || secrets[k].includes("replace_with_")) {
-    console.error(`Please set a real value for ${k} in whop-worker/.dev.vars before uploading!`);
+    console.error(`Please set a real value for ${k} in pro-worker/.dev.vars before uploading!`);
     process.exit(1);
   }
 }

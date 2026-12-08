@@ -1985,46 +1985,46 @@ Gratis para todos.	Free for everyone.
 Actualizar	Update
 Nueva versión de StradaOS Pro	New StradaOS Pro version
 Avisar de versiones nuevas	Notify me of new versions
-Una vez al día, con internet. Las versiones nuevas se descargan desde tu cuenta de Whop	Once a day, when online. New versions are downloaded from your Whop account
-Descarga la nueva versión desde tu cuenta de Whop. Esta página explica los pasos:	Download the new version from your Whop account. This page explains the steps:
+Una vez al día, con internet. Con tu compra activada, las versiones nuevas se instalan solas	Once a day, when online. With your purchase activated, new versions install by themselves
+Activa StradaOS Pro con tu email de compra para que la nueva versión se instale sola. Esta página explica los pasos:	Activate StradaOS Pro with your purchase email so the new version installs by itself. This page explains the steps:
 Sin activar	Not activated
 Activar actualizaciones	Activate updates
-Escribe el email con el que compraste en Whop para que las versiones nuevas se descarguen e instalen solas	Enter the email you bought with on Whop so new versions download and install by themselves
+Escribe el email con el que compraste StradaOS Pro para que las versiones nuevas se descarguen e instalen solas	Enter the email you bought StradaOS Pro with so new versions download and install by themselves
 Las versiones nuevas se descargan e instalan desde aquí	New versions download and install from here
 Compra no encontrada	Purchase not found
 La compra no está activa	The purchase isn't active
 Ya activada en otra pantalla	Already activated on another screen
 Sin conexión con stradaos.com	Can't reach stradaos.com
 Error del servidor	Server error
-Escribe el email con el que compraste StradaOS Pro en Whop. Cada compra sirve para una pantalla: queda atada a esta la primera vez. Para pasarla a otra pantalla, escríbenos.	Enter the email you used to buy StradaOS Pro on Whop. Each purchase works on one screen: it's tied to this one the first time. To move it to another screen, write to us.
+Escribe el email con el que compraste StradaOS Pro. Cada compra sirve para una pantalla: queda atada a esta la primera vez. Para pasarla a otra pantalla, escríbenos.	Enter the email you used to buy StradaOS Pro. Each purchase works on one screen: it's tied to this one the first time. To move it to another screen, write to us.
 Quitar	Remove
 Activación quitada	Activation removed
 Buscando tu compra…	Looking for your purchase…
 Actualizaciones activadas en esta pantalla	Updates activated on this screen
 Tu compra ya está activada en otra pantalla. Para pasarla a esta, escríbenos a support.stradaos@gmail.com con tu email de compra.	Your purchase is already activated on another screen. To move it to this one, write to support.stradaos@gmail.com with your purchase email.
 Esta pantalla no logró conectarse con stradaos.com. Revisa el internet y vuelve a intentarlo.	This screen couldn't reach stradaos.com. Check the internet and try again.
-Whop dice que esta compra no está activa (cancelada, reembolsada o vencida).	Whop says this purchase isn't active (canceled, refunded or expired).
-No hay una compra de StradaOS Pro con ese email. Revisa que sea el mismo email de tu cuenta de Whop.	There's no StradaOS Pro purchase with that email. Check that it's the same email as your Whop account.
-Descarga la nueva versión desde tu cuenta de Whop, o escribe tu email de compra en Ajustes → Acerca de para que se instale sola. Esta página explica los pasos:	Download the new version from your Whop account, or enter your purchase email in Settings → About so it installs by itself. This page explains the steps:
-stradaos.com no pudo comprobar tu compra con Whop ahora mismo. Vuelve a intentarlo más tarde; si sigue pasando, escríbenos a support.stradaos@gmail.com.	stradaos.com couldn't check your purchase with Whop right now. Try again later; if it keeps happening, write to support.stradaos@gmail.com.
+Esta compra no está activa (cancelada, reembolsada o vencida).	This purchase isn't active (canceled, refunded or expired).
+No hay una compra de StradaOS Pro con ese email. Revisa que sea el mismo email que usaste al pagar.	There's no StradaOS Pro purchase with that email. Check that it's the same email you paid with.
+Escribe tu email de compra en Ajustes → Acerca de para que la nueva versión se instale sola. Esta página explica los pasos:	Enter your purchase email in Settings → About so the new version installs by itself. This page explains the steps:
+stradaos.com no pudo comprobar tu compra ahora mismo. Vuelve a intentarlo más tarde; si sigue pasando, escríbenos a support.stradaos@gmail.com.	stradaos.com couldn't check your purchase right now. Try again later; if it keeps happening, write to support.stradaos@gmail.com.
 Desbloquear Pro	Unlock Pro
-Incluido en StradaOS Pro (compra única de por vida). Actívalo con tu email de Whop.	Included in StradaOS Pro (one-time lifetime purchase). Activate it with your Whop email.
+Incluido en StradaOS Pro (compra única de por vida). Actívalo con tu email de compra.	Included in StradaOS Pro (one-time lifetime purchase). Activate it with your purchase email.
 Función Pro:	Pro feature:
-Compra única (Lifetime) en Whop: desbloquea todos los temas (Aurora, Cobalto, Faro, Carbono y más), colores de acento, packs de íconos, personalización de la barra, escáner OBD-II, navegación integrada, mapas sin conexión, reproductor de video, YouTube/Netflix y recordatorios de mantenimiento.	One-time (Lifetime) purchase on Whop: unlocks all themes (Aurora, Cobalt, Faro, Carbono and more), accent colors, icon packs, dock customization, OBD-II scanner, built-in navigation, offline maps, video player, YouTube/Netflix and maintenance reminders.
+Compra única (Lifetime): desbloquea todos los temas (Aurora, Cobalto, Faro, Carbono y más), colores de acento, packs de íconos, personalización de la barra, escáner OBD-II, navegación integrada, mapas sin conexión, reproductor de video, YouTube/Netflix y recordatorios de mantenimiento.	One-time (Lifetime) purchase: unlocks all themes (Aurora, Cobalt, Faro, Carbono and more), accent colors, icon packs, dock customization, OBD-II scanner, built-in navigation, offline maps, video player, YouTube/Netflix and maintenance reminders.
 1. Escanea el código QR o entra a {} para comprar StradaOS Pro.	1. Scan the QR code or visit {} to buy StradaOS Pro.
-2. Toca «Activar con email», escribe el email de tu compra en Whop y el código OTP de 6 dígitos que llegará a tu correo. Después funciona sin internet.	2. Tap "Activate with email", enter your Whop purchase email and the 6-digit OTP code sent to your inbox. Works offline afterwards.
+2. Toca «Activar con email», escribe el email de tu compra y el código OTP de 6 dígitos que llegará a tu correo. Después funciona sin internet.	2. Tap "Activate with email", enter your purchase email and the 6-digit OTP code sent to your inbox. Works offline afterwards.
 Activar con email	Activate with email
 Prueba: Desbloquear Pro	Test: Unlock Pro
 Modo prueba: StradaOS Pro activado	Test mode: StradaOS Pro activated
-Escribe el email con el que compraste StradaOS Pro en Whop. Te enviaremos un código de verificación de 6 dígitos a tu correo (necesitas internet solo esta vez).	Enter the email you used to buy StradaOS Pro on Whop. We'll send a 6-digit verification code to your inbox (internet needed only this once).
+Escribe el email con el que compraste StradaOS Pro. Te enviaremos un código de verificación de 6 dígitos a tu correo (necesitas internet solo esta vez).	Enter the email you used to buy StradaOS Pro. We'll send a 6-digit verification code to your inbox (internet needed only this once).
 ID de esta pantalla: {}	This screen's ID: {}
 Activar StradaOS Pro	Activate StradaOS Pro
 Enviar código OTP	Send OTP code
 Escribe un email válido	Enter a valid email
-Comprobando compra en Whop y enviando código…	Checking Whop purchase and sending code…
-Whop dice que esta compra no está activa (cancelada o reembolsada).	Whop says this purchase isn't active (canceled or refunded).
+Comprobando tu compra y enviando código…	Checking your purchase and sending code…
+Esta compra no está activa (cancelada o reembolsada).	This purchase isn't active (canceled or refunded).
 Espera unos segundos antes de pedir otro código.	Wait a few seconds before requesting another code.
-stradaos.com no pudo comprobar tu compra con Whop o enviar el código ahora mismo. Vuelve a intentarlo más tarde.	stradaos.com couldn't check your purchase with Whop or send the code right now. Try again later.
+stradaos.com no pudo comprobar tu compra o enviar el código ahora mismo. Vuelve a intentarlo más tarde.	stradaos.com couldn't check your purchase or send the code right now. Try again later.
 Enviamos un código de 6 dígitos a {}. Escríbelo abajo para activar StradaOS Pro de por vida en esta pantalla:	We sent a 6-digit code to {}. Enter it below to activate StradaOS Pro for life on this screen:
 Código de verificación (OTP)	Verification code (OTP)
 Verificar y activar	Verify & activate
@@ -2057,7 +2057,7 @@ Mantenimientos (StradaOS Pro)	Maintenance (StradaOS Pro)
 Recordatorios de cambio de aceite y servicios	Oil change & service reminders
 Registra el kilometraje y recibe avisos de aceite, filtros, SOAT, llantas y más · Incluido en StradaOS Pro	Track mileage and get alerts for oil, filters, insurance, tires and more · Included in StradaOS Pro
 Licencia StradaOS Pro	StradaOS Pro License
-Versión Free · Toca para activar con tu email de Whop	Free version · Tap to activate with your Whop email
+Versión Free · Toca para activar con tu email de compra	Free version · Tap to activate with your purchase email
 Una nueva vida para las pantallas Android del carro.	A new life for Android car head units.
 ★  En el mapa de StradaOS (Pro)	★  On the StradaOS map (Pro)
 Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.	Clean cards in three columns with your accent color: a tall player with big cover art (it slides away to one side and the map grows), the map with your city, a large clock, the weather for the coming days and your next maintenance with three app shortcuts. The app bar goes at the bottom or on one side.

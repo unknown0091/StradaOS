@@ -18,8 +18,8 @@ import java.util.Locale;
 
 /**
  * StradaOS Free + Pro (Lifetime):
- * - Comprueba la compra en Whop mediante stradaos.com/api/pro (/send-otp y /verify-otp).
- * - Envía un código OTP de 6 dígitos al email de compra en Whop.
+ * - Comprueba la compra en Dodo Payments mediante stradaos.com/api/pro (/send-otp y /verify-otp).
+ * - Envía un código OTP de 6 dígitos al email con el que se pagó.
  * - Guarda un token firmado con RSA-2048 atado al ID de esta pantalla (Lic.id), funcionando 100% sin internet después.
  */
 public final class Pro {
@@ -91,7 +91,7 @@ public final class Pro {
         cachedMail = "";
     }
 
-    /** Paso 1: pide enviar un código OTP de 6 dígitos al email si tiene compra activa en Whop. null = enviado. */
+    /** Paso 1: pide enviar un código OTP de 6 dígitos al email si tiene una compra pagada (Dodo Payments). null = enviado. */
     static String sendOtp(Context c, String rawEmail) {
         String email = normEmail(rawEmail);
         if (email == null) return "bad_email";

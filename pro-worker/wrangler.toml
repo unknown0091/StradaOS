@@ -15,6 +15,11 @@ routes = [
   { pattern = "stradaos.com/api/pro/admin*", zone_name = "stradaos.com" }
 ]
 
+[vars]
+# Dodo Payments product(s) that unlock StradaOS Pro (comma-separated pdt_...). The API key is the secret DODO_API_KEY.
+DODO_PRODUCT_ID = "pdt_0NteLNzv3sdrw5RRsf9ja"
+DODO_MODE = "live"
+
 [[kv_namespaces]]
 binding = "PRO_KV"
 id = "e6e2d4c88e484268a5982035f7a0471a"

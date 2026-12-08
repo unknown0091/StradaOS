@@ -8,7 +8,7 @@ November 2026.
 Main changes from StradaOS:
 
 - New logo, icons and application ID (com.stradaospro.launcher).
-- StradaOS Pro: one-time lifetime purchase through Whop, activated
+- StradaOS Pro: one-time lifetime purchase through Dodo Payments, activated
   on the screen with the purchase email and a 6-digit code, plus
   a server (Cloudflare Worker) to verify purchases and move them
   to another screen.

@@ -2,7 +2,7 @@
  * Uploads the built signed Release APK + release metadata (version, notes, size, sha256)
  * into Cloudflare KV (PRO_KV) so 1-click in-app OTA updates work immediately!
  *
- * Usage (inside whop-worker/):
+ * Usage (inside pro-worker/):
  *   node publish-release.mjs
  */
 

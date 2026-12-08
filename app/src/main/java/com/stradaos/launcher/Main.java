@@ -5704,17 +5704,12 @@ public class Main extends Activity {
         topSpeedTv = null; topOilTv = null; topIconName = null; weatherBox = null;
         topNavPill = null; topNavIc = null; topNavDistTv = null;
         greetTv = tv("", 13, MUTED, false);   // no se muestran: la hora y la fecha van en su tarjeta
-        // el logo al centro (como la marca de la referencia); en vertical no cabe junto a los botones
+        // el nombre al centro (sin logo); en vertical no cabe junto a los botones
         if (!vertical) {
             LinearLayout logo = new LinearLayout(this);
             logo.setGravity(Gravity.CENTER);
-            ImageView li = new ImageView(this);
-            li.setImageBitmap(asset("logo.png"));
-            li.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            logo.addView(li, new LinearLayout.LayoutParams((int) (22 * s), (int) (22 * s)));
             TextView lt = tv("", 15, TEXT, true);
             lt.setText("StradaOS");
-            lt.setPadding((int) (8 * s), 0, 0, 0);
             logo.addView(lt);
             place(board, logo, x + w / 2 - 80, y, 160, cdTopH);
         }
@@ -6702,8 +6697,6 @@ public class Main extends Activity {
         place(stage, ckHoleMask, 0, 0, mapW, mapH);
         ckRing = new Cockpit.Ring(this, s, LIGHT, RED);
         place(stage, ckRing, 0, 0, mapW, mapH);
-        ckLogo = new Cockpit.Logo(this, asset("logo.png"), LIGHT, RED);
-        place(stage, ckLogo, mapW / 2 - ckLogoL / 2, ckLogoY - ckLogoL / 2, ckLogoL, ckLogoL);
         ckGauge = new Cockpit.Gauge(this, s);
         ckGauge.setTheme(LIGHT, RED, TEXT, MUTED);
         ckGauge.setUnit(useMph());
@@ -8679,14 +8672,14 @@ public class Main extends Activity {
             View.OnClickListener open = new View.OnClickListener() { public void onClick(View v) { showProDialog(Prem.name(id)); } };
             btn.setOnClickListener(open);
             cell.setOnClickListener(open);
-            TextView soon = tv("Incluido en StradaOS Pro (compra única de por vida). Actívalo con tu email de Whop.", 11, MUTED, false);
+            TextView soon = tv("Incluido en StradaOS Pro (compra única de por vida). Actívalo con tu email de compra.", 11, MUTED, false);
             multiLine(soon);
             soon.setPadding(0, (int) (8 * s), 0, 0);
             info.addView(soon);
         }
     }
 
-    // ── StradaOS Pro (Whop Lifetime + Email & 6-digit OTP) ──
+    // ── StradaOS Pro (Dodo Payments Lifetime + Email & 6-digit OTP) ──
 
     private void showProDialog(String feature) {
         final String url = Pro.BUY_URL;
@@ -8709,7 +8702,7 @@ public class Main extends Activity {
             ft.setPadding(0, 0, 0, (int) (6 * s));
             col.addView(ft);
         }
-        TextView m1 = tv("Compra única (Lifetime) en Whop: desbloquea todos los temas (Aurora, Cobalto, Faro, Carbono y más), colores de acento, packs de íconos, personalización de la barra, escáner OBD-II, navegación integrada, mapas sin conexión, reproductor de video, YouTube/Netflix y recordatorios de mantenimiento.", 13, SOFT, false);
+        TextView m1 = tv("Compra única (Lifetime): desbloquea todos los temas (Aurora, Cobalto, Faro, Carbono y más), colores de acento, packs de íconos, personalización de la barra, escáner OBD-II, navegación integrada, mapas sin conexión, reproductor de video, YouTube/Netflix y recordatorios de mantenimiento.", 13, SOFT, false);
         multiLine(m1);
         m1.setMaxLines(10);
         col.addView(m1);
@@ -8717,7 +8710,7 @@ public class Main extends Activity {
         multiLine(m2);
         m2.setPadding(0, (int) (10 * s), 0, (int) (4 * s));
         col.addView(m2);
-        TextView m3 = tv("2. Toca «Activar con email», escribe el email de tu compra en Whop y el código OTP de 6 dígitos que llegará a tu correo. Después funciona sin internet.", 12, MUTED, false);
+        TextView m3 = tv("2. Toca «Activar con email», escribe el email de tu compra y el código OTP de 6 dígitos que llegará a tu correo. Después funciona sin internet.", 12, MUTED, false);
         multiLine(m3);
         col.addView(m3);
         box.addView(col, narrow ? new LinearLayout.LayoutParams(-1, -2) : new LinearLayout.LayoutParams(0, -2, 1f));
@@ -8755,7 +8748,7 @@ public class Main extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (20 * s);
         box.setPadding(pad, pad / 2, pad, 0);
-        TextView m = tv("Escribe el email con el que compraste StradaOS Pro en Whop. Te enviaremos un código de verificación de 6 dígitos a tu correo (necesitas internet solo esta vez).", 13, SOFT, false);
+        TextView m = tv("Escribe el email con el que compraste StradaOS Pro. Te enviaremos un código de verificación de 6 dígitos a tu correo (necesitas internet solo esta vez).", 13, SOFT, false);
         multiLine(m);
         box.addView(m);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
@@ -8780,7 +8773,7 @@ public class Main extends Activity {
             return;
         }
         prefs.edit().putString("pro_last_email", email.trim()).apply();
-        toast("Comprobando compra en Whop y enviando código…");
+        toast("Comprobando tu compra y enviando código…");
         new Thread(new Runnable() { public void run() {
             final String err = Pro.sendOtp(Main.this, email);
             runOnUiThread(new Runnable() { public void run() {
@@ -8789,10 +8782,10 @@ public class Main extends Activity {
                 } else {
                     String msg = "other_device".equals(err) ? "Tu compra ya está activada en otra pantalla. Para pasarla a esta, escríbenos a support.stradaos@gmail.com con tu email de compra."
                         : "network".equals(err) ? "Esta pantalla no logró conectarse con stradaos.com. Revisa el internet y vuelve a intentarlo."
-                        : "inactive".equals(err) ? "Whop dice que esta compra no está activa (cancelada o reembolsada)."
+                        : "inactive".equals(err) ? "Esta compra no está activa (cancelada o reembolsada)."
                         : "rate_limit".equals(err) ? "Espera unos segundos antes de pedir otro código."
-                        : "not_found".equals(err) ? "No hay una compra de StradaOS Pro con ese email. Revisa que sea el mismo email de tu cuenta de Whop."
-                        : "stradaos.com no pudo comprobar tu compra con Whop o enviar el código ahora mismo. Vuelve a intentarlo más tarde.";
+                        : "not_found".equals(err) ? "No hay una compra de StradaOS Pro con ese email. Revisa que sea el mismo email que usaste al pagar."
+                        : "stradaos.com no pudo comprobar tu compra o enviar el código ahora mismo. Vuelve a intentarlo más tarde.";
                     new TB(Main.this, dlg()).setTitle(licenseError(err))
                         .setMessage(msg)
                         .setPositiveButton("Intentar de nuevo", new DialogInterface.OnClickListener() {
@@ -11832,11 +11825,7 @@ public class Main extends Activity {
         LinearLayout brand = new LinearLayout(this);
         brand.setGravity(Gravity.CENTER_VERTICAL);
         brand.setPadding((int) (8 * s), 0, 0, (int) (8 * s));
-        ImageView logo = new ImageView(this);
-        logo.setImageBitmap(asset("logo.png"));
-        brand.addView(logo, new LinearLayout.LayoutParams((int) (30 * s), (int) (30 * s)));
         TextView bt = tv(Pro.isUnlocked(this) ? "StradaOS Pro" : "StradaOS", 18, TEXT, true);
-        bt.setPadding((int) (10 * s), 0, 0, 0);
         brand.addView(bt);
         side.addView(brand);
         for (int k = 0; k < CAT_ORDER.length; k++) {
@@ -14098,13 +14087,9 @@ public class Main extends Activity {
     private void catAbout(LinearLayout body) {
         proBanner(body);
         LinearLayout c = section(body, "StradaOS");
-        LinearLayout r = rowBase(c, (Pro.isUnlocked(this) ? "StradaOS Pro" : "StradaOS") + " · Auto Head Unit UI", "Una nueva vida para las pantallas Android del carro.");
-        ImageView logo = new ImageView(this);
-        logo.setImageBitmap(asset("logo.png"));
-        r.addView(logo, 0, new LinearLayout.LayoutParams((int) (56 * s), (int) (56 * s)));
-        ((LinearLayout.LayoutParams) r.getChildAt(1).getLayoutParams()).leftMargin = (int) (14 * s);
+        rowBase(c, (Pro.isUnlocked(this) ? "StradaOS Pro" : "StradaOS") + " · Auto Head Unit UI", "Una nueva vida para las pantallas Android del carro.");
         row(c, "Versión", null, Updates.currentVersion(this), null);
-        row(c, "Licencia StradaOS Pro", Pro.isUnlocked(this) ? "Activada de por vida (" + Pro.email(this) + ")" : "Versión Free · Toca para activar con tu email de Whop",
+        row(c, "Licencia StradaOS Pro", Pro.isUnlocked(this) ? "Activada de por vida (" + Pro.email(this) + ")" : "Versión Free · Toca para activar con tu email de compra",
             Pro.isUnlocked(this) ? I18n.t("Activada") : I18n.t("Free"),
             new Runnable() { public void run() { if (Pro.isUnlocked(Main.this)) licenseDialog(); else proEmailDialog(); } });
         row(c, "Android de la pantalla", "Real: " + androidName(SDK) + " · ver qué funciona aquí", android.os.Build.VERSION.RELEASE + " (API " + SDK + ")", new Runnable() { public void run() { showCompat(); } });
@@ -14230,9 +14215,9 @@ public class Main extends Activity {
         b
             .setPositiveButton(r.apkUrl != null ? "Descargar e instalar" : "Actualizar", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) {
-                    // con clave de licencia: se descarga e instala aquí; sin clave, el APK está en Whop y la página explica los pasos
+                    // con clave de licencia: se descarga e instala aquí; sin clave, el APK está y la página explica los pasos
                     if (r.apkUrl != null) downloadUpdate(r);
-                    else linkDialog("StradaOS Pro " + r.version, "Descarga la nueva versión desde tu cuenta de Whop, o escribe tu email de compra en Ajustes → Acerca de para que se instale sola. Esta página explica los pasos:", r.pageUrl);
+                    else linkDialog("StradaOS Pro " + r.version, "Escribe tu email de compra en Ajustes → Acerca de para que la nueva versión se instale sola. Esta página explica los pasos:", r.pageUrl);
                 }
             })
             .setNeutralButton("Omitir esta versión", new DialogInterface.OnClickListener() {
