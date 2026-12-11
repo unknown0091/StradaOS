@@ -1,14 +1,14 @@
-# StradaOS Pro — Dodo Payments + Email OTP Worker
+# StradaOS Pro — Whop + Email OTP Worker
 
 This Cloudflare Worker powers **Email + 6-Digit OTP Lifetime Activation** for StradaOS (`https://www.stradaos.com/api/pro/*`).
 
 ## How It Works
-1. **`POST /api/pro/send-otp`**: Receives `{ email, device_id }` from StradaOS, verifies with the **Dodo Payments API** that `email` paid for the StradaOS Pro product (`DODO_PRODUCT_ID` in `wrangler.toml`) and the payment is not fully refunded, checks device lock in Cloudflare KV (`PRO_KV`), and sends a 6-digit OTP email via **Resend**.
+1. **`POST /api/pro/send-otp`**: Receives `{ email, device_id }` from StradaOS, checks that `email` is approved by hand on the admin page (`grant:<email>`) or has an active/completed StradaOS Pro membership on **Whop** (`whop.js`), checks device lock in Cloudflare KV (`PRO_KV`), and sends a 6-digit OTP email via **Resend**.
 2. **`POST /api/pro/verify-otp`**: Verifies the 6-digit OTP, locks the purchase to `device_id` in `PRO_KV`, and signs `"STRADAOS-PRO-1|email|deviceId|date"` with the **RSA-2048 Private Key**.
 3. **Offline Verification**: The Android app (`Pro.java`) verifies the RSA-2048 signature locally using the embedded Public Key and works **100% offline** forever in the car.
 
 ## Local Testing (Emulator)
-1. Copy `.dev.vars.example` to `.dev.vars` and fill in `DODO_API_KEY` (a `dodo_test_...` key for test mode; leave it as the placeholder to accept any email locally; leave `RESEND_API_KEY` empty during local dev to print the 6-digit OTP right in the terminal!).
+1. Copy `.dev.vars.example` to `.dev.vars` and fill in `WHOP_API_KEY` (leave it as the placeholder to accept any email locally; leave `RESEND_API_KEY` empty during local dev to print the 6-digit OTP right in the terminal!).
 2. Start the local worker:
    ```bash
    cd pro-worker
@@ -27,7 +27,8 @@ This Cloudflare Worker powers **Email + 6-Digit OTP Lifetime Activation** for St
    Paste the `id` into `wrangler.toml`.
 2. Upload your secrets (copy `PRO_PRIVATE_KEY` and `OTP_HMAC_SECRET` from `.dev.vars.example`):
    ```bash
-   npx wrangler secret put DODO_API_KEY      # dodo_test_... for test mode, dodo_live_... for real sales
+   npx wrangler secret put WHOP_API_KEY      # Whop company API key (member:basic:read + member:email:read)
+   npx wrangler secret put WHOP_PRODUCT_ID   # optional: prod_... of StradaOS Pro (empty = any product)
    npx wrangler secret put RESEND_API_KEY
    npx wrangler secret put OTP_HMAC_SECRET
    npx wrangler secret put PRO_PRIVATE_KEY
@@ -37,14 +38,25 @@ This Cloudflare Worker powers **Email + 6-Digit OTP Lifetime Activation** for St
    npx wrangler deploy
    ```
 
-## Dodo Payments
+## Whop (earlier buyers)
 
-- Buyers pay on the checkout link (live: `https://checkout.dodopayments.com/buy/pdt_0NteLNzv3sdrw5RRsf9ja?quantity=1`).
-- `dodo.js` finds the purchase by email: `GET /customers?email=`, then `GET /payments?customer_id=&status=succeeded`, then
-  `GET /payments/<id>` to check `product_cart` contains `DODO_PRODUCT_ID` and `refund_status` is not `"full"`.
-- The API address follows the key: `dodo_test_...` -> `test.dodopayments.com`, `dodo_live_...` -> `live.dodopayments.com`.
-- Going live: create the product in live mode, put its `pdt_...` in `DODO_PRODUCT_ID`, set a `dodo_live_...` key as
-  `DODO_API_KEY`, and use the live checkout link (`https://checkout.dodopayments.com/buy/<pdt_...>?quantity=1`).
+- There is no online checkout now; earlier buyers paid on Whop. They activate (or re-activate) with the email they used on Whop.
+- `whop.js` finds the purchase by email: `GET /members?query=<email>` (exact email match), then
+  `GET /memberships?member_id=<mber_...>`; a membership with status `active`, `trialing` or `completed` (of
+  `WHOP_PRODUCT_ID`, when set) counts. `expired`, `canceled` or refunded memberships answer `inactive`.
+- The same file is in the site repo (`worker/whop.js`), used by the update API, so activated buyers keep getting updates.
+
+## Manual activation without a Whop purchase (admin page)
+For customers who ask by email (the site's "Request now" buttons) instead of buying:
+
+1. Open `https://www.stradaos.com/api/pro/admin` and enter `ADMIN_SECRET`.
+2. Under **Manual activation**, enter the customer's email and a note (request date, payment reference), then **Approve email**.
+3. Tell the customer to open **Settings → StradaOS Pro** on their screen and activate with that email. A 6-digit code goes to that inbox, exactly as for a buyer. One screen per email; moving it works the same as for a purchase.
+
+Approvals are stored as `grant:<email>` in `PRO_KV`. Both this worker (activation) and the stradaos-site worker
+(update API) treat an approved email like a paid purchase. **Remove** on the approved list stops the email from
+activating a new screen and from getting updates; a screen that already activated keeps Pro, because tokens are
+verified offline.
 
 ## Moving a purchase to another screen (admin page)
 Each Lifetime purchase is locked to one screen (`dev:<email>` in `PRO_KV`). To move it:

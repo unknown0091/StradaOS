@@ -1,5 +1,7 @@
-# Dodo Payments API key: dodo_test_... (test mode) or dodo_live_... (live). The product ID is in wrangler.toml.
-DODO_API_KEY=dodo_test_replace_with_your_dodo_api_key
+# Whop company API key (member:basic:read + member:email:read). Leave the placeholder to accept any email locally.
+WHOP_API_KEY=replace_with_your_whop_api_key
+# Optional: only memberships of this Whop product (prod_...) unlock Pro
+WHOP_PRODUCT_ID=
 RESEND_API_KEY=re_replace_with_your_resend_api_key
 OTP_FROM_EMAIL=StradaOS <noreply@stradaos.com>
 OTP_HMAC_SECRET=replace_with_64_char_random_hex_secret

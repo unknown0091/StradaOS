@@ -2,10 +2,16 @@
  * StradaOS Pro — admin page for moving a Lifetime purchase to another car screen.
  *
  *   GET  /api/pro/admin              -> the admin page (HTML, no secrets inside)
- *   POST /api/pro/admin/api/lookup   -> { email }                      -> lock, purchase status (Dodo Payments), history
+ *   POST /api/pro/admin/api/lookup   -> { email }                      -> lock, purchase status (Whop), history
  *   POST /api/pro/admin/api/release  -> { email, note }                -> frees the lock (next screen to activate takes it)
  *   POST /api/pro/admin/api/bind     -> { email, device_id, note }     -> moves the lock straight to one screen ID
  *   POST /api/pro/admin/api/recent   -> {}                             -> last transfers of every customer
+ *   POST /api/pro/admin/api/grant    -> { email, note }                -> approve an email by hand (activates without a Whop purchase)
+ *   POST /api/pro/admin/api/revoke   -> { email, note }                -> remove that manual approval
+ *   POST /api/pro/admin/api/grants   -> {}                             -> every manually approved email
+ *
+ * Manual approvals are stored as grant:<email> = { at, note } in PRO_KV (the note is also the key's metadata so the
+ * list can be read in one call). Both workers treat such an email like a paid purchase.
  *
  * Every API call needs `Authorization: Bearer <ADMIN_SECRET>` (wrangler secret put ADMIN_SECRET, 24+ chars).
  * Without that secret the admin is switched off. 5 wrong secrets from one IP lock that IP out for 15 minutes.
@@ -42,16 +48,21 @@ export async function handleAdmin(request, env, path, helpers) {
     return adminJson({ ok: true, recent: (await env.PRO_KV.get("log:recent", "json")) || [] });
   }
 
+  if (action === "grants") {
+    return adminJson({ ok: true, grants: await listGrants(env) });
+  }
+
   const email = helpers.normEmail(body.email);
   if (!email) return adminJson({ ok: false, error: "bad_email" }, 400);
   const note = String(body.note || "").trim().slice(0, 300);
 
   if (action === "lookup") {
-    const [device, history, rl, tries] = await Promise.all([
+    const [device, history, rl, tries, grant] = await Promise.all([
       env.PRO_KV.get(`dev:${email}`),
       env.PRO_KV.get(`log:${email}`, "json"),
       env.PRO_KV.get(`rl:${email}`),
       env.PRO_KV.get(`tries:${email}`),
+      env.PRO_KV.get(`grant:${email}`, "json"),
     ]);
     let purchase;
     try {
@@ -66,8 +77,22 @@ export async function handleAdmin(request, env, path, helpers) {
       purchase: purchase.ok ? "ok" : purchase.error || "unknown",
       otpWait: !!rl,
       otpTries: parseInt(tries || "0", 10),
+      grant: grant || null,
       history: history || [],
     });
+  }
+
+  if (action === "grant" || action === "revoke") {
+    if (action === "grant") {
+      const value = { at: new Date().toISOString(), note };
+      await env.PRO_KV.put(`grant:${email}`, JSON.stringify(value), { metadata: value });
+      // let the customer ask for a code straight away
+      await Promise.all([env.PRO_KV.delete(`rl:${email}`), env.PRO_KV.delete(`tries:${email}`)]);
+    } else {
+      await env.PRO_KV.delete(`grant:${email}`);
+    }
+    const entry = await addLog(env, { at: new Date().toISOString(), email, action, from: null, to: null, note });
+    return adminJson({ ok: true, entry, grants: await listGrants(env) });
   }
 
   if (action === "release" || action === "bind") {
@@ -90,16 +115,36 @@ export async function handleAdmin(request, env, path, helpers) {
       to: to ? shownId(to) : null,
       note,
     };
-    const history = ((await env.PRO_KV.get(`log:${email}`, "json")) || []).concat(entry).slice(-HISTORY_MAX);
-    const recent = [entry].concat((await env.PRO_KV.get("log:recent", "json")) || []).slice(0, RECENT_MAX);
-    await Promise.all([
-      env.PRO_KV.put(`log:${email}`, JSON.stringify(history)),
-      env.PRO_KV.put("log:recent", JSON.stringify(recent)),
-    ]);
+    const history = await addLog(env, entry, true);
     return adminJson({ ok: true, entry, history });
   }
 
   return adminJson({ ok: false, error: "not_found" }, 404);
+}
+
+/** Appends to log:<email> and log:recent. Returns the entry, or the email's history when wantHistory is set. */
+async function addLog(env, entry, wantHistory) {
+  const history = ((await env.PRO_KV.get(`log:${entry.email}`, "json")) || []).concat(entry).slice(-HISTORY_MAX);
+  const recent = [entry].concat((await env.PRO_KV.get("log:recent", "json")) || []).slice(0, RECENT_MAX);
+  await Promise.all([
+    env.PRO_KV.put(`log:${entry.email}`, JSON.stringify(history)),
+    env.PRO_KV.put("log:recent", JSON.stringify(recent)),
+  ]);
+  return wantHistory ? history : entry;
+}
+
+/** Every manually approved email, newest first (reads the note from the key metadata, no extra reads). */
+async function listGrants(env) {
+  const out = [];
+  let cursor;
+  do {
+    const page = await env.PRO_KV.list({ prefix: "grant:", cursor });
+    for (const k of page.keys) {
+      out.push({ email: k.name.slice("grant:".length), at: k.metadata?.at || null, note: k.metadata?.note || "" });
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return out.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
 }
 
 /** Returns an error Response when the caller is not allowed, or null when the secret is right. */
@@ -183,7 +228,7 @@ const PAGE = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>StradaOS Pro · Device transfer</title>
+<title>StradaOS Pro · Admin</title>
 <style>
   :root { --bg:#0f1115; --card:#171a20; --line:#2a2e37; --text:#f2f3f5; --soft:#a9aeb8; --muted:#7c818c; --accent:#fe3211; --ok:#2fbf71; --warn:#f2b33d; --bad:#ff5a5a; }
   * { box-sizing: border-box; }
@@ -230,8 +275,8 @@ const PAGE = `<!doctype html>
 <main>
   <div class="top">
     <div>
-      <h1>StradaOS Pro · Device transfer</h1>
-      <p class="lead">Move a Lifetime purchase to a customer's new car screen.</p>
+      <h1>StradaOS Pro · Admin</h1>
+      <p class="lead">Approve an email by hand so it can activate Pro, or move a purchase to a customer's new car screen.</p>
     </div>
     <button id="logout" class="hidden" type="button">Sign out</button>
   </div>
@@ -247,6 +292,21 @@ const PAGE = `<!doctype html>
 
   <div id="app" class="hidden">
     <section class="card">
+      <h2>Manual activation (no Whop purchase)</h2>
+      <p class="lead" style="margin-bottom:14px">Approve a customer's email. They then open Settings → StradaOS Pro on their screen, enter this email and the 6-digit code sent to it, like a normal buyer. One screen per email.</p>
+      <div class="row">
+        <div class="grow"><label for="gEmail">Customer email</label><input id="gEmail" type="email" autocomplete="off" placeholder="customer@example.com"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="grow"><label for="gNote">Note (request email date, payment reference…)</label><input id="gNote" maxlength="300" placeholder="e.g. request by email 11 Dec, paid by bank transfer"></div>
+        <button id="grant" class="primary" type="button">Approve email</button>
+      </div>
+      <div id="grantMsg" class="msg"></div>
+      <h2 style="margin-top:18px">Approved emails</h2>
+      <div id="grants"></div>
+    </section>
+
+    <section class="card">
       <h2>Find a purchase</h2>
       <div class="row">
         <div class="grow"><label for="email">Purchase email (the one used at checkout)</label><input id="email" type="email" autocomplete="off" placeholder="customer@example.com"></div>
@@ -259,6 +319,7 @@ const PAGE = `<!doctype html>
       <h2 id="rEmail"></h2>
       <dl>
         <dt>Purchase</dt><dd id="rPurchase"></dd>
+        <dt>Manual approval</dt><dd id="rGrant"></dd>
         <dt>Locked to screen</dt><dd id="rDevice" class="mono"></dd>
         <dt>Times moved</dt><dd id="rMoves"></dd>
         <dt>OTP state</dt><dd id="rOtp"></dd>
@@ -288,7 +349,7 @@ const PAGE = `<!doctype html>
     </section>
 
     <section class="card">
-      <div class="top"><h2>Recent transfers</h2><button id="reload" type="button">Refresh</button></div>
+      <div class="top"><h2>Recent activity</h2><button id="reload" type="button">Refresh</button></div>
       <div id="recent"></div>
     </section>
   </div>
@@ -305,7 +366,8 @@ const PAGE = `<!doctype html>
     bad_email: "That is not a valid email.", bad_device_id: "Screen ID must be 8 characters, like ABCD-1234.",
     kv_not_configured: "PRO_KV is not bound to the worker.", network: "Network error.", server: "Server error."
   };
-  var PURCHASE = { ok: ["ok", "Paid Lifetime purchase"], not_found: ["bad", "No purchase for this email"], inactive: ["warn", "Purchase refunded"], server: ["warn", "Dodo Payments API error or DODO_API_KEY not set"] };
+  var ACTION = { bind: "Moved", release: "Released", grant: "Approved by hand", revoke: "Approval removed" };
+  var PURCHASE = { ok: ["ok", "Paid Lifetime purchase"], not_found: ["bad", "No purchase for this email"], inactive: ["warn", "Purchase refunded"], server: ["warn", "Whop API error or WHOP_API_KEY not set"] };
 
   function call(action, body) {
     return fetch("/api/pro/admin/api/" + action, {
@@ -334,8 +396,9 @@ const PAGE = `<!doctype html>
       var tr = document.createElement("tr");
       cell(tr, when(e.at));
       if (withEmail) cell(tr, e.email);
-      cell(tr, e.action === "bind" ? "Moved" : "Released");
-      cell(tr, e.from, "mono"); cell(tr, e.action === "bind" ? e.to : "(next screen)", "mono"); cell(tr, e.note || "");
+      cell(tr, ACTION[e.action] || e.action);
+      var moved = e.action === "bind" || e.action === "release";
+      cell(tr, moved ? e.from : null, "mono"); cell(tr, e.action === "bind" ? e.to : (e.action === "release" ? "(next screen)" : null), "mono"); cell(tr, e.note || "");
       t.appendChild(tr);
     });
     el.appendChild(t);
@@ -347,12 +410,13 @@ const PAGE = `<!doctype html>
     $("rEmail").textContent = r.email;
     var w = PURCHASE[r.purchase] || ["warn", r.purchase];
     $("rPurchase").textContent = ""; var pill = document.createElement("span"); pill.className = "pill " + w[0]; pill.textContent = w[1]; $("rPurchase").appendChild(pill);
+    $("rGrant").textContent = r.grant ? "Yes, since " + when(r.grant.at) + (r.grant.note ? " (" + r.grant.note + ")" : "") : "No";
     $("rDevice").textContent = r.device || "Not locked (any screen can activate)";
-    var moves = r.history.length;
-    $("rMoves").textContent = moves ? moves + (moves === 1 ? " time" : " times") + ", last on " + when(r.history[moves - 1].at) : "Never";
+    var moves = r.history.filter(function (e) { return e.action === "bind" || e.action === "release"; }).length;
+    $("rMoves").textContent = moves ? moves + (moves === 1 ? " time" : " times") : "Never";
     $("rOtp").textContent = (r.otpWait ? "Code sent less than a minute ago. " : "") + (r.otpTries ? r.otpTries + " wrong code tries" : (r.otpWait ? "" : "Normal"));
     var warn = [];
-    if (r.purchase !== "ok") warn.push("This email has no paid purchase on Dodo Payments. Check before moving it.");
+    if (r.purchase !== "ok" && !r.grant) warn.push("This email has no purchase on Whop and is not approved by hand, so it cannot activate.");
     if (moves >= 2) warn.push("This purchase was already moved " + moves + " times. The old screens keep Pro offline, so check your transfer policy.");
     $("rWarn").textContent = warn.join(" ");
     $("rWarn").classList.toggle("hidden", !warn.length);
@@ -397,6 +461,53 @@ const PAGE = `<!doctype html>
     call("recent").then(function (r) { if (r.ok) table($("recent"), r.recent, true); });
   }
 
+  function grantsTable(list) {
+    var el = $("grants");
+    el.textContent = "";
+    if (!list.length) { var p = document.createElement("p"); p.className = "empty"; p.textContent = "No emails approved by hand yet."; el.appendChild(p); return; }
+    var t = document.createElement("table"), h = document.createElement("tr");
+    ["Email", "Approved", "Note", ""].forEach(function (x) { var th = document.createElement("th"); th.textContent = x; h.appendChild(th); });
+    t.appendChild(h);
+    list.forEach(function (g) {
+      var tr = document.createElement("tr");
+      cell(tr, g.email); cell(tr, g.at ? when(g.at) : null); cell(tr, g.note || "");
+      var td = document.createElement("td"), b = document.createElement("button");
+      b.type = "button"; b.className = "danger"; b.textContent = "Remove";
+      b.onclick = function () { revoke(g.email); };
+      td.appendChild(b); tr.appendChild(td); t.appendChild(tr);
+    });
+    el.appendChild(t);
+  }
+
+  function grants() {
+    call("grants").then(function (r) { if (r.ok) grantsTable(r.grants); });
+  }
+
+  function grant() {
+    var email = $("gEmail").value.trim();
+    if (!email) { say($("grantMsg"), ERR.bad_email, "bad"); return; }
+    if (!confirm("Approve " + email + "?\\n\\nThis email will be able to activate StradaOS Pro on one screen without a Whop purchase.")) return;
+    $("grant").disabled = true;
+    call("grant", { email: email, note: $("gNote").value.trim() }).then(function (r) {
+      $("grant").disabled = false;
+      if (!r.ok) { say($("grantMsg"), errText(r), "bad"); return; }
+      say($("grantMsg"), "Approved. Tell the customer to open Settings → StradaOS Pro on their screen and activate with " + r.entry.email + " (a 6-digit code goes to that inbox).", "ok");
+      $("gEmail").value = ""; $("gNote").value = "";
+      grantsTable(r.grants); recent();
+      if (current === r.entry.email) lookup();
+    });
+  }
+
+  function revoke(email) {
+    if (!confirm("Remove the manual approval for " + email + "?\\n\\nIt can no longer activate a new screen. A screen that already activated keeps Pro (tokens are checked offline), but it stops getting updates.")) return;
+    call("revoke", { email: email, note: "" }).then(function (r) {
+      if (!r.ok) { say($("grantMsg"), errText(r), "bad"); return; }
+      say($("grantMsg"), "Approval removed for " + email + ".", "ok");
+      grantsTable(r.grants); recent();
+      if (current === email) lookup();
+    });
+  }
+
   function enter() {
     secret = $("secret").value;
     say($("loginMsg"), "Checking…");
@@ -406,7 +517,8 @@ const PAGE = `<!doctype html>
       $("secret").value = ""; say($("loginMsg"), "");
       $("login").classList.add("hidden"); $("app").classList.remove("hidden"); $("logout").classList.remove("hidden");
       table($("recent"), r.recent, true);
-      $("email").focus();
+      grants();
+      $("gEmail").focus();
     });
   }
 
@@ -422,7 +534,9 @@ const PAGE = `<!doctype html>
   $("email").onkeydown = function (e) { if (e.key === "Enter") lookup(); };
   $("bind").onclick = function () { act("bind"); };
   $("release").onclick = function () { act("release"); };
-  $("reload").onclick = recent;
+  $("reload").onclick = function () { recent(); grants(); };
+  $("grant").onclick = grant;
+  $("gEmail").onkeydown = function (e) { if (e.key === "Enter") grant(); };
   $("logout").onclick = function () { logout(); };
   if (secret) { $("secret").value = secret; enter(); }
 })();

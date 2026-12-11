@@ -2,15 +2,18 @@
  * StradaOS Pro — Cloudflare Worker (stradaos.com/api/pro/*)
  *
  * Handles:
- *  1. POST /api/pro/send-otp   -> Checks Dodo Payments for a paid StradaOS Pro purchase by email, checks device lock, emails 6-digit OTP via Resend
+ *  1. POST /api/pro/send-otp   -> Checks Whop for a StradaOS Pro purchase by email (or a manual approval), checks device lock, emails 6-digit OTP via Resend
  *  2. POST /api/pro/verify-otp -> Verifies 6-digit OTP, locks purchase to device_id in KV, returns RSA-2048 signed Lifetime offline token
  *  3. POST /api/pro/activate   -> Retired (410). It bound a purchase to a device with only the email, no OTP.
  *  4. GET  /api/pro/latest     -> Authenticated Pro OTA metadata (optional R2/KV)
- *  5. GET  /api/pro/admin      -> Admin page to move a purchase to another screen (see admin.js)
+ *  5. GET  /api/pro/admin      -> Admin page: move a purchase to another screen, approve emails by hand (see admin.js)
+ *
+ * Manual activation: an email the admin approved on the admin page (PRO_KV grant:<email>) counts as a purchase,
+ * so that customer activates exactly like a buyer (6-digit code to their inbox), without a Whop purchase.
  *
  * Required Secrets / Vars (wrangler secret put ...):
- *  - DODO_API_KEY       : Dodo Payments API key (dodo_test_... or dodo_live_...). See dodo.js.
- *  - DODO_PRODUCT_ID    : Var in wrangler.toml: product ID(s) (pdt_...) that unlock Pro.
+ *  - WHOP_API_KEY       : Whop company API key (member:basic:read + member:email:read). See whop.js.
+ *  - WHOP_PRODUCT_ID    : Optional: Whop product ID(s) (prod_...) that unlock Pro. Empty = any product.
  *  - RESEND_API_KEY     : Resend.com API key for sending OTP emails
  *  - OTP_FROM_EMAIL     : Sender address, e.g. "StradaOS <noreply@stradaos.com>"
  *  - OTP_HMAC_SECRET    : Random 64-char hex secret for stateless HMAC OTP challenge verification.
@@ -23,9 +26,19 @@
  */
 
 import { handleAdmin } from "./admin.js";
-import { checkDodoPurchaseByEmail } from "./dodo.js";
+import { checkWhopPurchase } from "./whop.js";
 
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
+
+/**
+ * An email the admin approved by hand on the admin page (PRO_KV grant:<email>), or a Whop purchase
+ * (earlier buyers paid on Whop).
+ * The stradaos-site worker (update API) does the same check, so approved emails also get updates.
+ */
+async function checkPurchase(email, env) {
+  if (env.PRO_KV && (await env.PRO_KV.get(`grant:${email}`))) return { ok: true, source: "manual" };
+  return checkWhopPurchase(email, env);
+}
 const HEAD = "STRADAOS-PRO-1";
 
 export default {
@@ -51,7 +64,7 @@ export default {
         return await handleVerifyOtp(request, env);
       }
       if (path === "/admin" || path.startsWith("/admin/")) {
-        return await handleAdmin(request, env, path, { normEmail, checkPurchase: checkDodoPurchaseByEmail });
+        return await handleAdmin(request, env, path, { normEmail, checkPurchase: checkWhopPurchase });
       }
       if (path === "/activate") {
         // retirado: ataba la compra a una pantalla solo con el email (sin código), así que cualquiera que
@@ -90,8 +103,8 @@ async function handleSendOtp(request, env) {
     }
   }
 
-  // 3. Verify the purchase with Dodo Payments
-  const purchase = await checkDodoPurchaseByEmail(email, env);
+  // 3. Verify the purchase on Whop (or a manual approval by the admin)
+  const purchase = await checkPurchase(email, env);
   if (!purchase.ok) {
     return json({ ok: false, error: purchase.error });
   }
