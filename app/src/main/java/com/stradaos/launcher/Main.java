@@ -8679,7 +8679,7 @@ public class Main extends Activity {
         }
     }
 
-    // ── StradaOS Pro (Dodo Payments Lifetime + Email & 6-digit OTP) ──
+    // ── StradaOS Pro (Lifetime + Email & 6-digit OTP) ──
 
     private void showProDialog(String feature) {
         final String url = Pro.BUY_URL;

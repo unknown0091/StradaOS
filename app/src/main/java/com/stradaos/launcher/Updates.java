@@ -26,7 +26,7 @@ public class Updates {
 
     /**
      * StradaOS Pro: la versión nueva se anuncia en stradaos.com/pro/version.json. El APK no se descarga aquí: solo se
-     * vende por Dodo Payments, así que «Actualizar» abre la página de stradaos.com que explica cómo activarlo con el email de compra.
+     * vende en línea, así que «Actualizar» abre la página de stradaos.com que explica cómo activarlo con el email de compra.
      * La fuente http es para Android 4.x sin el cifrado moderno (solo si ninguna fuente segura respondió).
      */
     public static final String PRO_SITE = "https://www.stradaos.com";
@@ -37,7 +37,7 @@ public class Updates {
         "http://www.stradaos.com/pro/version.json",
     };
 
-    // ── Pro con el email de compra (Dodo Payments) (stradaos.com/api/pro, worker/index.js del sitio) ──
+    // ── Pro con el email de compra (stradaos.com/api/pro, worker/index.js del sitio) ──
     // Con una clave válida, la versión nueva se descarga e instala desde la app (verifyApk comprueba la firma).
     // La clave queda atada a esta pantalla (Lic.id) la primera vez que se usa.
     public static final String PRO_API = PRO_SITE + "/api/pro";
@@ -241,7 +241,7 @@ public class Updates {
         r.version = safeVersion(o.getString("version"));
         r.notes = o.optString("notes", "");
         String d = o.optString("download_url", "");
-        // solo páginas de stradaos.com o del checkout de Dodo Payments (y solo si llegó por una fuente cifrada)
+        // solo páginas de stradaos.com o whop.com (y solo si llegó por una fuente cifrada)
         r.pageUrl = url.startsWith("https://") && trustedPage(d) ? d : PRO_UPDATE_PAGE;
         r.size = o.optLong("size", 0);
         r.sha256 = o.optString("sha256", "");
@@ -278,7 +278,7 @@ public class Updates {
 
     static boolean trustedPage(String u) {
         return u != null && (u.startsWith("https://www.stradaos.com/") || u.startsWith("https://stradaos.com/")
-                || u.startsWith("https://checkout.dodopayments.com/") || u.startsWith("https://test.checkout.dodopayments.com/"));
+                || u.startsWith("https://whop.com/"));
     }
 
     private static Release fromApi() throws Exception {
