@@ -6,7 +6,8 @@
  *  2. POST /api/pro/verify-otp -> Verifies 6-digit OTP, locks purchase to device_id in KV, returns RSA-2048 signed Lifetime offline token
  *  3. POST /api/pro/activate   -> Retired (410). It bound a purchase to a device with only the email, no OTP.
  *  4. GET  /api/pro/latest     -> Authenticated Pro OTA metadata (optional R2/KV)
- *  5. GET  /api/pro/admin      -> Admin page: move a purchase to another screen, approve emails by hand (see admin.js)
+ *  5. POST /api/pro/request  -> "Request now" form of the site, emailed to support with Resend (see request.js)
+ *  6. GET  /api/pro/admin      -> Admin page: move a purchase to another screen, approve emails by hand (see admin.js)
  *
  * Manual activation: an email the admin approved on the admin page (PRO_KV grant:<email>) counts as a purchase,
  * so that customer activates exactly like a buyer (6-digit code to their inbox), without a Whop purchase.
@@ -26,6 +27,7 @@
  */
 
 import { handleAdmin } from "./admin.js";
+import { handleRequest, requestCors } from "./request.js";
 import { checkWhopPurchase } from "./whop.js";
 
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -47,7 +49,7 @@ export default {
     const path = url.pathname.replace(/^\/api\/pro/, "") || "/";
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders() });
+      return new Response(null, { status: 204, headers: path === "/request" ? requestCors(request) : corsHeaders() });
     }
 
     try {
@@ -62,6 +64,9 @@ export default {
       }
       if (path === "/verify-otp" && request.method === "POST") {
         return await handleVerifyOtp(request, env);
+      }
+      if (path === "/request" && request.method === "POST") {
+        return await handleRequest(request, env, { normEmail });
       }
       if (path === "/admin" || path.startsWith("/admin/")) {
         return await handleAdmin(request, env, path, { normEmail, checkPurchase: checkWhopPurchase });

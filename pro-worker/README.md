@@ -67,3 +67,10 @@ Each Lifetime purchase is locked to one screen (`dev:<email>` in `PRO_KV`). To m
 4. The customer then activates on the new screen with the same email (6-digit code to their inbox).
 
 Every move is logged with a note (`log:<email>`, `log:recent`). The old screen keeps Pro because tokens are verified offline. 5 wrong secrets lock that IP out for 15 minutes. Without `ADMIN_SECRET` the admin API is off.
+
+## "Request now" form (`POST /api/pro/request`, request.js)
+The site's "Request now" buttons open a form (stradaos-site `components/ProRequestForm.tsx`). This worker emails each
+request with Resend (same `RESEND_API_KEY` / `OTP_FROM_EMAIL` as the codes) to `support.stradaos@gmail.com`
+(override with the var `REQUEST_TO_EMAIL`), with Reply-To set to the visitor. Only stradaos.com pages may post; a
+hidden honeypot field, 5 requests per hour per IP and 1 per 10 minutes per email (`rq:*` keys in `PRO_KV`) stop spam.
+To grant the request, approve the email under **Manual activation** on the admin page.

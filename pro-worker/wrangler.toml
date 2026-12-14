@@ -11,6 +11,8 @@ routes = [
   { pattern = "stradaos.com/api/pro/download-apk", zone_name = "stradaos.com" },
   { pattern = "www.stradaos.com/pro/version.json", zone_name = "stradaos.com" },
   { pattern = "stradaos.com/pro/version.json", zone_name = "stradaos.com" },
+  { pattern = "www.stradaos.com/api/pro/request", zone_name = "stradaos.com" },
+  { pattern = "stradaos.com/api/pro/request", zone_name = "stradaos.com" },
   { pattern = "www.stradaos.com/api/pro/admin*", zone_name = "stradaos.com" },
   { pattern = "stradaos.com/api/pro/admin*", zone_name = "stradaos.com" }
 ]
