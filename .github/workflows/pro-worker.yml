@@ -1,0 +1,36 @@
+name: Deploy pro-worker (Cloudflare)
+
+# Deploys the StradaOS Pro activation worker (pro-worker/, stradaos-pro-api) without `wrangler login`.
+# Runs on a push that changes pro-worker/ (main or a v* version branch), or by hand: Actions -> Run workflow.
+# Repository secrets needed (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN   API token of the StradaOS Cloudflare account ("Edit Cloudflare Workers" template,
+#                          zone stradaos.com)
+#   CLOUDFLARE_ACCOUNT_ID  bb91d739e14c1c18812cddf010733bfe
+# The worker's own secrets (RESEND_API_KEY, WHOP_API_KEY, ...) already live on Cloudflare and are kept as they are.
+on:
+  push:
+    branches: [main, "v*"]
+    paths: ["pro-worker/**", ".github/workflows/pro-worker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pro-worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: pro-worker
+          command: deploy
